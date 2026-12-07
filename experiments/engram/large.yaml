@@ -1,0 +1,16 @@
+name: relex-grpo
+resources:
+  infra: slurm/slinky
+  accelerators: H100:4
+  cpus: 24
+  memory: 420+
+config:
+  slurm:
+    sbatch_options:
+      nodelist: b-0
+workdir: .
+envs:
+  MODEL_SIZE: 4b
+  RELEX_ENV: kk
+  OPTIMIZER: input-aware-muon
+run: bash experiments/engram/train.sh

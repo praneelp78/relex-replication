@@ -263,3 +263,9 @@ still run on the model device. At the pinned 8B dimensions the factors alone occ
 writing. Use `python -m experiments.paired_results --results evals --output paired.tsv`
 to count gains and regressions on matched items, including the original repetition
 and length-cap cohorts.
+
+The Engram recipe in `experiments/engram/large.yaml` targets the node with local
+scratch for 4B and 8B trajectories. Launch from this repository root, for example
+`sky launch -c relex-iam-4b-kk -i 10 --down experiments/engram/large.yaml`.
+Use the same environment, GPU count and recipe for a matched AdamW run. The
+function-calling run requires access to the pinned Salesforce xLAM data.
