@@ -200,3 +200,38 @@ and 8K for official BFCL, whose longest prompts need it. These runs are not comp
 with 4B. Data licenses: K&K puzzles are CC-BY-NC-SA-4.0
 (non-commercial); xLAM is CC-BY-4.0 but gated and described by its authors as research-only; RLVR-IFeval is
 ODC-BY; IFEval, BFCL and MATH are Apache-2.0/MIT.
+
+## Input-Aware Muon ablation
+
+Add `--optimizer input-aware-muon` to the training command and use a distinct output
+directory. Omitting the option runs the upstream AdamW baseline. Both arms use the same
+GRPO hyperparameters, rewards, clipping, snapshot schedule and extrapolator. This is an
+RL post-training comparison. The configured scalar learning rate is shared; the parameter
+update norms generally differ between optimizers.
+
+For hidden linear layers with weights [out, in], the optimizer maximizes the gradient
+pairing subject to a bound on the spectral norm of the update multiplied by the input
+metric's square root. The metric uses the uncentered second moment of nonpadding policy
+tokens from all microbatches and distributed ranks in the refresh update. Cholesky
+whitening, polar normalization and a triangular solve implement the update. The layer
+factor is refreshed every 16 steps by default (`--iam-refresh`); the ridge defaults
+to `--iam-damping 0.001` times mean input energy with a small floor. It is a dense
+metric, including cross-feature correlations. Matrix updates use the current gradient
+and FP32 master weights for low-precision parameters. The LM head, embeddings, biases,
+and normalization parameters use the recipe's AdamW.
+
+The independent Modula implementation uses an eigendecomposition and SVD. To reproduce
+the controlled comparison, install the CPU requirements and `requirements-modula.txt`,
+then run these commands from the repository root.
+
+```bash
+python -m relex_replication.validate_modula
+python -m pytest -q
+```
+
+The regression check compares directions and exact line-search losses with and without
+whitening. The tests cover rectangular and isotropic metrics, correlated features,
+padded inputs, accumulation, BF16 optimizer resume, and actual TRL updates on a tiny
+Qwen2 model using deterministic rollouts with gradient checkpointing enabled and disabled.
+The six polynomial coefficient triples in the PyTorch polar routine come from
+[Modula](https://github.com/modula-systems/modula/blob/3a0b7767d4ecc62b4e4307c722be060bf10eefb7/modula/atom.py).

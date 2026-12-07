@@ -1,0 +1,70 @@
+import copy
+from math import sqrt
+
+import pytest
+import torch
+from torch import nn
+
+from relex_replication.input_aware_muon import InputAwareMuon, dualize, metric_factor
+
+
+def exact(grad, cov, damping):
+    values, vectors = torch.linalg.eigh(cov.double())
+    ridge = damping * values.mean().clamp_min(1e-6)
+    inv = (vectors * (values + ridge).rsqrt()) @ vectors.T
+    white = grad.double() @ inv
+    u, s, vh = torch.linalg.svd(white, full_matrices=False)
+    q = (u * (s > s.max() * 1e-10)) @ vh
+    return sqrt(grad.shape[0] / grad.shape[1]) * q @ inv
+
+
+@pytest.mark.parametrize("shape", [(4, 9), (9, 4), (4, 4)])
+def test_geometry(shape):
+    rng = torch.Generator().manual_seed(1)
+    g = torch.randn(shape, generator=rng)
+    x = torch.randn(23, shape[1], generator=rng)
+    x[:, 0] = x[:, 1] + 0.01 * x[:, 0]
+    for cov in (x.T @ x / len(x), torch.eye(shape[1])):
+        factor = metric_factor(cov, 1e-3)
+        d = dualize(g, factor)
+        torch.testing.assert_close(d.double(), exact(g, cov, 1e-3), atol=6e-4, rtol=6e-4)
+        assert torch.linalg.matrix_norm(d @ factor, 2) <= sqrt(shape[0] / shape[1]) * 1.0001
+        assert (d * g).sum() > 0
+        assert torch.count_nonzero(dualize(torch.zeros_like(g), factor)) == 0
+
+
+def make_step(net, opt, x, mask):
+    opt.zero_grad()
+    with opt.observe(mask):
+        out = net(x)
+        out[mask].float().square().mean().backward()
+    opt.step()
+
+
+def test_mask_accumulation_and_bfloat_resume():
+    torch.manual_seed(4)
+    net = nn.Linear(7, 3).bfloat16()
+    other = copy.deepcopy(net)
+    def optimizer(m):
+        return InputAwareMuon(m, {"weight"}, lr=3e-4, weight_decay=0.002, refresh=3)
+
+    opt = optimizer(net)
+    x = torch.randn(2, 5, 7).bfloat16()
+    mask = torch.rand(2, 5) > 0.3
+    # Unequal microbatches and large padding values must yield a token-weighted metric.
+    x[~mask] = 900
+    for xx, mm in zip(x.split(1), mask.split(1), strict=True):
+        with opt.observe(mm):
+            net(xx)[mm].float().sum().backward()
+    opt.step()
+    valid = x[mask].float()
+    torch.testing.assert_close(opt.state[net.weight]["factor"], metric_factor(valid.T @ valid / len(valid), 1e-3))
+    other.load_state_dict(net.state_dict())
+    resumed = optimizer(other)
+    resumed.load_state_dict(copy.deepcopy(opt.state_dict()))
+    for _ in range(3):
+        make_step(net, opt, x, mask)
+        make_step(other, resumed, x, mask)
+    assert resumed.state[other.weight]["master"].dtype == torch.float32
+    torch.testing.assert_close(net.weight, other.weight, atol=0, rtol=0)
+    torch.testing.assert_close(net.bias, other.bias, atol=0, rtol=0)

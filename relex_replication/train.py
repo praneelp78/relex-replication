@@ -19,11 +19,13 @@ from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from pathlib import Path
 
+
 import torch
 from torch.utils.data import Sampler
 
 from .data import DEFAULT_CONFIG, ENV_NAMES, completion_cap, load_config
 from .envs import get_env
+from .input_aware_muon import InputAwareMuon
 
 
 def parse_steps(spec: str) -> set[int]:
@@ -155,15 +157,36 @@ def install_completion_caps(trainer, requested: int, context: int, prompt_limit:
     llm.generate = generate
 
 
-def build_trainer_class(snapshot_steps: set[int], trajectory: Path, data: Mapping):
+def build_trainer_class(snapshot_steps: set[int], trajectory: Path, data: Mapping, iam: dict | None = None):
     from transformers import TrainerCallback
     from trl import GRPOTrainer
 
     class SnapshotTrainer(GRPOTrainer):
         def __init__(self, *args, **kwargs):
             super().__init__(*args, **kwargs)
-            install_completion_caps(self, self.args.max_completion_length, data["context_tokens"],
-                                    data["max_prompt_tokens"])
+            if self.args.use_vllm:
+                install_completion_caps(self, self.args.max_completion_length, data["context_tokens"],
+                                        data["max_prompt_tokens"])
+
+        def create_optimizer(self, model=None):
+            if iam is None:
+                return super().create_optimizer(model)
+            if self.optimizer is None:
+                opt_model = self.model if model is None else model
+                self.iam = InputAwareMuon(
+                    opt_model, set(self.get_decay_parameter_names(opt_model)), lr=self.args.learning_rate,
+                    weight_decay=self.args.weight_decay, betas=(self.args.adam_beta1, self.args.adam_beta2),
+                    eps=self.args.adam_epsilon, **iam,
+                )
+                self.optimizer = self.iam
+            return self.optimizer
+
+        def compute_loss(self, model, inputs, *args, **kwargs):
+            if iam is None or not model.training:
+                return super().compute_loss(model, inputs, *args, **kwargs)
+            mask = torch.cat((inputs["prompt_mask"], inputs["completion_mask"]), dim=1)
+            with self.iam.observe(mask):
+                return super().compute_loss(model, inputs, *args, **kwargs)
 
         def _tokenize_prompts(self, prompts: list[str]):
             # Prompts are already rendered with the chat markup; tokenize them literally.
@@ -202,6 +225,9 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--env", choices=ENV_NAMES, default="math")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--resume", type=Path, help="resume/checkpoint-N directory to continue from")
+    parser.add_argument("--optimizer", choices=("adamw", "input-aware-muon"), default="adamw")
+    parser.add_argument("--iam-damping", type=float, default=1e-3)
+    parser.add_argument("--iam-refresh", type=int, default=16)
     args = parser.parse_args(argv)
 
     multiprocessing.set_start_method("spawn", force=True)
@@ -212,6 +238,10 @@ def main(argv: list[str] | None = None) -> None:
     from trl import GRPOConfig
 
     config = load_config(args.config, args.env)
+    iam = None
+    if args.optimizer == "input-aware-muon":
+        iam = {"damping": args.iam_damping, "refresh": args.iam_refresh}
+        config["training"]["input_aware_muon"] = iam
     env = get_env(args.env, config)
     model, data, training = config["model"], config["data"], config["training"]
     world_size = int(os.environ.get("WORLD_SIZE", "1"))
@@ -242,7 +272,7 @@ def main(argv: list[str] | None = None) -> None:
         **grpo,
     )
     trainer_class, callback_class = build_trainer_class(
-        parse_steps(training["snapshot_steps"]), args.output / "trajectory", data)
+        parse_steps(training["snapshot_steps"]), args.output / "trajectory", data, iam)
     with without_fused_allreduce_rms():
         trainer = trainer_class(
             model=str(base_path),
