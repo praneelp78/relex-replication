@@ -1,0 +1,7 @@
+question_id	checkpoint	correct	gold_answer	output_tokens	finish_reason	repeated_10_word_fraction
+5	Base	False	402	4032	length	0.9975114060555786
+5	AdamW	True	402	333	stop	0.0
+5	IAM	False	402	4032	length	0.9975114060555786
+295	Base	False	74726	3995	length	0.9789043892480436
+295	AdamW	False	74726	472	stop	0.02181818181818182
+295	IAM	True	74726	508	stop	0.019417475728155338
