@@ -1,4 +1,6 @@
 """Two real TRL updates with a deterministic offline rollout fixture and tiny Qwen2."""
+import json
+
 import pytest
 import torch
 from datasets import Dataset
@@ -7,6 +9,7 @@ from tokenizers.models import WordLevel
 from transformers import PreTrainedTokenizerFast, Qwen2Config, Qwen2ForCausalLM
 from trl import GRPOConfig
 
+from experiments.fp32_sweep.capture import Capture
 from relex_replication.train import build_trainer_class
 
 
@@ -35,8 +38,12 @@ def test_trl_checkpointed_updates(tmp_path, checkpointing):
                                                                   "cpu_state": checkpointing}, stop_after=2,
                                         extra_resume_steps=frozenset({2}))
     trainer = cls(model=model, processing_class=tok, args=cfg, reward_funcs=reward, rollout_func=rollout,
-                  train_dataset=Dataset.from_dict({"prompt": ["q"] * 4}), callbacks=[callback()])
+                  train_dataset=Dataset.from_dict({"prompt": ["q"] * 4}),
+                  callbacks=[callback(), Capture(tmp_path / "capture")])
     result = trainer.train()
+    captured = json.loads((tmp_path / "capture/capture.json").read_text())
+    assert sum(row["hidden"] for row in captured["parameters"].values()) == 7
+    assert len(captured["gradient_sha256"]) == 64
     assert result.global_step == 2
     weight = model.model.layers[0].mlp.down_proj.weight
     assert torch.isfinite(weight).all() and not torch.equal(original, weight)

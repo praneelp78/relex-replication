@@ -1,0 +1,20 @@
+name: same-gradient-muon-sweep
+resources:
+  infra: slurm/slinky
+  accelerators: H100:2
+  cpus: 12
+  memory: 120+
+config:
+  slurm:
+    sbatch_options:
+      time: '04:00:00'
+run: |
+  set -euo pipefail
+  sweep=/shared/sky/$(id -un)/relex-fp32-muon-20261207
+  for attempt in $(seq 1 90); do
+    if test -s "$sweep/READY"; then break; fi
+    sleep 10
+  done
+  test -s "$sweep/READY"
+  cd "$sweep/source"
+  bash experiments/fp32_sweep/run.sh
