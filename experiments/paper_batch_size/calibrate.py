@@ -1,0 +1,136 @@
+"""Run the authors' four Figure 4 grids and persist metrics without a W&B account."""
+import argparse
+import itertools
+import json
+import math
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import yaml
+
+UPSTREAM_REVISION = "3558304a0a3e97c616ec3dfedae155fb6b937ba7"
+TRAIN_TOKENS = 598_310_400
+AXES = {"lr": "+overwrite.opt.peak_lr", "b1": "opt.b1", "b2": "opt.b2", "t2": "+overwrite.opt.t2"}
+
+
+def trials(upstream):
+    grid = []
+    for axis, parameter in AXES.items():
+        path = upstream / f"runs/lm30m/hparam_scaling/lm30m_adam_{axis}.yaml"
+        spec = yaml.safe_load(path.read_text())
+        fixed = [v for v in spec["command"] if v.startswith(("+", "opt."))]
+        params = spec["parameters"]
+        for seed, batch, (index, value) in itertools.product(
+            params["seed"]["values"], params["opt.batch_size"]["values"], enumerate(params[parameter]["values"])
+        ):
+            grid.append(dict(id=f"{axis}-b{batch}-v{index}-s{seed}", axis=axis, batch=batch, seed=seed,
+                             index=index, value=value, args=[*fixed, f"seed={seed}", f"opt.batch_size={batch}",
+                                                            f"{parameter}={value}"]))
+    # Breadth first, so the first seed covers three values per axis and batch before replication.
+    anchors = (6, 3, 9)
+    batches = (64, 16, 256, 4, 1024, 1, 4096)
+    return sorted(grid, key=lambda c: (c["seed"], c["index"] not in anchors,
+                                       anchors.index(c["index"]) if c["index"] in anchors else c["index"],
+                                       batches.index(c["batch"]), list(AXES).index(c["axis"])))
+
+
+def write_json(path, value):
+    temporary = path.with_suffix(f".{os.getpid()}.tmp")
+    temporary.write_text(json.dumps(value, allow_nan=False) + "\n")
+    temporary.replace(path)
+
+
+class LocalMetrics:
+    """The four W&B methods the official trainer uses, with a local JSONL sink."""
+
+    def __init__(self, output):
+        self.output = output
+        self.summary = {}
+        self.final_step = None
+        self.eval_loss = None
+
+    def init(self, *, config, **kwargs):
+        write_json(self.output / "config.json", config)
+        (self.output / "history.jsonl").write_text("")
+
+    def log(self, metrics, step):
+        numeric = {k: float(v) for k, v in metrics.items()}
+        row = {k: v if math.isfinite(v) else None for k, v in numeric.items()}
+        with (self.output / "history.jsonl").open("a") as stream:
+            stream.write(json.dumps({"step": step + 1, **row}, allow_nan=False) + "\n")
+        if "eval_loss" in row:
+            self.final_step = step + 1
+            self.eval_loss = row["eval_loss"]
+
+    def finish(self):
+        pass
+
+
+def run_one(upstream, args, output, expected_steps):
+    # Import only inside the trial so the coordinator never initializes CUDA.
+    sys.path.insert(0, str(upstream))
+    import hydra
+    import main as paper
+    import train
+
+    output.mkdir(parents=True, exist_ok=True)
+    metrics = LocalMetrics(output)
+    train.wandb = metrics
+    with hydra.initialize_config_dir(version_base=None, config_dir=str(upstream / "configs")):
+        config = hydra.compose(config_name="base", overrides=args)
+    paper.main.__wrapped__(config)
+    if metrics.final_step != expected_steps:
+        raise RuntimeError(f"Expected evaluation after {expected_steps} steps, got {metrics.final_step}")
+    write_json(output / "result.json", dict(steps=metrics.final_step, eval_loss=metrics.eval_loss,
+               status="diverged" if metrics.eval_loss is None else "complete", upstream=UPSTREAM_REVISION))
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("mode", choices=("manifest", "worker", "trial", "smoke"))
+    parser.add_argument("--upstream", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--dataset", type=Path)
+    parser.add_argument("--trial")
+    opt = parser.parse_args()
+    source = opt.upstream.resolve()
+    root = opt.output.resolve()
+    root.mkdir(parents=True, exist_ok=True)
+    cells = trials(source)
+    if len(cells) != 1820 or len({c["id"] for c in cells}) != len(cells):
+        raise ValueError("Figure 4 sweep definitions changed")
+    if opt.mode == "manifest":
+        write_json(root / "manifest.json", {"upstream": UPSTREAM_REVISION, "trials": cells})
+        return
+    if not opt.dataset or not opt.dataset.is_file():
+        raise FileNotFoundError(opt.dataset)
+    dataset = f"ds_path={opt.dataset.resolve()}"
+    if opt.mode == "smoke":
+        # Exercise the real optimizer, gradient accumulation and evaluation outside the suite.
+        args = ["+hparams=lm11m_fwedu_adam", "opt.batch_size=4", "opt.max_microbatch_size=2",
+                "model.D=64", "model.H=32", "model.L=1", "model.T=32", "num_tokens_train=4096",
+                "num_tokens_valid=1024", "log_every_tokens=512", dataset]
+        run_one(source, args, root / "smoke", 32)
+        return
+    if opt.mode == "trial":
+        cell = next(c for c in cells if c["id"] == opt.trial)
+        run_one(source, [*cell["args"], dataset], root / "trials" / cell["id"], TRAIN_TOKENS // (512 * cell["batch"]))
+        return
+    write_json(root / "manifest.json", {"upstream": UPSTREAM_REVISION, "trials": cells})
+    for cell in cells:
+        dest = root / "trials" / cell["id"]
+        if (dest / "result.json").is_file():
+            continue
+        dest.mkdir(parents=True, exist_ok=True)
+        print(f"Training {cell['id']}", flush=True)
+        with (dest / "process.log").open("a") as log:
+            subprocess.run([sys.executable, str(Path(__file__).resolve()), "trial", "--trial", cell["id"],
+                            "--upstream", str(source), "--dataset", str(opt.dataset.resolve()),
+                            "--output", str(root)], stdout=log, stderr=subprocess.STDOUT, check=True)
+    write_json(root / "finished.json", {"trials": len(cells), "upstream": UPSTREAM_REVISION})
+
+
+if __name__ == "__main__":
+    main()
