@@ -84,7 +84,11 @@ class InputAwareMuon(torch.optim.Optimizer):
         with torch.autocast(device_type=x.device.type, enabled=False):
             valid = x[self._mask].float()
             if module.weight not in self._moments:
-                self._moments[module.weight] = [valid.T @ valid, valid.shape[0]]
+                # A refresh replaces the old factor. Reuse its square allocation
+                # while accumulating this step's moment on large MLP inputs.
+                previous = self.state.get(module.weight, {}).pop("factor", None)
+                total = torch.mm(valid.T, valid, out=previous)
+                self._moments[module.weight] = [total, valid.shape[0]]
             else:
                 item = self._moments[module.weight]
                 item[0].addmm_(valid.T, valid)
