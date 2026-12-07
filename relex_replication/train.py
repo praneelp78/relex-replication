@@ -19,7 +19,6 @@ from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from pathlib import Path
 
-
 import torch
 from torch.utils.data import Sampler
 
@@ -261,7 +260,7 @@ def main(argv: list[str] | None = None) -> None:
         tokenizer.pad_token = tokenizer.eos_token
         tokenizer.padding_side = "left"
     dataset = Dataset.from_list(rows)
-    longest = max(len(ids) for ids in tokenizer(dataset["prompt"], add_special_tokens=False)["input_ids"])
+    longest = max(len(ids) for ids in tokenizer(list(dataset["prompt"]), add_special_tokens=False)["input_ids"])
     if longest > data["max_prompt_tokens"]:
         raise ValueError(f"a training prompt has {longest} tokens; limit is {data['max_prompt_tokens']}")
 

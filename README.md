@@ -235,3 +235,23 @@ padded inputs, accumulation, BF16 optimizer resume, and actual TRL updates on a 
 Qwen2 model using deterministic rollouts with gradient checkpointing enabled and disabled.
 The six polynomial coefficient triples in the PyTorch polar routine come from
 [Modula](https://github.com/modula-systems/modula/blob/3a0b7767d4ecc62b4e4307c722be060bf10eefb7/modula/atom.py).
+
+### Evaluation and figures
+
+For each completed training arm, run the article grid with its own evaluation directory.
+The grid builds one derived checkpoint at a time and runs the upstream pairwise failure
+analysis. Rebuilds resume generation batches through the original evaluator.
+
+```bash
+python experiments/evaluate_grid.py --run runs/1.5b-math-iam --size 1.5b \
+  --output evals/input-aware-muon/1.5b-math
+python experiments/evaluate_grid.py --run runs/1.5b-math-adamw --size 1.5b \
+  --output evals/adamw/1.5b-math
+python experiments/render_report.py --results evals --output figures
+```
+
+Use the same layout for 4b and 8b, with the resolved environment after the size.
+The report renders eight tables with Kuva and retains the original article's numbers,
+including its differing references across tables. Missing measurements remain blank.
+Published first-step multipliers were selected on the test set. Use matched settings
+and paired repairs and regressions for comparisons between newly trained optimizers.

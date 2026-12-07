@@ -1,0 +1,206 @@
+"""Render all eight article tables and Kuva figures; optionally add matched evaluation grids."""
+
+import argparse
+import csv
+import html
+import json
+import re
+import subprocess
+from pathlib import Path
+
+SOURCE = "https://labs.baseten.co/articles/the-unreasonable-efficiency-of-a-single-gradient-step"
+TITLES = [
+    "MATH repairs in the Base Labs run",
+    "MATH repairs in the released checkpoint",
+    "MATH accuracy by observed training prefix",
+    "First-step extrapolation across tasks",
+    "RELEX accuracy by observed training prefix",
+    "Rescaling the 4B extrapolation",
+    "8B extrapolation across prediction horizons",
+    "Rescaling the 8B extrapolation",
+]
+TASKS = {
+    "Knights & Knaves": "4b-kk",
+    "IFEval": "4b-ifeval",
+    "Function calling": "4b-fc",
+    "MATH 1.5B": "1.5b-math",
+    "MATH 4B": "4b-math",
+}
+
+
+def specification(i, row, column, target):
+    if i < 2:
+        return "1.5b-math", "prefix-2" if i == 0 else "released"
+    if i == 2:
+        return "1.5b-math", ("raw-" if column.startswith("Raw") else "prefix-") + row[0]
+    task = TASKS[column.split(" (")[0]]
+    if i > 5:
+        task = task.replace("4b-", "8b-")
+    name = row[0]
+    if name == "Base":
+        return task, "base"
+    if name.startswith(("Actual step", "Step ", "Trained ")):
+        return task, "raw-" + name.split()[-1]
+    if i == 3:
+        return task, "best-alpha"
+    if i == 4:
+        return task, "prefix-" + name
+    if i == 6:
+        return task, ("horizon-" if row[1] == "RELEX-K" else "raw-") + target
+    scale = name.removeprefix("λ = ")
+    if scale == "1":
+        return task, "prefix-75" if i == 5 else "horizon-500"
+    return task, "scale-" + scale
+
+
+def score(path, task):
+    s = json.loads(path.read_text())
+    if task.endswith("-fc"):
+        s = s["callable"]
+    return 100 * s["correct"] / s["questions"]
+
+
+def read_value(folder, i, row, col, task, variant):
+    root = folder / task
+    if i < 2:
+        path = root / variant / "repairs.json"
+        if not path.exists():
+            return None
+        pairs = json.loads(path.read_text())
+        key = {
+            "Heavy repetition": "heavy_repetition",
+            "Hit the output limit without heavy repetition": "cap_without_repetition",
+            "Neither heavy repetition nor output limit": "neither",
+        }[row[0]]
+        n = pairs[key]["repairs"]
+        return (
+            str(n)
+            if col == "Questions"
+            else (f"{100 * n / pairs['total']['repairs']:.1f}%" if pairs["total"]["repairs"] else None)
+        )
+    if variant == "best-alpha":
+        # The article's Table 4 selects from this exact test-set grid.
+        grid = [(a, root / f"alpha-{a}" / "summary.json") for a in (1, 3, 10, 30, 100, 300, 500)]
+        if any(not path.exists() for _, path in grid):
+            return None
+        val, alpha = max((score(path, task), -a) for a, path in grid)
+        return f"{val:.2f} (λ={-alpha})"
+    path = root / variant / "summary.json"
+    return f"{score(path, task):.2f}" if path.exists() else None
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--results", type=Path, help="parent of adamw and input-aware-muon folders")
+    p.add_argument("--output", type=Path, required=True)
+    args = p.parse_args()
+    args.output.mkdir(parents=True, exist_ok=True)
+    tables = json.loads(Path(__file__).with_name("article_tables.json").read_text())
+    sources = ["Published"]
+    if args.results:
+        sources += [a for a in ("adamw", "input-aware-muon") if (args.results / a).is_dir()]
+    sections = []
+    for i, table in enumerate(tables):
+        headers, *rows = table
+        labels = 2 if i == 6 else 1
+        cells = []
+        tab = [
+            "<table><thead><tr>"
+            + "".join(f"<th>{html.escape(h)}</th>" for h in ["Source", *headers])
+            + "</tr></thead><tbody>"
+        ]
+        for row in rows:
+            if row[0]:
+                target = row[0]
+            for source in sources:
+                values = []
+                for col, old in zip(headers[labels:], row[labels:], strict=True):
+                    task, variant = specification(i, row, col, target)
+                    value = (
+                        old if source == "Published" else read_value(args.results / source, i, row, col, task, variant)
+                    )
+                    values.append(value)
+                    if value is None or (i < 2 and col == "Questions"):
+                        continue
+                    condition = target if i == 6 else row[0]
+                    if i < 2:
+                        condition = {
+                            "Heavy repetition": "Repetition",
+                            "Hit the output limit without heavy repetition": "Output cap",
+                            "Neither heavy repetition nor output limit": "Neither",
+                        }[condition]
+                    condition = condition.replace("Single-step extrapolation", "Best first step")
+                    series = col.split(" (")[0] if i >= 2 else "Share of repairs"
+                    if i == 6:
+                        series += " / " + row[1]
+                    if len(sources) > 1:
+                        series += " / " + source
+                    cells.append([condition, series, float(re.match(r"[0-9.]+", value)[0])])
+                tab.append(
+                    "<tr>"
+                    + "".join(
+                        f"<td>{html.escape(v) if v is not None else '—'}</td>" for v in [source, *row[:labels], *values]
+                    )
+                    + "</tr>"
+                )
+        tab.append("</tbody></table>")
+        name = f"table-{i + 1}"
+        path = args.output / f"{name}.tsv"
+        with path.open("w") as f:
+            w = csv.writer(f, delimiter="\t")
+            w.writerow(["Condition", "Series", "Percent"])
+            w.writerows(cells)
+        fig = args.output / f"{name}.svg"
+        subprocess.run(
+            [
+                "kuva",
+                "bar",
+                str(path),
+                "--label-col",
+                "Condition",
+                "--value-col",
+                "Percent",
+                "--color-by",
+                "Series",
+                "--palette",
+                "wong",
+                "--title",
+                TITLES[i],
+                "--subtitle",
+                "Base Labs published values" if len(sources) == 1 else "Published values and completed evaluations",
+                "--y-label",
+                "Share of repairs (%)" if i < 2 else "Accuracy (%)",
+                "--width",
+                "1250",
+                "--height",
+                "470",
+                "--y-min",
+                "0",
+                "-o",
+                str(fig),
+            ],
+            check=True,
+        )
+        svg = fig.read_text().replace("<svg ", '<svg viewBox="0 0 1250 470" ', 1)
+        sections.append(f"<section><h2>Table {i + 1}. {TITLES[i]}</h2>"
+                        f"{svg[svg.index('<svg'):]}{''.join(tab)}</section>")
+    intro = (
+        "Figures redraw the eight published tables. Each table retains its own reported values, including "
+        "differences across tables. Table 4 selects the best multiplier on the test set. "
+        "Paired repair counts describe previously incorrect responses that became correct. "
+        "Regressions are available in the measured repair files when evaluations are complete."
+    )
+    style = """
+    body{max-width:1200px;margin:40px auto;font:16px system-ui;padding:0 20px;color:#202630}
+    svg{max-width:100%;height:auto}section{padding:20px 0;border-top:1px solid #ccc}
+    table{border-collapse:collapse}td,th{padding:6px 12px;text-align:right;border-bottom:1px solid #ddd}
+    td:first-child,th:first-child{text-align:left}
+    """
+    page = (f'<!doctype html><html lang="en"><meta charset="utf-8"><title>Base Labs extrapolation benchmarks</title>'
+            f'<style>{style}</style><h1>Base Labs extrapolation benchmarks</h1><p>{intro} '
+            f'<a href="{SOURCE}">Base Labs article</a>.</p>{"".join(sections)}</html>')
+    (args.output / "report.html").write_text(page)
+
+
+if __name__ == "__main__":
+    main()

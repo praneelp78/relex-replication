@@ -1,4 +1,5 @@
 """Run the Modula and PyTorch updates on identical anisotropic regression problems."""
+
 import argparse
 import json
 
@@ -23,19 +24,28 @@ def main():
     y = atom(x, [truth])
     w0 = atom.initialize(jax.random.PRNGKey(1))
     cov = x.T @ x / len(x)
-    loss = lambda w: jnp.mean((atom(x, w) - y) ** 2) / 2
+
+    def loss(w):
+        return jnp.mean((atom(x, w) - y) ** 2) / 2
+
     grad = jax.grad(loss)(w0)
     results = {"initial_mse_over_two": float(loss(w0))}
     for mode, moment in (("muon", jnp.eye(8)), ("input_aware_muon", cov)):
         direction = atom.dualize_at(grad, moment, damping=1e-4)[0]
         # Exact line search isolates direction quality from LR on this quadratic.
         responses = atom(x, [direction])
-        step = jnp.sum(grad[0] * direction) / jnp.mean(responses ** 2)
-        tensor = lambda a: torch.tensor(np.asarray(a).copy(), device=args.device)
+        step = jnp.sum(grad[0] * direction) / jnp.mean(responses**2)
+
+        def tensor(a):
+            return torch.tensor(np.asarray(a).copy(), device=args.device)
+
         d = dualize(tensor(grad[0]), metric_factor(tensor(moment), 1e-4))
         error = np.linalg.norm(d.cpu().numpy() - direction) / np.linalg.norm(direction)
-        results[mode] = {"loss_after_line_search": float(loss([w0[0] - step * direction])),
-                         "relative_torch_direction_error": float(error), "step_length": float(step)}
+        results[mode] = {
+            "loss_after_line_search": float(loss([w0[0] - step * direction])),
+            "relative_torch_direction_error": float(error),
+            "step_length": float(step),
+        }
         assert error < 2e-4
     assert results["input_aware_muon"]["loss_after_line_search"] < 1e-4 * results["initial_mse_over_two"]
     print(json.dumps(results, indent=2))
