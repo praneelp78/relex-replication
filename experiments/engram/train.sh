@@ -7,7 +7,9 @@ evidence="$shared/relex-iam-20261207"
 tag="$MODEL_SIZE-$RELEX_ENV-$OPTIMIZER"
 run="$root/results/$tag"
 mkdir -p "$root" "$evidence" "$HOME/.cache/relex_replication"
-if [ "$RELEX_ENV" = math ] && [ -d "$evidence/math-data" ]; then
+if [ -d "$evidence/public-data" ]; then
+  cp -rn "$evidence/public-data/." "$HOME/.cache/relex_replication/"
+elif [ "$RELEX_ENV" = math ] && [ -d "$evidence/math-data" ]; then
   cp -rn "$evidence/math-data/." "$HOME/.cache/relex_replication/"
 fi
 export PATH="$root/env/bin:$shared/toolchain/env/bin:$PATH"
@@ -31,7 +33,14 @@ for candidate in $(ls -d "$run"/resume/checkpoint-* 2>/dev/null | sort -Vr); do
     break
   fi
 done
-ranks=$(python -c "import torch; print(torch.cuda.device_count())")
-accelerate launch --multi_gpu --num_machines 1 --num_processes "$ranks" --mixed_precision bf16 --dynamo_backend no \
-  -m relex_replication.train --config "configs/qwen3_$MODEL_SIZE.json" --env "$RELEX_ENV" --optimizer "$OPTIMIZER" \
-  --output "$run" "${options[@]}" 2>&1 | tee -a "$evidence/$tag.log"
+if ! [ -s "$run/resume/checkpoint-500/trainer_state.json" ]; then
+  ranks=$(python -c "import torch; print(torch.cuda.device_count())")
+  accelerate launch --multi_gpu --num_machines 1 --num_processes "$ranks" --mixed_precision bf16 --dynamo_backend no \
+    -m relex_replication.train --config "configs/qwen3_$MODEL_SIZE.json" --env "$RELEX_ENV" --optimizer "$OPTIMIZER" \
+    --output "$run" "${options[@]}" 2>&1 | tee -a "$evidence/$tag.log"
+fi
+if [ "${RUN_GRID:-1}" = 1 ]; then
+  export VLLM_USE_FLASHINFER_SAMPLER=0
+  python -m experiments.engram.evaluate --run "$run" --size "$MODEL_SIZE" --env "$RELEX_ENV" \
+    --output "$evidence/evals/$OPTIMIZER/$MODEL_SIZE-$RELEX_ENV" 2>&1 | tee -a "$evidence/$tag-eval.log"
+fi
