@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
-from math import sqrt
+from math import isfinite, sqrt
 
 import torch
 import torch.distributed as dist
@@ -42,7 +42,7 @@ class InputAwareMuon(torch.optim.Optimizer):
 
     def __init__(self, model, decay_names, *, lr, weight_decay, betas=(0.9, 0.999), eps=1e-8,
                  damping=1e-3, refresh=16):
-        if damping <= 0 or refresh < 1:
+        if not isfinite(damping) or damping <= 0 or refresh < 1:
             raise ValueError("damping and refresh must be positive")
         output = model.get_output_embeddings() if hasattr(model, "get_output_embeddings") else None
         modules = [m for m in model.modules() if isinstance(m, nn.Linear) and m is not output
@@ -96,6 +96,9 @@ class InputAwareMuon(torch.optim.Optimizer):
         if closure is not None:
             with torch.enable_grad():
                 loss = closure()
+        gradients = [p.grad for group in self.param_groups for p in group["params"] if p.grad is not None]
+        if gradients and not torch.isfinite(torch.stack(torch._foreach_norm(gradients, dtype=torch.float32))).all():
+            raise FloatingPointError("nonfinite gradient in input-aware optimizer step")
         for group in self.param_groups:
             if not group["iam"]:
                 continue

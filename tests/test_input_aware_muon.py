@@ -68,3 +68,17 @@ def test_mask_accumulation_and_bfloat_resume():
     assert resumed.state[other.weight]["master"].dtype == torch.float32
     torch.testing.assert_close(net.weight, other.weight, atol=0, rtol=0)
     torch.testing.assert_close(net.bias, other.bias, atol=0, rtol=0)
+
+
+def test_nonfinite_step_leaves_parameters_untouched():
+    layer = nn.Linear(2, 1)
+    opt = InputAwareMuon(layer, {"weight"}, lr=0.01, weight_decay=0.0)
+    opt.zero_grad()
+    x = torch.ones(3, 2)
+    with opt.observe(torch.ones(3, dtype=torch.bool)):
+        layer(x).sum().backward()
+    layer.bias.grad.fill_(float("nan"))
+    original = layer.weight.clone()
+    with pytest.raises(FloatingPointError):
+        opt.step()
+    torch.testing.assert_close(layer.weight, original, rtol=0, atol=0)
