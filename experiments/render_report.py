@@ -161,6 +161,47 @@ def paired_table(paths):
             f"<table><thead><tr>{header}</tr></thead><tbody>{''.join(rows)}</tbody></table></section>")
 
 
+def failure_figure(results, paths, output):
+    if not results or not paths:
+        return ""
+    task = "1.5b-math"
+    source = results / "input-aware-muon" / task / "alpha-1000" / "repairs.json"
+    if not source.exists():
+        return ""
+    cohorts = json.loads(source.read_text())
+    data = {"Base": (cohorts["heavy_repetition"]["questions"], results / "shared" / task / "base")}
+    chosen = {"alpha-1000": "Input-Aware Muon × 1,000", "activation-rms-matched": "Matched activation RMS"}
+    for path in paths:
+        with path.open() as f:
+            for r in csv.DictReader(f, delimiter="\t"):
+                if r["task"] != task or r["variant"] not in chosen or r["base_cohort"] != "all":
+                    continue
+                if r["control_arm"] == "adamw-prefix-control":
+                    directory = results / r["control_arm"] / task / "alpha-1000"
+                    data["AdamW × 1,000"] = (int(r["adamw_repetitive"]), directory)
+                data[chosen[r["variant"]]] = (int(r["iam_repetitive"]),
+                                               results / "input-aware-muon" / task / r["variant"])
+    table = output / "math-failure-rates.tsv"
+    with table.open("w") as f:
+        writer = csv.writer(f, delimiter="\t")
+        writer.writerow(["Checkpoint", "Measure", "Percent"])
+        for label in ["Base", "AdamW × 1,000", *chosen.values()]:
+            if label in data:
+                repeats, directory = data[label]
+                summary = json.loads((directory / "summary.json").read_text())
+                writer.writerow([label, "Heavy repetition", 100 * repeats / summary["questions"]])
+                writer.writerow([label, "Reached output cap", round(100 * summary["cap_hit_rate"], 4)])
+    figure = output / "math-failure-rates.svg"
+    subprocess.run(["kuva", "bar", str(table), "--label-col", "Checkpoint", "--value-col", "Percent",
+                    "--color-by", "Measure", "--palette", "wong", "--width", "1250", "--height", "450",
+                    "--title", "Repetition and output-cap hits on MATH", "--y-label", "Share of 5,000 answers (%)",
+                    "--y-min", "0", "-o", str(figure)], check=True)
+    svg = base64.b64encode(figure.read_bytes()).decode("ascii")
+    return ("<section><h2>Output failures after one extrapolated update</h2>"
+            "<p>An answer may both repeat and reach the output cap.</p>"
+            f'<img alt="MATH output failure rates" src="data:image/svg+xml;base64,{svg}"></section>')
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--results", type=Path, help="parent of adamw and input-aware-muon folders")
@@ -172,7 +213,8 @@ def main():
     sources = ["Published"]
     if args.results:
         sources += [a for a in ("adamw", "input-aware-muon") if (args.results / a).is_dir()]
-    sections = [headline(args.results, args.output), paired_table(args.paired)]
+    sections = [headline(args.results, args.output), failure_figure(args.results, args.paired, args.output),
+                paired_table(args.paired)]
     for i, table in enumerate(tables):
         headers, *rows = table
         labels = 2 if i == 6 else 1

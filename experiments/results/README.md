@@ -11,6 +11,8 @@ These measurements cover GRPO post-training on Qwen2.5-Math-1.5B. Two H100 PCIe 
 
 ![MATH greedy accuracy](math-headline.svg)
 
+![Repetition and output-cap rates on the same questions](math-failure-rates.svg)
+
 The [standalone HTML report](report.html) includes the article's eight tables and measured entries as they finish. [Measured scores and repair counts](measurements.json) retain the number of questions behind each rate. [Paired optimizer comparisons](paired-prefix.tsv) include wins, losses and repetition by base-output cohort. Their intervals describe variation over questions at these checkpoints. A separate training seed would be needed to measure run-to-run variation.
 
 The input metric is the regularized, uncentered second moment of the hidden-layer inputs on the first GRPO update. On the saved BF16 hidden updates, 32 shared Gaussian probes per layer estimated that AdamW changed outputs 7.44 times as far in RMS. A second estimate with 128 probes gave 7.14. The 32-probe estimate set the diagnostic multiplier of 7,442.26 for all 196 hidden matrices, keeping 1,000 for the auxiliary AdamW weights. After BF16 materialization the 128-probe check measured output RMS of 0.00687 for this Input-Aware checkpoint and 0.00659 for AdamW. Both RMS measurements include the ridge and use the original training input metric.
