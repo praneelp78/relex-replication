@@ -4,7 +4,17 @@ from modula.atom import Linear
 
 
 class InputAwareLinear(Linear):
-    """Supply the current input second moment explicitly when dualizing."""
+    """A Modula Linear atom in a fixed input metric; dualize_at also accepts dynamic metrics."""
+
+    def __init__(self, fanout, fanin, *, second_moment=None, damping=1e-3):
+        super().__init__(fanout, fanin)
+        self.second_moment = jnp.eye(fanin) if second_moment is None else second_moment
+        if self.second_moment.shape != (fanin, fanin) or damping <= 0:
+            raise ValueError("expected a square input moment and positive damping")
+        self.damping = damping
+
+    def dualize(self, grad_w, target_norm=1.0):
+        return self.dualize_at(grad_w, self.second_moment, target_norm, self.damping)
 
     def dualize_at(self, grad_w, second_moment, target_norm=1.0, damping=1e-3):
         grad = grad_w[0]

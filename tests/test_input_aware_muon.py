@@ -82,3 +82,17 @@ def test_nonfinite_step_leaves_parameters_untouched():
     with pytest.raises(FloatingPointError):
         opt.step()
     torch.testing.assert_close(layer.weight, original, rtol=0, atol=0)
+
+
+def test_equal_output_change_under_input_rescaling():
+    # With an invertible coordinate change, an undamped metric gives the same
+    # physical output perturbation. A negligible ridge approximates that limit.
+    torch.manual_seed(18)
+    x = torch.randn(40, 6, dtype=torch.float64)
+    grad = torch.randn(3, 6, dtype=x.dtype)
+    rotation, _ = torch.linalg.qr(torch.randn(6, 6, dtype=x.dtype))
+    transform = rotation @ torch.diag(torch.linspace(0.25, 3, 6, dtype=x.dtype))
+    transformed = x @ transform
+    d = dualize(grad, metric_factor(x.T @ x / len(x), 1e-10))
+    d_new = dualize(grad @ transform, metric_factor(transformed.T @ transformed / len(x), 1e-10))
+    torch.testing.assert_close(transformed @ d_new.T, x @ d.T, rtol=1e-7, atol=1e-7)

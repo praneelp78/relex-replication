@@ -31,7 +31,8 @@ def main():
     grad = jax.grad(loss)(w0)
     results = {"initial_mse_over_two": float(loss(w0))}
     for mode, moment in (("muon", jnp.eye(8)), ("input_aware_muon", cov)):
-        direction = atom.dualize_at(grad, moment, damping=1e-4)[0]
+        metric_atom = InputAwareLinear(1, 8, second_moment=moment, damping=1e-4)
+        direction = metric_atom.dualize(grad)[0]
         # Exact line search isolates direction quality from LR on this quadratic.
         responses = atom(x, [direction])
         step = jnp.sum(grad[0] * direction) / jnp.mean(responses**2)
