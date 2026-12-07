@@ -1,6 +1,7 @@
 """Render all eight article tables and Kuva figures; optionally add matched evaluation grids."""
 
 import argparse
+import base64
 import csv
 import html
 import json
@@ -181,9 +182,9 @@ def main():
             ],
             check=True,
         )
-        svg = fig.read_text().replace("<svg ", '<svg viewBox="0 0 1250 470" ', 1)
-        sections.append(f"<section><h2>Table {i + 1}. {TITLES[i]}</h2>"
-                        f"{svg[svg.index('<svg'):]}{''.join(tab)}</section>")
+        svg = base64.b64encode(fig.read_bytes()).decode("ascii")
+        sections.append(f'<section><h2>Table {i + 1}. {TITLES[i]}</h2>'
+                        f'<img alt="{TITLES[i]}" src="data:image/svg+xml;base64,{svg}">{"".join(tab)}</section>')
     intro = (
         "Figures redraw the eight published tables. Each table retains its own reported values, including "
         "differences across tables. Table 4 selects the best multiplier on the test set. "
@@ -192,7 +193,7 @@ def main():
     )
     style = """
     body{max-width:1200px;margin:40px auto;font:16px system-ui;padding:0 20px;color:#202630}
-    svg{max-width:100%;height:auto}section{padding:20px 0;border-top:1px solid #ccc}
+    img{max-width:100%;height:auto}section{padding:20px 0;border-top:1px solid #ccc}
     table{border-collapse:collapse}td,th{padding:6px 12px;text-align:right;border-bottom:1px solid #ddd}
     td:first-child,th:first-child{text-align:left}
     """
