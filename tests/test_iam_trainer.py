@@ -27,12 +27,12 @@ def test_trl_checkpointed_updates(tmp_path, checkpointing):
     def reward(completion_ids, **kwargs):
         return [float(ids[0] == 4) for ids in completion_ids]
 
-    cfg = GRPOConfig(output_dir=str(tmp_path / "resume"), max_steps=2, per_device_train_batch_size=2,
+    cfg = GRPOConfig(output_dir=str(tmp_path / "resume"), max_steps=3, per_device_train_batch_size=2,
                      num_generations=2, max_completion_length=4, learning_rate=1e-3, use_cpu=True, use_vllm=False,
                      bf16=False, fp16=False, gradient_checkpointing=checkpointing, report_to="none", save_steps=2,
                      logging_steps=1, disable_tqdm=True)
     cls, callback = build_trainer_class({1, 2}, tmp_path / "trajectory", {}, {"refresh": 1, "damping": 1e-3,
-                                                                  "cpu_state": checkpointing})
+                                                                  "cpu_state": checkpointing}, stop_after=2)
     trainer = cls(model=model, processing_class=tok, args=cfg, reward_funcs=reward, rollout_func=rollout,
                   train_dataset=Dataset.from_dict({"prompt": ["q"] * 4}), callbacks=[callback()])
     result = trainer.train()
@@ -42,11 +42,8 @@ def test_trl_checkpointed_updates(tmp_path, checkpointing):
     assert len([s for s in trainer.iam.state.values() if "factor" in s]) == 7
     assert (tmp_path / "trajectory/global_step_2/model.safetensors").is_file()
     assert (tmp_path / "resume/checkpoint-2/optimizer.pt").is_file()
-    if checkpointing:
-        cfg.max_steps = 3
-        resumed = cls(model=Qwen2ForCausalLM(model.config), processing_class=tok, args=cfg,
-                      reward_funcs=reward, rollout_func=rollout, train_dataset=trainer.train_dataset,
-                      callbacks=[callback()])
-        resumed.train(resume_from_checkpoint=str(tmp_path / "resume/checkpoint-2"))
-        assert resumed.state.global_step == 3
-        assert all(g["step_index"] == 3 for g in resumed.iam.param_groups)
+    resumed = cls(model=Qwen2ForCausalLM(model.config), processing_class=tok, args=cfg,
+                  reward_funcs=reward, rollout_func=rollout, train_dataset=trainer.train_dataset)
+    resumed.train(resume_from_checkpoint=str(tmp_path / "resume/checkpoint-2"))
+    assert resumed.state.global_step == 3
+    assert all(g["step_index"] == 3 for g in resumed.iam.param_groups)

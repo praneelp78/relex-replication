@@ -156,7 +156,8 @@ def install_completion_caps(trainer, requested: int, context: int, prompt_limit:
     llm.generate = generate
 
 
-def build_trainer_class(snapshot_steps: set[int], trajectory: Path, data: Mapping, iam: dict | None = None):
+def build_trainer_class(snapshot_steps: set[int], trajectory: Path, data: Mapping, iam: dict | None = None,
+                        stop_after: int | None = None):
     from transformers import TrainerCallback
     from trl import GRPOTrainer
 
@@ -188,10 +189,10 @@ def build_trainer_class(snapshot_steps: set[int], trajectory: Path, data: Mappin
                 return super().compute_loss(model, inputs, *args, **kwargs)
 
         def _load_optimizer_and_scheduler(self, checkpoint):
-            if checkpoint is None or iam is None or not iam.get("cpu_state"):
+            if checkpoint is None or iam is None:
                 return super()._load_optimizer_and_scheduler(checkpoint)
-            # The pinned Trainer maps each DDP rank's full optimizer checkpoint to
-            # its GPU. Keep dense host-offloaded state on the host throughout recovery.
+            # Page each matrix into its optimizer destination, avoiding an additional
+            # full GPU checkpoint allocation in both resident and offloaded runs.
             saved = Path(checkpoint)
             self.optimizer.load_state_dict(torch.load(saved / "optimizer.pt", map_location="cpu",
                                                       weights_only=True, mmap=True))
@@ -223,6 +224,8 @@ def build_trainer_class(snapshot_steps: set[int], trajectory: Path, data: Mappin
         def on_step_end(self, args, state, control, **_):
             if state.global_step in snapshot_steps:
                 control.should_save = True
+            if stop_after is not None and state.global_step >= stop_after:
+                control.should_training_stop = True
             return control
 
     return SnapshotTrainer, SaveAtSnapshots
@@ -238,6 +241,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--iam-damping", type=float, default=1e-3)
     parser.add_argument("--iam-refresh", type=int, default=16)
     parser.add_argument("--iam-cpu-state", action="store_true", help="stage dense matrix state in host RAM")
+    parser.add_argument("--stop-after", type=int, help="end after this update with the original scheduler horizon")
     args = parser.parse_args(argv)
 
     multiprocessing.set_start_method("spawn", force=True)
@@ -258,6 +262,8 @@ def main(argv: list[str] | None = None) -> None:
     model, data, training = config["model"], config["data"], config["training"]
     world_size = int(os.environ.get("WORLD_SIZE", "1"))
     grpo = training_arguments(config, world_size)
+    if args.stop_after is not None and not 1 <= args.stop_after <= grpo["max_steps"]:
+        parser.error("--stop-after must be within the training recipe's step range")
     state = PartialState()
     if state.is_main_process:
         prepare_output(config, args.env, world_size, args.output, args.resume)
@@ -284,7 +290,7 @@ def main(argv: list[str] | None = None) -> None:
         **grpo,
     )
     trainer_class, callback_class = build_trainer_class(
-        parse_steps(training["snapshot_steps"]), args.output / "trajectory", data, iam)
+        parse_steps(training["snapshot_steps"]), args.output / "trajectory", data, iam, args.stop_after)
     with without_fused_allreduce_rms():
         trainer = trainer_class(
             model=str(base_path),

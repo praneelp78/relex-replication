@@ -98,14 +98,16 @@ def headline(results):
         ("Two updates extrapolated to step 500", "prefix-2", "66.02"),
         ("Trained 500 updates", "raw-500", "63.80"),
     ]
-    shared = "Shared base"
-    labels = ["Published", shared, "AdamW", "Input-Aware Muon"] if results else ["Published"]
+    arms = {"shared": "Shared base", "adamw": "AdamW", "input-aware-muon": "Input-Aware Muon"}
+    if results and any((results / "adamw-prefix-control").glob("*/*/summary.json")):
+        arms["adamw-prefix-control"] = "AdamW two-update run"
+    labels = ["Published", *arms.values()] if results else ["Published"]
     header = "".join(f"<th>{label}</th>" for label in ["Checkpoint", *labels])
     rows = []
     for label, variant, reference in variants:
         values = [reference]
         if results:
-            for source in ["shared", "adamw", "input-aware-muon"]:
+            for source in arms:
                 path = results / source / "1.5b-math" / variant / "summary.json"
                 distinct = (variant == "base") == (source == "shared")
                 values.append(f"{score(path, '1.5b-math'):.2f}" if distinct and path.exists() else "—")

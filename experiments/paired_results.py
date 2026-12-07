@@ -15,14 +15,14 @@ def records(path):
     return indexed
 
 
-def paired(results):
+def paired(results, control_arm="adamw"):
     from relex_replication.analyze import cohort
 
     for measured in sorted((results / "input-aware-muon").glob("*/*/scores.jsonl")):
         task, variant = measured.parent.parent.name, measured.parent.name
         if variant in {"base", "released"}:
             continue
-        control = results / "adamw" / task / variant
+        control = results / control_arm / task / variant
         base = results / "input-aware-muon" / task / "base"
         if not (base / "summary.json").exists():
             base = results / "shared" / task / "base"
@@ -73,6 +73,7 @@ def paired(results):
             yield {
                 "task": task,
                 "variant": variant,
+                "control_arm": control_arm,
                 "base_cohort": subset,
                 "accuracy_difference_pp": 100 * (row["iam_only"] - row["adamw_only"]) / row["items"],
                 **row,
@@ -83,8 +84,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--control-arm", default="adamw", help="matched AdamW evaluation directory within --results")
     args = parser.parse_args()
-    rows = list(paired(args.results))
+    rows = list(paired(args.results, args.control_arm))
     if not rows:
         parser.exit(1, "No completed matched optimizer pairs found.\n")
     with args.output.open("w") as file:
