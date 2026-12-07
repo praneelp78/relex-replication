@@ -4,14 +4,15 @@ Base	MATH 4B / Published	71.46
 Base	Knights & Knaves / Published	5.42
 Base	IFEval / Published	44.18
 Base	Function calling / Published	23.44
-Base	MATH 1.5B / adamw	47.14
-Base	MATH 1.5B / input-aware-muon	47.14
+Base	MATH 1.5B / AdamW	47.14
+Base	MATH 1.5B / Input-Aware Muon	47.14
 2	MATH 1.5B / Published	65.1
 2	MATH 4B / Published	67.3
 2	Knights & Knaves / Published	0.4
 2	IFEval / Published	44.92
 2	Function calling / Published	23.44
-2	MATH 1.5B / input-aware-muon	46.72
+2	MATH 1.5B / Input-Aware Muon	46.72
+2	MATH 1.5B / AdamW two-update run	65.82
 5	MATH 1.5B / Published	65.88
 5	MATH 4B / Published	66.86
 5	Knights & Knaves / Published	0.0

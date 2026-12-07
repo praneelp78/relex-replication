@@ -4,8 +4,8 @@ Base	IFEval / Published	44.18
 Base	Function calling / Published	23.44
 Base	MATH 1.5B / Published	46.9
 Base	MATH 4B / Published	71.46
-Base	MATH 1.5B / adamw	47.14
-Base	MATH 1.5B / input-aware-muon	47.14
+Base	MATH 1.5B / AdamW	47.14
+Base	MATH 1.5B / Input-Aware Muon	47.14
 Actual step 75	Knights & Knaves / Published	12.25
 Actual step 75	IFEval / Published	46.21
 Actual step 75	Function calling / Published	76.32

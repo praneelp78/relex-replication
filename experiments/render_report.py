@@ -210,12 +210,17 @@ def main():
     args = p.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     tables = json.loads(Path(__file__).with_name("article_tables.json").read_text())
-    sources = ["Published"]
-    if args.results:
-        sources += [a for a in ("adamw", "input-aware-muon") if (args.results / a).is_dir()]
+    labels_by_source = {"Published": "Published", "adamw": "AdamW", "input-aware-muon": "Input-Aware Muon",
+                        "adamw-prefix-control": "AdamW two-update run", "shared": "Engram released checkpoint"}
     sections = [headline(args.results, args.output), failure_figure(args.results, args.paired, args.output),
                 paired_table(args.paired)]
     for i, table in enumerate(tables):
+        sources = ["Published"]
+        if args.results:
+            arms = ["shared"] if i == 1 else ["adamw", "input-aware-muon"]
+            if i in (0, 2, 4):
+                arms.append("adamw-prefix-control")
+            sources.extend(arm for arm in arms if (args.results / arm).is_dir())
         headers, *rows = table
         labels = 2 if i == 6 else 1
         cells = []
@@ -249,13 +254,12 @@ def main():
                     if i == 6:
                         series += " / " + row[1]
                     if len(sources) > 1:
-                        series += " / " + source
+                        series += " / " + labels_by_source[source]
                     cells.append([condition, series, float(re.match(r"[0-9.]+", value)[0])])
                 tab.append(
                     "<tr>"
-                    + "".join(
-                        f"<td>{html.escape(v) if v is not None else '—'}</td>" for v in [source, *row[:labels], *values]
-                    )
+                    + "".join(f"<td>{html.escape(v) if v is not None else '—'}</td>"
+                              for v in [labels_by_source[source], *row[:labels], *values])
                     + "</tr>"
                 )
         tab.append("</tbody></table>")
@@ -302,6 +306,8 @@ def main():
     intro = (
         "Figures redraw the eight published tables. Each table retains its own reported values, including "
         "differences across tables. Table 4 selects the best multiplier on the test set. "
+        "The Engram comparison in Table 1 uses the two-update fit extrapolated to step 500. "
+        "The released checkpoint in Table 2 is shared across optimizers. "
         "Paired repair counts describe previously incorrect responses that became correct. "
         "Regressions are available in the measured repair files when evaluations are complete."
     )

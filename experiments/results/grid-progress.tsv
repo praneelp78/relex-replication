@@ -1,0 +1,17 @@
+Model size	Environment	Optimizer	Completed grid settings	Total grid settings	Completed variants
+1.5b	math	input-aware-muon	7	26	base,raw-2,raw-5,raw-10,released,alpha-1000,prefix-2
+1.5b	math	adamw	4	26	base,released,alpha-1000,prefix-2
+4b	math	input-aware-muon	0	16	
+4b	math	adamw	0	16	
+4b	kk	input-aware-muon	0	21	
+4b	kk	adamw	0	21	
+4b	ifeval	input-aware-muon	0	21	
+4b	ifeval	adamw	0	21	
+4b	fc	input-aware-muon	0	21	
+4b	fc	adamw	0	21	
+8b	kk	input-aware-muon	0	18	
+8b	kk	adamw	0	18	
+8b	ifeval	input-aware-muon	0	18	
+8b	ifeval	adamw	0	18	
+8b	fc	input-aware-muon	0	18	
+8b	fc	adamw	0	18	
