@@ -17,6 +17,7 @@ def records(path):
 
 def paired(results, control_arm="adamw"):
     from relex_replication.analyze import cohort
+    from relex_replication.envs import IRRELEVANCE
 
     for measured in sorted((results / "input-aware-muon").glob("*/*/scores.jsonl")):
         task, variant = measured.parent.parent.name, measured.parent.name
@@ -35,7 +36,7 @@ def paired(results, control_arm="adamw"):
             raise ValueError(f"{task}/{variant} covers different evaluation items")
         groups = {}
         for qid in a:
-            if task.endswith("-fc") and "relevance" in a[qid]["category"]:
+            if task.endswith("-fc") and a[qid]["category"] in IRRELEVANCE:
                 continue
             ia, adam, orig = [bool(s[qid]["correct"]) for s in [a, b, base_scores]]
             ia_mode, adam_mode, base_mode = [cohort(g[qid]) for g in generations]
