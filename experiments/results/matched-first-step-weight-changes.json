@@ -1,0 +1,22 @@
+{
+  "adamw_fallback": {
+    "elements": 233518592,
+    "iam_changes": 1153758,
+    "adamw_changes": 1153760,
+    "shared_changes": 1153626,
+    "identical_updates": 233518107,
+    "cosine": 0.9995267122829092,
+    "iam_rms": 6.002380238060743e-08,
+    "adamw_rms": 6.002330849624705e-08
+  },
+  "hidden_linear": {
+    "elements": 1310195712,
+    "iam_changes": 1022954,
+    "adamw_changes": 13150661,
+    "shared_changes": 931974,
+    "identical_updates": 1297022574,
+    "cosine": 0.002791980228171794,
+    "iam_rms": 6.573153290452562e-08,
+    "adamw_rms": 1.4967613880714124e-07
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "initial_mse_over_two": 1.2559263706207275,
+  "muon": {
+    "loss_after_line_search": 0.3619093596935272,
+    "relative_torch_direction_error": 2.860669781057368e-07,
+    "step_length": 4.265951633453369
+  },
+  "input_aware_muon": {
+    "loss_after_line_search": 6.17501356714456e-08,
+    "relative_torch_direction_error": 1.4593629202863667e-06,
+    "step_length": 4.483035087585449
+  }
+}

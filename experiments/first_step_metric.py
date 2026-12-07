@@ -9,7 +9,7 @@ from transformers import AutoConfig, AutoModelForCausalLM
 from relex_replication.extrapolate import TensorStore
 
 
-def measure(iam, adamw, probes):
+def measure(iam, adamw, probes, iam_weights=None, adamw_weights=None):
     saved = torch.load(iam / "resume/checkpoint-10/optimizer.pt", mmap=True, map_location="cpu", weights_only=True)
     groups = [g for g in saved["param_groups"] if g["iam"]]
     if len(groups) != 1 or groups[0]["refresh"] < 10 or groups[0]["step_index"] != 10:
@@ -18,9 +18,10 @@ def measure(iam, adamw, probes):
         model = AutoModelForCausalLM.from_config(AutoConfig.from_pretrained(iam / "base_model", local_files_only=True))
     hidden = [name + ".weight" for name, module in model.named_modules()
               if isinstance(module, torch.nn.Linear) and module is not model.get_output_embeddings()]
-    base, muon, adam = (TensorStore(path) for path in
-                        [iam / "base_model", iam / "trajectory/global_step_1", adamw / "trajectory/global_step_1"])
-    if not base.names == muon.names == adam.names:
+    base = TensorStore(iam / "base_model")
+    muon = TensorStore(iam_weights or iam / "trajectory/global_step_1")
+    adam = TensorStore(adamw_weights or adamw / "trajectory/global_step_1")
+    if base.names != muon.names or base.names != adam.names:
         raise ValueError("inconsistent tensors in the matched checkpoints")
     rng = torch.Generator().manual_seed(1)
     energy = torch.zeros((2, probes), dtype=torch.float64)
@@ -55,11 +56,13 @@ def main():
     p.add_argument("--iam", type=Path, required=True)
     p.add_argument("--adamw", type=Path, required=True)
     p.add_argument("--probes", type=int, default=32)
+    p.add_argument("--iam-weights", type=Path, help="measure a materialized IAM extrapolation")
+    p.add_argument("--adamw-weights", type=Path, help="measure a materialized AdamW extrapolation")
     p.add_argument("--output", type=Path, required=True)
     args = p.parse_args()
     if args.probes < 1:
         p.error("probes must be positive")
-    result = measure(args.iam, args.adamw, args.probes)
+    result = measure(args.iam, args.adamw, args.probes, args.iam_weights, args.adamw_weights)
     args.output.write_text(json.dumps(result, indent=2) + "\n")
     print({k: v for k, v in result.items() if k != "layers"})
 

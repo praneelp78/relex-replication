@@ -98,6 +98,10 @@ class InputAwareMuon(torch.optim.Optimizer):
                 # A refresh replaces the old factor. Reuse its square allocation
                 # while accumulating this step's moment on large MLP inputs.
                 previous = self.state.get(module.weight, {}).pop("factor", None)
+                if previous is not None and not previous.is_contiguous():
+                    # Cholesky may return column-major storage. Reuse the same bytes
+                    # in row-major order so the next NCCL reduction accepts the Gram.
+                    previous = previous.T.contiguous()
                 total = torch.mm(valid.T, valid, out=previous)
                 self._moments[module.weight] = [total, valid.shape[0]]
             else:

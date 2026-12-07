@@ -137,9 +137,34 @@ def headline(results, output):
             f"<table><thead><tr>{header}</tr></thead><tbody>{''.join(rows)}</tbody></table></section>")
 
 
+def paired_table(paths):
+    if not paths:
+        return ""
+    labels = ["Task", "Input-Aware setting", "AdamW setting", "Control run", "Items", "IAM only", "AdamW only",
+              "IAM − AdamW (pp)", "95% paired interval (pp)", "IAM repetitive", "AdamW repetitive"]
+    header = "".join(f"<th>{text}</th>" for text in labels)
+    rows = []
+    for path in paths:
+        with path.open() as f:
+            for r in csv.DictReader(f, delimiter="\t"):
+                if r["base_cohort"] != "all":
+                    continue
+                interval = f'{float(r["paired_ci_low_pp"]):.2f} to {float(r["paired_ci_high_pp"]):.2f}'
+                values = [r["task"], r["variant"], r["control_variant"], r["control_arm"], r["items"], r["iam_only"],
+                          r["adamw_only"], f'{float(r["accuracy_difference_pp"]):+.2f}', interval,
+                          r["iam_repetitive"], r["adamw_repetitive"]]
+                rows.append("<tr>" + "".join(f"<td>{html.escape(v)}</td>" for v in values) + "</tr>")
+    return ("<section><h2>Matched optimizer comparisons</h2>"
+            "<p>The two win counts identify questions answered correctly by one optimizer. "
+            "Intervals use the paired standard error across evaluation items for these training runs. "
+            "Repetition counts cover all generated answers.</p>"
+            f"<table><thead><tr>{header}</tr></thead><tbody>{''.join(rows)}</tbody></table></section>")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--results", type=Path, help="parent of adamw and input-aware-muon folders")
+    p.add_argument("--paired", nargs="+", type=Path, help="paired TSV files from experiments.paired_results")
     p.add_argument("--output", type=Path, required=True)
     args = p.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -147,7 +172,7 @@ def main():
     sources = ["Published"]
     if args.results:
         sources += [a for a in ("adamw", "input-aware-muon") if (args.results / a).is_dir()]
-    sections = [headline(args.results, args.output)]
+    sections = [headline(args.results, args.output), paired_table(args.paired)]
     for i, table in enumerate(tables):
         headers, *rows = table
         labels = 2 if i == 6 else 1

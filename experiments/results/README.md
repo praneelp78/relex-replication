@@ -1,0 +1,18 @@
+# Input-Aware Muon on Engram
+
+On 5,000 MATH questions, multiplying the first saved update by 1,000 produced
+66.60% accuracy with AdamW and 46.70% with Input-Aware Muon. The base scored
+47.14%. Two-step RELEX gave 65.82% and 46.72%, respectively. Matching the
+hidden update's activation-space RMS gave 34.86% with Input-Aware Muon.
+At 1,000×, 83 AdamW answers and 1,266 Input-Aware Muon answers showed heavy
+repetition. RMS matching raised the latter count to 2,166.
+
+These measurements cover GRPO post-training on Qwen2.5-Math-1.5B. Two H100 PCIe GPUs produced each prefix with 256 completions per update. One H100 evaluated each checkpoint on the full 5,000-question MATH test set. The first update of both optimizer runs had a reported gradient norm of 5.906 and a mean reward of 0.457. The two-update AdamW control kept the 500-update training and learning-rate horizon.
+
+![MATH greedy accuracy](math-headline.svg)
+
+The [standalone HTML report](report.html) includes the article's eight tables and measured entries as they finish. [Measured scores and repair counts](measurements.json) retain the number of questions behind each rate. [Paired optimizer comparisons](paired-prefix.tsv) include wins, losses and repetition by base-output cohort. Their intervals describe variation over questions at these checkpoints. A separate training seed would be needed to measure run-to-run variation.
+
+The input metric is the regularized, uncentered second moment of the hidden-layer inputs on the first GRPO update. On the saved BF16 hidden updates, 32 shared Gaussian probes per layer estimated that AdamW changed outputs 7.44 times as far in RMS. A second estimate with 128 probes gave 7.14. The 32-probe estimate set the diagnostic multiplier of 7,442.26 for all 196 hidden matrices, keeping 1,000 for the auxiliary AdamW weights. After BF16 materialization the 128-probe check measured output RMS of 0.00687 for this Input-Aware checkpoint and 0.00659 for AdamW. Both RMS measurements include the ridge and use the original training input metric.
+
+The [weight-delta measurements](matched-first-step-weight-changes.json) and [Modula regression experiment](modula-validation.json) are also included. The original benchmark and the Engram comparison use different world sizes and software versions. The full 500-update controls, 4B and 8B comparisons, and pretraining speed are separate from these early MATH results.

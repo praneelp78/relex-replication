@@ -203,6 +203,9 @@ ODC-BY; IFEval, BFCL and MATH are Apache-2.0/MIT.
 
 ## Input-Aware Muon ablation
 
+The [Engram benchmark results](experiments/results/README.md) include the first-step
+and two-step MATH comparisons, the distance-matched ablation, and the table report.
+
 Add `--optimizer input-aware-muon` to the training command and use a distinct output
 directory. Omitting the option runs the upstream AdamW baseline. Both arms use the same
 GRPO hyperparameters, rewards, clipping, snapshot schedule and extrapolator. This is an

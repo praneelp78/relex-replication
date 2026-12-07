@@ -1,0 +1,11 @@
+Checkpoint	Source	Accuracy
+Base	Published	46.86
+Base	Shared base	47.14
+First update × 1,000	Published	66.66
+First update × 1,000	Input-Aware Muon	46.70
+First update × 1,000	AdamW two-update run	66.60
+Two-step RELEX	Published	66.02
+Two-step RELEX	Input-Aware Muon	46.72
+Two-step RELEX	AdamW two-update run	65.82
+Trained 500 updates	Published	63.80
+Matched activation RMS	Input-Aware Muon	34.86
