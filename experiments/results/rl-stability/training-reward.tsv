@@ -15,6 +15,16 @@ Step	Optimizer	Correct completions (%)
 18	Input-Aware Muon	36.328125
 19	Input-Aware Muon	38.203125
 20	Input-Aware Muon	37.03125
+21	Input-Aware Muon	37.734375
+22	Input-Aware Muon	37.734375
+23	Input-Aware Muon	37.109375
+24	Input-Aware Muon	35.859375
+25	Input-Aware Muon	37.34375
+26	Input-Aware Muon	37.96875
+27	Input-Aware Muon	37.578125
+28	Input-Aware Muon	37.34375
+29	Input-Aware Muon	40.078125
+30	Input-Aware Muon	39.375
 5	AdamW	39.0625
 6	AdamW	37.421875
 7	AdamW	37.5
@@ -31,3 +41,13 @@ Step	Optimizer	Correct completions (%)
 18	AdamW	37.03125
 19	AdamW	39.0625
 20	AdamW	37.96875
+21	AdamW	39.140625
+22	AdamW	39.296875
+23	AdamW	38.359375
+24	AdamW	37.1875
+25	AdamW	37.8125
+26	AdamW	38.359375
+27	AdamW	37.265625
+28	AdamW	38.125
+29	AdamW	40.078125
+30	AdamW	40.46875

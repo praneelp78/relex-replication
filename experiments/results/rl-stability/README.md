@@ -6,6 +6,22 @@ The [checkpoint summary](checkpoint-summary.tsv) counts nonfinite values across 
 
 ![Five-update mean training reward for Input-Aware Muon and AdamW](training-reward.svg)
 
-At update 20, all 1,543,714,304 serialized policy weights were finite in both arms. All 196 Input-Aware Muon FP32 master weight matrices and all 196 activation factors were finite. Every factor had a positive diagonal. Two layers needed FP64 factorization at update 17. Both succeeded with the original ridge. [Production recovery record](../numerical-validation.json).
+### Results through the first 30 updates
 
-The unextrapolated Input-Aware Muon checkpoint at step 25 scored 2,357/5,000 (47.14%), exactly the accuracy of the base policy. It corrected 157 of the base errors and introduced 157 new errors on previously correct answers.
+The step-30 checkpoints passed the full numerical audit in both runs. Every one of the 1,543,714,304 serialized policy weights was finite, as was every saved optimizer tensor. All 196 Input-Aware Muon activation factors had positive diagonals. Across updates 1–30, mean training reward was 37.86% with Input-Aware Muon and 38.16% with AdamW. Mean token entropy was 0.679 and 0.682, and mean estimated KL to the reference policy was 0.000246 and 0.000252. The originally attempted FP32-only factorization failed at update 17. The repaired optimizer used FP64 in two layers at that update with the original ridge. Its next refresh at update 33 completed in FP32. [Refresh records](refreshes.json).
+
+| Ordinary checkpoint | Input-Aware Muon accuracy | AdamW accuracy | Input-Aware Muon output-cap rate | AdamW output-cap rate |
+|---|---:|---:|---:|---:|
+| Shared base | 47.14% | 47.14% | 26.98% | 26.98% |
+| 10 updates | 46.72% | 47.02% | 27.04% | 26.66% |
+| 25 updates | 47.14% | 49.92% | 26.86% | 23.98% |
+
+At step 25, Input-Aware Muon corrected 157 base errors and introduced 157 errors on previously correct answers. AdamW corrected 262 and introduced 123. On the same 5,000 items, Input-Aware Muon alone got 116 right and AdamW alone got 255 right. The resulting Input-Aware Muon accuracy difference was −2.78 percentage points (approximate 95% paired interval over questions −3.53 to −2.03). These results come from one training seed and one shared learning rate. [Paired scores](../paired-full.tsv).
+
+Numerical audits are scheduled at updates 20, 30, 40, 50, 100, 250 and 500 in each arm. The checkpoint includes the full training history through that update. To repeat an audit on a retained native checkpoint, run the following from the fork root.
+
+```sh
+python -m experiments.rl_stability --run runs/1.5b-math-iam --step 20 --output iam-20.json
+python -m experiments.rl_stability --run runs/1.5b-math-adamw --step 20 --output adamw-20.json
+python -m experiments.plot_rl_stability --iam iam-20.json --adamw adamw-20.json --output figures
+```

@@ -1,0 +1,24 @@
+{
+  "model": "Qwen2.5-Math-1.5B",
+  "optimizer": "input-aware-muon",
+  "evidence": "successful post-resume training log, updates 11 through 33",
+  "refresh_interval": 16,
+  "completed_refresh_updates": [
+    17,
+    33
+  ],
+  "fp64_recoveries": [
+    {
+      "step": 17,
+      "layer": "model.layers.1.mlp.down_proj.weight",
+      "requested_ridge": 3.3593459e-05,
+      "extra_shift": 0.0
+    },
+    {
+      "step": 17,
+      "layer": "model.layers.2.mlp.down_proj.weight",
+      "requested_ridge": 0.00048691066,
+      "extra_shift": 0.0
+    }
+  ]
+}
