@@ -1,0 +1,17 @@
+Condition	Series	Percent
+75	Raw checkpoint accuracy / Published	52.68
+75	RELEX extrapolated to step 500 / Published	64.76
+50	Raw checkpoint accuracy / Published	50.84
+50	RELEX extrapolated to step 500 / Published	64.68
+25	Raw checkpoint accuracy / Published	49.3
+25	RELEX extrapolated to step 500 / Published	64.94
+10	Raw checkpoint accuracy / Published	48.72
+10	RELEX extrapolated to step 500 / Published	64.6
+10	Raw checkpoint accuracy / input-aware-muon	46.72
+5	Raw checkpoint accuracy / Published	47.66
+5	RELEX extrapolated to step 500 / Published	65.2
+5	Raw checkpoint accuracy / input-aware-muon	46.72
+2	Raw checkpoint accuracy / Published	47.52
+2	RELEX extrapolated to step 500 / Published	66.02
+2	Raw checkpoint accuracy / input-aware-muon	46.8
+2	RELEX extrapolated to step 500 / input-aware-muon	46.72

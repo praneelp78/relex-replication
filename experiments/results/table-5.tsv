@@ -1,0 +1,39 @@
+Condition	Series	Percent
+Base	MATH 1.5B / Published	46.86
+Base	MATH 4B / Published	71.46
+Base	Knights & Knaves / Published	5.42
+Base	IFEval / Published	44.18
+Base	Function calling / Published	23.44
+Base	MATH 1.5B / adamw	47.14
+Base	MATH 1.5B / input-aware-muon	47.14
+2	MATH 1.5B / Published	65.1
+2	MATH 4B / Published	67.3
+2	Knights & Knaves / Published	0.4
+2	IFEval / Published	44.92
+2	Function calling / Published	23.44
+2	MATH 1.5B / input-aware-muon	46.72
+5	MATH 1.5B / Published	65.88
+5	MATH 4B / Published	66.86
+5	Knights & Knaves / Published	0.0
+5	IFEval / Published	44.55
+5	Function calling / Published	77.83
+10	MATH 1.5B / Published	65.46
+10	MATH 4B / Published	72.68
+10	Knights & Knaves / Published	0.4
+10	IFEval / Published	45.66
+10	Function calling / Published	77.47
+20	MATH 1.5B / Published	64.94
+20	MATH 4B / Published	74.7
+20	Knights & Knaves / Published	0.0
+20	IFEval / Published	48.43
+20	Function calling / Published	77.23
+50	MATH 1.5B / Published	64.6
+50	MATH 4B / Published	75.88
+50	Knights & Knaves / Published	0.0
+50	IFEval / Published	48.43
+50	Function calling / Published	77.27
+Trained 500	MATH 1.5B / Published	64.0
+Trained 500	MATH 4B / Published	76.66
+Trained 500	Knights & Knaves / Published	19.88
+Trained 500	IFEval / Published	48.43
+Trained 500	Function calling / Published	78.07

@@ -1,0 +1,23 @@
+Condition	Series	Percent
+Base	Knights & Knaves / Published	5.42
+Base	IFEval / Published	44.18
+Base	Function calling / Published	23.44
+Base	MATH 1.5B / Published	46.9
+Base	MATH 4B / Published	71.46
+Base	MATH 1.5B / adamw	47.14
+Base	MATH 1.5B / input-aware-muon	47.14
+Actual step 75	Knights & Knaves / Published	12.25
+Actual step 75	IFEval / Published	46.21
+Actual step 75	Function calling / Published	76.32
+Actual step 75	MATH 1.5B / Published	53.64
+Actual step 75	MATH 4B / Published	73.44
+Actual step 500	Knights & Knaves / Published	19.88
+Actual step 500	IFEval / Published	48.43
+Actual step 500	Function calling / Published	78.07
+Actual step 500	MATH 1.5B / Published	63.96
+Actual step 500	MATH 4B / Published	76.44
+Best first step	Knights & Knaves / Published	5.02
+Best first step	IFEval / Published	46.03
+Best first step	Function calling / Published	23.52
+Best first step	MATH 1.5B / Published	65.46
+Best first step	MATH 4B / Published	73.6

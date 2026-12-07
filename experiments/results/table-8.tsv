@@ -1,0 +1,28 @@
+Condition	Series	Percent
+0.05	Knights & Knaves / Published	33.13
+0.05	IFEval / Published	57.67
+0.05	Function calling / Published	81.57
+0.1	Knights & Knaves / Published	37.95
+0.1	IFEval / Published	62.48
+0.1	Function calling / Published	81.92
+0.15	Knights & Knaves / Published	40.36
+0.15	IFEval / Published	63.03
+0.15	Function calling / Published	81.33
+0.2	Knights & Knaves / Published	41.77
+0.2	IFEval / Published	61.74
+0.2	Function calling / Published	81.17
+0.3	Knights & Knaves / Published	45.58
+0.3	IFEval / Published	52.13
+0.3	Function calling / Published	80.25
+0.5	Knights & Knaves / Published	47.19
+0.5	IFEval / Published	36.6
+0.5	Function calling / Published	78.35
+1	Knights & Knaves / Published	7.63
+1	IFEval / Published	22.92
+1	Function calling / Published	45.33
+Base	Knights & Knaves / Published	20.48
+Base	IFEval / Published	47.13
+Base	Function calling / Published	31.31
+Step 500	Knights & Knaves / Published	95.18
+Step 500	IFEval / Published	63.4
+Step 500	Function calling / Published	82.64
