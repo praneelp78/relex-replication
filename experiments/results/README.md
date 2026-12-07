@@ -9,6 +9,8 @@ repetition. RMS matching raised the latter count to 2,166.
 
 These measurements cover GRPO post-training on Qwen2.5-Math-1.5B. Two H100 PCIe GPUs produced each prefix with 256 completions per update. One H100 evaluated each checkpoint on the full 5,000-question MATH test set. The first update of both optimizer runs had a reported gradient norm of 5.906 and a mean reward of 0.457. The two-update AdamW control kept the 500-update training and learning-rate horizon.
 
+The [ordinary GRPO stability experiment](rl-stability/README.md) follows the unextrapolated models through their 500-update runs. It records full-checkpoint numerical audits, training rewards, and held-out accuracy.
+
 ![MATH greedy accuracy](math-headline.svg)
 
 ![Repetition and output-cap rates on the same questions](math-failure-rates.svg)
