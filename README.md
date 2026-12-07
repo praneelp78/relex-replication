@@ -269,3 +269,11 @@ scratch for 4B and 8B trajectories. Launch from this repository root, for exampl
 `sky launch -c relex-iam-4b-kk -i 10 --down experiments/engram/large.yaml`.
 Use the same environment, GPU count and recipe for a matched AdamW run. The
 function-calling run requires access to the pinned Salesforce xLAM data.
+
+The large Engram recipe evaluates all variants after training and splits them over
+the allocated GPUs at the recipe's evaluation tensor parallelism. After scoring,
+it losslessly compacts the intermediate BF16 shards relative to step 1, checking a
+SHA-256 digest of the restored bytes before reclaiming their local scratch space.
+Steps 1 and 500 and the native trainer resume states stay directly readable. Restore
+any prefix for further analysis with `python -m experiments.engram.archive restore
+--run RUN --steps 2 3 4 5`. Set `COMPACT_AFTER_GRID=0` to keep every raw shard.

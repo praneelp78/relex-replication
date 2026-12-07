@@ -13,4 +13,5 @@ envs:
   MODEL_SIZE: 4b
   RELEX_ENV: kk
   OPTIMIZER: input-aware-muon
+  COMPACT_AFTER_GRID: "1"
 run: bash experiments/engram/train.sh

@@ -43,4 +43,7 @@ if [ "${RUN_GRID:-1}" = 1 ]; then
   export VLLM_USE_FLASHINFER_SAMPLER=0
   python -m experiments.engram.evaluate --run "$run" --size "$MODEL_SIZE" --env "$RELEX_ENV" \
     --output "$evidence/evals/$OPTIMIZER/$MODEL_SIZE-$RELEX_ENV" 2>&1 | tee -a "$evidence/$tag-eval.log"
+  if [ "${COMPACT_AFTER_GRID:-0}" = 1 ]; then
+    python -m experiments.engram.archive compact --run "$run"
+  fi
 fi
