@@ -41,12 +41,13 @@ def make_step(net, opt, x, mask):
     opt.step()
 
 
-def test_mask_accumulation_and_bfloat_resume():
+@pytest.mark.parametrize("cpu_state", [False, True])
+def test_mask_accumulation_and_bfloat_resume(cpu_state):
     torch.manual_seed(4)
     net = nn.Linear(7, 3).bfloat16()
     other = copy.deepcopy(net)
     def optimizer(m):
-        return InputAwareMuon(m, {"weight"}, lr=3e-4, weight_decay=0.002, refresh=3)
+        return InputAwareMuon(m, {"weight"}, lr=3e-4, weight_decay=0.002, refresh=3, cpu_state=cpu_state)
 
     opt = optimizer(net)
     x = torch.randn(2, 5, 7).bfloat16()

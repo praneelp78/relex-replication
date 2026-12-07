@@ -41,7 +41,7 @@ class InputAwareMuon(torch.optim.Optimizer):
     """Full input metric on hidden linear maps, recipe AdamW on the remaining weights."""
 
     def __init__(self, model, decay_names, *, lr, weight_decay, betas=(0.9, 0.999), eps=1e-8,
-                 damping=1e-3, refresh=16):
+                 damping=1e-3, refresh=16, cpu_state=False):
         if not isfinite(damping) or damping <= 0 or refresh < 1:
             raise ValueError("damping and refresh must be positive")
         output = model.get_output_embeddings() if hasattr(model, "get_output_embeddings") else None
@@ -59,6 +59,7 @@ class InputAwareMuon(torch.optim.Optimizer):
         super().__init__(groups, dict(lr=lr, step_index=0, refresh=refresh, damping=damping))
         auxiliary = [g for g in self.param_groups if not g["iam"]]
         self.adam = torch.optim.AdamW(auxiliary, lr=lr, betas=betas, eps=eps) if auxiliary else None
+        self.cpu_state = cpu_state
         self._mask = None
         self._moments = {}
         self._hooks = [m.register_forward_pre_hook(self._observe) for m in modules]
@@ -83,7 +84,17 @@ class InputAwareMuon(torch.optim.Optimizer):
             raise ValueError(f"activation and token mask disagree: {x.shape} vs {self._mask.shape}")
         with torch.autocast(device_type=x.device.type, enabled=False):
             valid = x[self._mask].float()
-            if module.weight not in self._moments:
+            if self.cpu_state:
+                # Stage one Gram at a time. Accumulate in FP32 on host between microbatches.
+                gram = (valid.T @ valid).cpu()
+                if module.weight in self._moments:
+                    item = self._moments[module.weight]
+                    item[0].add_(gram)
+                    item[1] += valid.shape[0]
+                else:
+                    self.state.get(module.weight, {}).pop("factor", None)
+                    self._moments[module.weight] = [gram, valid.shape[0]]
+            elif module.weight not in self._moments:
                 # A refresh replaces the old factor. Reuse its square allocation
                 # while accumulating this step's moment on large MLP inputs.
                 previous = self.state.get(module.weight, {}).pop("factor", None)
@@ -112,24 +123,31 @@ class InputAwareMuon(torch.optim.Optimizer):
                 state = self.state[p]
                 if group["step_index"] % group["refresh"] == 0:
                     total, count = self._moments.pop(p)
+                    total = total.to(p.device)
                     count = total.new_tensor(count)
                     if dist.is_initialized():
                         dist.all_reduce(total)
                         dist.all_reduce(count)
                     if count.item() == 0:
                         raise ValueError("no valid tokens in input metric")
-                    state["factor"] = metric_factor(total.div_(count), group["damping"])
-                delta = dualize(p.grad.float(), state["factor"])
+                    factor = metric_factor(total.div_(count), group["damping"])
+                    state["factor"] = factor.cpu() if self.cpu_state else factor
+                else:
+                    factor = state["factor"].to(p.device)
+                delta = dualize(p.grad.float(), factor)
                 # BF16 recipe rates can be below one weight ULP. Preserve successive increments.
                 if p.dtype == torch.float32:
                     master = p
                 else:
                     if "master" not in state:
-                        state["master"] = p.detach().float().clone()
-                    master = state["master"]
+                        destination = "cpu" if self.cpu_state else p.device
+                        state["master"] = p.detach().to(device=destination, dtype=torch.float32, copy=True)
+                    master = state["master"].to(p.device)
                 master.mul_(1 - group["lr"] * group["weight_decay"]).add_(delta, alpha=-group["lr"])
                 if master is not p:
                     p.copy_(master)
+                    if self.cpu_state:
+                        state["master"].copy_(master)
         if self.adam is not None:
             self.adam.param_groups = [g for g in self.param_groups if not g["iam"]]
             self.adam.state = self.state
@@ -141,10 +159,14 @@ class InputAwareMuon(torch.optim.Optimizer):
 
     def load_state_dict(self, state_dict):
         # Optimizer.load_state_dict normally casts floating state to the parameter dtype.
-        super().load_state_dict(state_dict)
+        # Separate dense matrix state before the base class can materialize it all
+        # on the GPU (and round FP32 masters to BF16) during a host-offloaded resume.
+        matrix_ids = {i for g in state_dict["param_groups"] if g["iam"] for i in g["params"]}
+        auxiliary_state = {i: v for i, v in state_dict["state"].items() if i not in matrix_ids}
+        super().load_state_dict({**state_dict, "state": auxiliary_state})
         for saved, group in zip(state_dict["param_groups"], self.param_groups, strict=True):
             if group["iam"]:
                 for idx, p in zip(saved["params"], group["params"], strict=True):
                     for key, value in state_dict["state"].get(idx, {}).items():
-                        self.state[p][key] = value.to(device=p.device, dtype=torch.float32)
+                        self.state[p][key] = value.to(device="cpu" if self.cpu_state else p.device, dtype=torch.float32)
         self._moments.clear()

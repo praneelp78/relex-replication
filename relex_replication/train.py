@@ -187,6 +187,16 @@ def build_trainer_class(snapshot_steps: set[int], trajectory: Path, data: Mappin
             with self.iam.observe(mask):
                 return super().compute_loss(model, inputs, *args, **kwargs)
 
+        def _load_optimizer_and_scheduler(self, checkpoint):
+            if checkpoint is None or iam is None or not iam.get("cpu_state"):
+                return super()._load_optimizer_and_scheduler(checkpoint)
+            # The pinned Trainer maps each DDP rank's full optimizer checkpoint to
+            # its GPU. Keep dense host-offloaded state on the host throughout recovery.
+            saved = Path(checkpoint)
+            self.optimizer.load_state_dict(torch.load(saved / "optimizer.pt", map_location="cpu",
+                                                      weights_only=True, mmap=True))
+            self.lr_scheduler.load_state_dict(torch.load(saved / "scheduler.pt", map_location="cpu", weights_only=True))
+
         def _tokenize_prompts(self, prompts: list[str]):
             # Prompts are already rendered with the chat markup; tokenize them literally.
             encoded = self.processing_class(text=prompts, add_special_tokens=False, truncation=False, padding=False)
@@ -227,6 +237,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--optimizer", choices=("adamw", "input-aware-muon"), default="adamw")
     parser.add_argument("--iam-damping", type=float, default=1e-3)
     parser.add_argument("--iam-refresh", type=int, default=16)
+    parser.add_argument("--iam-cpu-state", action="store_true", help="stage dense matrix state in host RAM")
     args = parser.parse_args(argv)
 
     multiprocessing.set_start_method("spawn", force=True)
@@ -240,6 +251,8 @@ def main(argv: list[str] | None = None) -> None:
     iam = None
     if args.optimizer == "input-aware-muon":
         iam = {"damping": args.iam_damping, "refresh": args.iam_refresh}
+        if args.iam_cpu_state:
+            iam["cpu_state"] = True
         config["training"]["input_aware_muon"] = iam
     env = get_env(args.env, config)
     model, data, training = config["model"], config["data"], config["training"]

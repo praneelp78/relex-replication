@@ -255,3 +255,11 @@ The report renders eight tables with Kuva and retains the original article's num
 including its differing references across tables. Missing measurements remain blank.
 Published first-step multipliers were selected on the test set. Use matched settings
 and paired repairs and regressions for comparisons between newly trained optimizers.
+
+For memory-constrained CUDA runs, `--iam-cpu-state` stores dense factors, Gram
+accumulators, and FP32 matrix masters in host memory. Factorization and dualization
+still run on the model device. At the pinned 8B dimensions the factors alone occupy
+33.75 GiB per data-parallel replica. Provision host RAM for each replica and checkpoint
+writing. Use `python -m experiments.paired_results --results evals --output paired.tsv`
+to count gains and regressions on matched items, including the original repetition
+and length-cap cohorts.
