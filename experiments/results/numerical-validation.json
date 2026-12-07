@@ -1,0 +1,33 @@
+{
+  "optimizer_revision": "e729976",
+  "cpu_test_suite": {
+    "passed": 79,
+    "skipped": 1,
+    "skip_reason": "NCCL requires two CUDA devices"
+  },
+  "two_H100_NCCL_test": {
+    "passed": 1,
+    "consecutive_refreshes": 2,
+    "assertions": [
+      "equal parameter updates across ranks",
+      "agreement with the pooled nonpadding-token covariance"
+    ]
+  },
+  "Qwen2.5-Math-1.5B_GRPO": {
+    "world_size": 2,
+    "validated_update": 17,
+    "native_preceding_checkpoint_sha256_verified": true,
+    "metric_fallbacks": [
+      {
+        "layer": "model.layers.1.mlp.down_proj.weight",
+        "requested_ridge": 3.3593459e-05,
+        "extra_diagonal_shift": 0.0
+      },
+      {
+        "layer": "model.layers.2.mlp.down_proj.weight",
+        "requested_ridge": 0.00048691066,
+        "extra_diagonal_shift": 0.0
+      }
+    ]
+  }
+}
