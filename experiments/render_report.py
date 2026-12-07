@@ -90,6 +90,31 @@ def read_value(folder, i, row, col, task, variant):
     return f"{score(path, task):.2f}" if path.exists() else None
 
 
+def headline(results):
+    # The article gives the 1000x experiment in its text, outside the eight tables.
+    variants = [
+        ("Base", "base", "46.86"),
+        ("First update × 1,000", "alpha-1000", "66.66"),
+        ("Two updates extrapolated to step 500", "prefix-2", "66.02"),
+        ("Trained 500 updates", "raw-500", "63.80"),
+    ]
+    shared = "Shared base"
+    labels = ["Published", shared, "AdamW", "Input-Aware Muon"] if results else ["Published"]
+    header = "".join(f"<th>{label}</th>" for label in ["Checkpoint", *labels])
+    rows = []
+    for label, variant, reference in variants:
+        values = [reference]
+        if results:
+            for source in ["shared", "adamw", "input-aware-muon"]:
+                path = results / source / "1.5b-math" / variant / "summary.json"
+                distinct = (variant == "base") == (source == "shared")
+                values.append(f"{score(path, '1.5b-math'):.2f}" if distinct and path.exists() else "—")
+        rows.append("<tr>" + "".join(f"<td>{v}</td>" for v in [label, *values]) + "</tr>")
+    return ("<section><h2>Single-step extrapolation on MATH</h2>"
+            "<p>Greedy accuracy on 5,000 questions (%). Both Engram arms use the same base evaluation.</p>"
+            f"<table><thead><tr>{header}</tr></thead><tbody>{''.join(rows)}</tbody></table></section>")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--results", type=Path, help="parent of adamw and input-aware-muon folders")
@@ -100,7 +125,7 @@ def main():
     sources = ["Published"]
     if args.results:
         sources += [a for a in ("adamw", "input-aware-muon") if (args.results / a).is_dir()]
-    sections = []
+    sections = [headline(args.results)]
     for i, table in enumerate(tables):
         headers, *rows = table
         labels = 2 if i == 6 else 1

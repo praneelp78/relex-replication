@@ -2,12 +2,13 @@
 
 import argparse
 import csv
-import json
 from pathlib import Path
+
+from relex_replication.data import read_jsonl
 
 
 def records(path):
-    rows = [json.loads(line) for line in path.read_text().splitlines() if line]
+    rows = read_jsonl(path)
     indexed = {row["question_id"]: row for row in rows}
     if len(indexed) != len(rows):
         raise ValueError(f"duplicate question IDs at {path}")
