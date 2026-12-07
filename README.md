@@ -223,6 +223,11 @@ metric, including cross-feature correlations. Matrix updates use the current gra
 and FP32 master weights for low-precision parameters. The LM head, embeddings, biases,
 and normalization parameters use the recipe's AdamW.
 
+If the FP32 Cholesky factorization fails, the optimizer retries the same moment and
+ridge on the host in FP64. If that matrix still has a nonpositive eigenvalue, it
+adds a diagonal shift to restore the requested positive floor. The recovery log
+records the layer, requested ridge, and extra shift. Nonfinite moments stop training.
+
 The independent Modula implementation uses an eigendecomposition and SVD. To reproduce
 the controlled comparison, install the CPU requirements and `requirements-modula.txt`,
 then run these commands from the repository root.

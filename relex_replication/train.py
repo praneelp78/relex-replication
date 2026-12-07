@@ -157,7 +157,7 @@ def install_completion_caps(trainer, requested: int, context: int, prompt_limit:
 
 
 def build_trainer_class(snapshot_steps: set[int], trajectory: Path, data: Mapping, iam: dict | None = None,
-                        stop_after: int | None = None):
+                        stop_after: int | None = None, extra_resume_steps: frozenset[int] = frozenset()):
     from transformers import TrainerCallback
     from trl import GRPOTrainer
 
@@ -217,12 +217,12 @@ def build_trainer_class(snapshot_steps: set[int], trajectory: Path, data: Mappin
             step = self.state.global_step
             if step in snapshot_steps:
                 self.save_model(str(trajectory / f"global_step_{step}"))
-            if step % self.args.save_steps == 0 or step == self.args.max_steps:
+            if step % self.args.save_steps == 0 or step == self.args.max_steps or step in extra_resume_steps:
                 super()._save_checkpoint(model, trial)
 
     class SaveAtSnapshots(TrainerCallback):
         def on_step_end(self, args, state, control, **_):
-            if state.global_step in snapshot_steps:
+            if state.global_step in snapshot_steps or state.global_step in extra_resume_steps:
                 control.should_save = True
             if stop_after is not None and state.global_step >= stop_after:
                 control.should_training_stop = True
@@ -242,6 +242,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--iam-refresh", type=int, default=16)
     parser.add_argument("--iam-cpu-state", action="store_true", help="stage dense matrix state in host RAM")
     parser.add_argument("--stop-after", type=int, help="end after this update with the original scheduler horizon")
+    parser.add_argument("--extra-resume-step", type=int, action="append", default=[],
+                        help="also write full recovery state at this step")
     args = parser.parse_args(argv)
 
     multiprocessing.set_start_method("spawn", force=True)
@@ -290,7 +292,8 @@ def main(argv: list[str] | None = None) -> None:
         **grpo,
     )
     trainer_class, callback_class = build_trainer_class(
-        parse_steps(training["snapshot_steps"]), args.output / "trajectory", data, iam, args.stop_after)
+        parse_steps(training["snapshot_steps"]), args.output / "trajectory", data, iam, args.stop_after,
+        frozenset(args.extra_resume_step))
     with without_fused_allreduce_rms():
         trainer = trainer_class(
             model=str(base_path),

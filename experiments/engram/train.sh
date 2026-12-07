@@ -40,7 +40,7 @@ for candidate in $(ls -d "$run"/resume/checkpoint-* 2>/dev/null | sort -Vr); do
 done
 if ! [ -s "$run/resume/checkpoint-500/trainer_state.json" ]; then
   ranks=$(python -c "import torch; print(torch.cuda.device_count())")
-  accelerate launch --multi_gpu --num_machines 1 --num_processes "$ranks" --mixed_precision bf16 --dynamo_backend no \
+  accelerate launch --multi_gpu --main_process_port 0 --num_machines 1 --num_processes "$ranks" --mixed_precision bf16 --dynamo_backend no \
     -m relex_replication.train --config "$config" --env "$RELEX_ENV" --optimizer "$OPTIMIZER" \
     --output "$run" "${options[@]}" 2>&1 | tee -a "$evidence/$tag.log"
 fi

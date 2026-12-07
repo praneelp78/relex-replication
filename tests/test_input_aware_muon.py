@@ -8,6 +8,17 @@ from torch import nn
 from relex_replication.input_aware_muon import InputAwareMuon, dualize, metric_factor
 
 
+def test_metric_recovers_small_negative_roundoff_and_rejects_nonfinite():
+    # Just over one ULP off a rank-one Gram. The requested ridge alone is too small in FP32.
+    moment = torch.tensor([[1.0, 1.00000012], [1.00000012, 1.0]])
+    factor = metric_factor(moment, 1e-8).double()
+    recovered = factor @ factor.T
+    assert torch.linalg.eigvalsh(recovered).min() > 0
+    torch.testing.assert_close(recovered, moment.double(), atol=5e-7, rtol=0)
+    with pytest.raises(FloatingPointError, match="nonfinite input second moment"):
+        metric_factor(torch.full((2, 2), torch.inf), 1e-3)
+
+
 def exact(grad, cov, damping):
     values, vectors = torch.linalg.eigh(cov.double())
     ridge = damping * values.mean().clamp_min(1e-6)

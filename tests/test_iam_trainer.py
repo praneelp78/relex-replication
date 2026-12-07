@@ -29,10 +29,11 @@ def test_trl_checkpointed_updates(tmp_path, checkpointing):
 
     cfg = GRPOConfig(output_dir=str(tmp_path / "resume"), max_steps=3, per_device_train_batch_size=2,
                      num_generations=2, max_completion_length=4, learning_rate=1e-3, use_cpu=True, use_vllm=False,
-                     bf16=False, fp16=False, gradient_checkpointing=checkpointing, report_to="none", save_steps=2,
+                     bf16=False, fp16=False, gradient_checkpointing=checkpointing, report_to="none", save_steps=3,
                      logging_steps=1, disable_tqdm=True)
     cls, callback = build_trainer_class({1, 2}, tmp_path / "trajectory", {}, {"refresh": 1, "damping": 1e-3,
-                                                                  "cpu_state": checkpointing}, stop_after=2)
+                                                                  "cpu_state": checkpointing}, stop_after=2,
+                                        extra_resume_steps=frozenset({2}))
     trainer = cls(model=model, processing_class=tok, args=cfg, reward_funcs=reward, rollout_func=rollout,
                   train_dataset=Dataset.from_dict({"prompt": ["q"] * 4}), callbacks=[callback()])
     result = trainer.train()
