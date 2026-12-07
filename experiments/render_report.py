@@ -90,7 +90,7 @@ def read_value(folder, i, row, col, task, variant):
     return f"{score(path, task):.2f}" if path.exists() else None
 
 
-def headline(results):
+def headline(results, output):
     # The article gives the 1000x experiment in its text, outside the eight tables.
     variants = [
         ("Base", "base", "46.86"),
@@ -98,12 +98,15 @@ def headline(results):
         ("Two updates extrapolated to step 500", "prefix-2", "66.02"),
         ("Trained 500 updates", "raw-500", "63.80"),
     ]
+    if results:
+        variants.append(("First update with matched activation RMS", "activation-rms-matched", "—"))
     arms = {"shared": "Shared base", "adamw": "AdamW", "input-aware-muon": "Input-Aware Muon"}
     if results and any((results / "adamw-prefix-control").glob("*/*/summary.json")):
         arms["adamw-prefix-control"] = "AdamW two-update run"
     labels = ["Published", *arms.values()] if results else ["Published"]
     header = "".join(f"<th>{label}</th>" for label in ["Checkpoint", *labels])
     rows = []
+    plot = []
     for label, variant, reference in variants:
         values = [reference]
         if results:
@@ -112,8 +115,25 @@ def headline(results):
                 distinct = (variant == "base") == (source == "shared")
                 values.append(f"{score(path, '1.5b-math'):.2f}" if distinct and path.exists() else "—")
         rows.append("<tr>" + "".join(f"<td>{v}</td>" for v in [label, *values]) + "</tr>")
+        for series, val in zip(labels, values, strict=True):
+            if val != "—":
+                plot.append([label.replace("Two updates extrapolated to step 500", "Two-step RELEX")
+                             .replace("First update with matched activation RMS", "Matched activation RMS"),
+                             series, val])
+    chart = output / "math-headline.tsv"
+    with chart.open("w") as file:
+        writer = csv.writer(file, delimiter="\t")
+        writer.writerow(["Checkpoint", "Source", "Accuracy"])
+        writer.writerows(plot)
+    figure = output / "math-headline.svg"
+    subprocess.run(["kuva", "bar", str(chart), "--label-col", "Checkpoint", "--value-col", "Accuracy",
+                    "--color-by", "Source", "--palette", "wong", "--width", "1250", "--height", "450",
+                    "--title", "First-step extrapolation on Qwen2.5-Math-1.5B", "--y-label", "MATH accuracy (%)",
+                    "--y-min", "0", "-o", str(figure)], check=True)
+    svg = base64.b64encode(figure.read_bytes()).decode("ascii")
     return ("<section><h2>Single-step extrapolation on MATH</h2>"
             "<p>Greedy accuracy on 5,000 questions (%). Both Engram arms use the same base evaluation.</p>"
+            f'<img alt="First-step MATH accuracy" src="data:image/svg+xml;base64,{svg}">'
             f"<table><thead><tr>{header}</tr></thead><tbody>{''.join(rows)}</tbody></table></section>")
 
 
@@ -127,7 +147,7 @@ def main():
     sources = ["Published"]
     if args.results:
         sources += [a for a in ("adamw", "input-aware-muon") if (args.results / a).is_dir()]
-    sections = [headline(args.results)]
+    sections = [headline(args.results, args.output)]
     for i, table in enumerate(tables):
         headers, *rows = table
         labels = 2 if i == 6 else 1

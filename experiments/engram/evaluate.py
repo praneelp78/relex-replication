@@ -16,11 +16,12 @@ from relex_replication.data import load_config
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--run", type=Path, required=True)
-    p.add_argument("--size", choices=["4b", "8b"], required=True)
+    p.add_argument("--size", choices=["1.5b", "4b", "8b"], required=True)
     p.add_argument("--env", required=True)
     p.add_argument("--output", type=Path, required=True)
     args = p.parse_args()
-    config = load_config(Path(f"configs/qwen3_{args.size}.json"), args.env)
+    filename = "qwen25_math_1.5b" if args.size == "1.5b" else f"qwen3_{args.size}"
+    config = load_config(Path(f"configs/{filename}.json"), args.env)
     tp = config["evaluation"]["vllm"]["tensor_parallel_size"]
     visible = os.environ.get("CUDA_VISIBLE_DEVICES")
     devices = visible.split(",") if visible else list(map(str, range(torch.cuda.device_count())))

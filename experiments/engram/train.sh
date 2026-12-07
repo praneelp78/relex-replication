@@ -25,7 +25,12 @@ fi
 export CUDA_HOME="$root/env/lib/python3.12/site-packages/nvidia/cu13"
 export PATH="$CUDA_HOME/bin:$PATH"
 options=()
-if [ "$OPTIMIZER" = input-aware-muon ]; then options+=(--iam-cpu-state); fi
+config="configs/qwen3_$MODEL_SIZE.json"
+if [ "$MODEL_SIZE" = 1.5b ]; then
+  config=configs/qwen25_math_1.5b.json
+elif [ "$OPTIMIZER" = input-aware-muon ]; then
+  options+=(--iam-cpu-state)
+fi
 # This trainer's resume checkpoints are distinct from its model-only snapshots.
 for candidate in $(ls -d "$run"/resume/checkpoint-* 2>/dev/null | sort -Vr); do
   if [ -s "$candidate/trainer_state.json" ] && [ -s "$candidate/optimizer.pt" ]; then
@@ -36,7 +41,7 @@ done
 if ! [ -s "$run/resume/checkpoint-500/trainer_state.json" ]; then
   ranks=$(python -c "import torch; print(torch.cuda.device_count())")
   accelerate launch --multi_gpu --num_machines 1 --num_processes "$ranks" --mixed_precision bf16 --dynamo_backend no \
-    -m relex_replication.train --config "configs/qwen3_$MODEL_SIZE.json" --env "$RELEX_ENV" --optimizer "$OPTIMIZER" \
+    -m relex_replication.train --config "$config" --env "$RELEX_ENV" --optimizer "$OPTIMIZER" \
     --output "$run" "${options[@]}" 2>&1 | tee -a "$evidence/$tag.log"
 fi
 if [ "${RUN_GRID:-1}" = 1 ]; then

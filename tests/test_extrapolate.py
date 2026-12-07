@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 import torch
 from conftest import write_model
 from safetensors.torch import load_file
@@ -6,13 +7,15 @@ from safetensors.torch import load_file
 from relex_replication import extrapolate as ex
 
 
-def test_first_update_scaling_is_exact(run, tmp_path):
-    ex.build(run, tmp_path / "out", alpha=1000.0)
+@pytest.mark.parametrize("override", [None, {"a.weight": 7300.0}])
+def test_first_update_scaling_is_exact(run, tmp_path, override):
+    ex.build(run, tmp_path / "out", alpha=1000.0, tensor_alphas=override)
     base = load_file(run / "base_model/model.safetensors")
     step1 = load_file(run / "trajectory/global_step_1/model.safetensors")
     out = load_file(tmp_path / "out/model.safetensors")
     for name, w0 in base.items():
-        expected = (w0.float() + 1000.0 * (step1[name].float() - w0.float())).to(torch.bfloat16)
+        scale = (override or {}).get(name, 1000.0)
+        expected = (w0.float() + scale * (step1[name].float() - w0.float())).to(torch.bfloat16)
         assert out[name].dtype == torch.bfloat16
         assert torch.equal(out[name], expected)
     assert (tmp_path / "out/config.json").exists()

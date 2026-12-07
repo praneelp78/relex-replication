@@ -277,3 +277,16 @@ SHA-256 digest of the restored bytes before reclaiming their local scratch space
 Steps 1 and 500 and the native trainer resume states stay directly readable. Restore
 any prefix for further analysis with `python -m experiments.engram.archive restore
 --run RUN --steps 2 3 4 5`. Set `COMPACT_AFTER_GRID=0` to keep every raw shard.
+
+For the two-H100 MATH experiment, use `experiments/engram/math15.yaml`. To
+measure how far each first update moves hidden-layer outputs, run
+`python -m experiments.first_step_metric --iam IAM_RUN --adamw ADAMW_RUN
+--output metric.json` while the first covariance factor is available in native
+checkpoint 10. Both displacements come from the saved BF16 weights. Shared
+Gaussian probes estimate the sum of squared output changes in the regularized
+input second moments of the first GRPO update. The auxiliary AdamW parameters
+are outside this comparison. The diagnostic command
+`python -m experiments.match_first_step --run IAM_RUN --metric metric.json
+--alpha 1000 --output models/iam-rms-matched` rescales every hidden displacement
+by the same measured ratio. It keeps the original multiplier for the auxiliary
+weights. This is a separate training-data calibration for the 1.5B MATH test.

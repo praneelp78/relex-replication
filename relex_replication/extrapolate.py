@@ -157,7 +157,8 @@ def copy_ancillary(base_root: Path, destination: Path) -> None:
 
 
 def build(run: Path, output: Path, *, prefix: int | None = None, alpha: float | None = None,
-          target_step: int = 500, lam: float = 1.0, fp16_delta: bool = False) -> None:
+          target_step: int = 500, lam: float = 1.0, fp16_delta: bool = False,
+          tensor_alphas: dict[str, float] | None = None) -> None:
     if (prefix is None) == (alpha is None):
         raise ValueError("choose exactly one of prefix or alpha")
     if not math.isfinite(lam) or (lam != 1.0 and prefix is None):
@@ -171,6 +172,9 @@ def build(run: Path, output: Path, *, prefix: int | None = None, alpha: float | 
     if alpha is not None and not math.isfinite(alpha):
         raise ValueError("alpha must be finite")
     base = TensorStore(run / "base_model")
+    if tensor_alphas and (alpha is None or set(tensor_alphas) - set(base.names)
+                          or not all(map(math.isfinite, tensor_alphas.values()))):
+        raise ValueError("per-tensor first-step multipliers require a known tensor and finite scale")
     steps = range(1, (prefix or 1) + 1)
     snapshots = [TensorStore(run / "trajectory" / f"global_step_{step}") for step in steps]
     for store in snapshots:
@@ -196,7 +200,8 @@ def build(run: Path, output: Path, *, prefix: int | None = None, alpha: float | 
                     weight = materialize(base_block, delta)
                 else:
                     step1 = snapshots[0].read_block(name, start, end).reshape(-1)
-                    weight = scaled_first_update(base_block, step1, alpha, fp16_delta)
+                    scale = (tensor_alphas or {}).get(name, alpha)
+                    weight = scaled_first_update(base_block, step1, scale, fp16_delta)
                 if not torch.isfinite(weight).all():
                     raise ValueError(f"nonfinite weights for {name}")
                 if shape:

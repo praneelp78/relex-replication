@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+from math import sqrt
 from pathlib import Path
 
 from relex_replication.data import read_jsonl
@@ -23,7 +24,8 @@ def paired(results, control_arm="adamw"):
         task, variant = measured.parent.parent.name, measured.parent.name
         if variant in {"base", "released"}:
             continue
-        control = results / control_arm / task / variant
+        control_variant = "alpha-1000" if variant == "activation-rms-matched" else variant
+        control = results / control_arm / task / control_variant
         base = results / "input-aware-muon" / task / "base"
         if not (base / "summary.json").exists():
             base = results / "shared" / task / "base"
@@ -71,12 +73,19 @@ def paired(results, control_arm="adamw"):
                 row["iam_repetitive"] += ia_mode == "heavy_repetition"
                 row["adamw_repetitive"] += adam_mode == "heavy_repetition"
         for subset, row in groups.items():
+            n = row["items"]
+            difference = (row["iam_only"] - row["adamw_only"]) / n
+            discordance = (row["iam_only"] + row["adamw_only"]) / n
+            stderr = sqrt(max(0.0, discordance - difference ** 2) / (n - 1)) if n > 1 else 0.0
             yield {
                 "task": task,
                 "variant": variant,
                 "control_arm": control_arm,
+                "control_variant": control_variant,
                 "base_cohort": subset,
-                "accuracy_difference_pp": 100 * (row["iam_only"] - row["adamw_only"]) / row["items"],
+                "accuracy_difference_pp": 100 * difference,
+                "paired_ci_low_pp": 100 * (difference - 1.96 * stderr) if n > 1 else None,
+                "paired_ci_high_pp": 100 * (difference + 1.96 * stderr) if n > 1 else None,
                 **row,
             }
 

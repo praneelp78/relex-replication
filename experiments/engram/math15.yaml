@@ -1,0 +1,13 @@
+name: relex-15b-math
+resources:
+  infra: slurm/slinky
+  accelerators: H100:2
+  cpus: 8
+  memory: 90+
+workdir: .
+envs:
+  MODEL_SIZE: 1.5b
+  RELEX_ENV: math
+  OPTIMIZER: input-aware-muon
+  COMPACT_AFTER_GRID: "1"
+run: bash experiments/engram/train.sh
