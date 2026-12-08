@@ -1,8 +1,10 @@
 Checkpoint	Measure	Percent
 Base	Heavy repetition	24.76
 Base	Reached output cap	26.98
-AdamW × 1,000	Heavy repetition	1.66
-AdamW × 1,000	Reached output cap	2.1
+AdamW × 1,000	Heavy repetition	1.82
+AdamW × 1,000	Reached output cap	2.0
+Two-update AdamW × 1,000	Heavy repetition	1.66
+Two-update AdamW × 1,000	Reached output cap	2.1
 Input-Aware Muon × 1,000	Heavy repetition	25.32
 Input-Aware Muon × 1,000	Reached output cap	27.38
 Matched activation RMS	Heavy repetition	43.32

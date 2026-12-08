@@ -171,21 +171,22 @@ def failure_figure(results, paths, output):
     cohorts = json.loads(source.read_text())
     data = {"Base": (cohorts["heavy_repetition"]["questions"], results / "shared" / task / "base")}
     chosen = {"alpha-1000": "Input-Aware Muon × 1,000", "activation-rms-matched": "Matched activation RMS"}
+    controls = {"adamw": "AdamW × 1,000", "adamw-prefix-control": "Two-update AdamW × 1,000"}
     for path in paths:
         with path.open() as f:
             for r in csv.DictReader(f, delimiter="\t"):
                 if r["task"] != task or r["variant"] not in chosen or r["base_cohort"] != "all":
                     continue
-                if r["control_arm"] == "adamw-prefix-control":
+                if r["control_arm"] in controls:
                     directory = results / r["control_arm"] / task / "alpha-1000"
-                    data["AdamW × 1,000"] = (int(r["adamw_repetitive"]), directory)
+                    data[controls[r["control_arm"]]] = (int(r["adamw_repetitive"]), directory)
                 data[chosen[r["variant"]]] = (int(r["iam_repetitive"]),
                                                results / "input-aware-muon" / task / r["variant"])
     table = output / "math-failure-rates.tsv"
     with table.open("w") as f:
         writer = csv.writer(f, delimiter="\t")
         writer.writerow(["Checkpoint", "Measure", "Percent"])
-        for label in ["Base", "AdamW × 1,000", *chosen.values()]:
+        for label in ["Base", *controls.values(), *chosen.values()]:
             if label in data:
                 repeats, directory = data[label]
                 summary = json.loads((directory / "summary.json").read_text())
@@ -202,6 +203,42 @@ def failure_figure(results, paths, output):
             f'<img alt="MATH output failure rates" src="data:image/svg+xml;base64,{svg}"></section>')
 
 
+def first_step_scales(results, output):
+    if not results:
+        return ""
+    rows = []
+    for arm, label in (("input-aware-muon", "Input-Aware Muon"), ("adamw", "AdamW")):
+        for factor in (1, 3, 10, 30, 100, 300, 500, 1000, 3000):
+            path = results / arm / "1.5b-math" / f"alpha-{factor}" / "summary.json"
+            repairs = path.with_name("repairs.json")
+            if not path.exists() or not repairs.exists():
+                return ""
+            summary = json.loads(path.read_text())
+            cohorts = json.loads(repairs.read_text())
+            if summary["questions"] != 5000 or cohorts["total"]["questions"] != 5000:
+                raise ValueError(f"Incomplete MATH score at {path}")
+            rows.append((factor, label, 100 * summary["correct"] / summary["questions"],
+                         round(100 * summary["cap_hit_rate"], 2), cohorts["heavy_repetition"]["net"],
+                         cohorts["cap_without_repetition"]["net"], cohorts["neither"]["net"]))
+    data = output / "math-first-step-scales.tsv"
+    with data.open("w") as stream:
+        writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
+        writer.writerow(["Multiplier", "Optimizer", "Accuracy (%)", "Output cap (%)",
+                         "Net correct: base repeated", "Net correct: base capped without repetition",
+                         "Net correct: other base answers"])
+        writer.writerows(rows)
+    figure = output / "math-first-step-scales.svg"
+    subprocess.run(["kuva", "line", str(data), "--x", "Multiplier", "--y", "Accuracy (%)",
+                    "--color-by", "Optimizer", "--log-x", "--legend", "--palette", "wong",
+                    "--width", "790", "--height", "370", "--x-label", "First update multiplier",
+                    "--y-label", "MATH accuracy (%)", "--title", "Extrapolating the first saved GRPO update",
+                    "--subtitle", "Nine positive multipliers  |  Same 5,000 questions for both optimizers",
+                    "-o", str(figure)], check=True)
+    svg = base64.b64encode(figure.read_bytes()).decode("ascii")
+    return ('<section><h2>First-update multiplier sweep</h2>'
+            f'<img alt="MATH accuracy by first-update multiplier" src="data:image/svg+xml;base64,{svg}"></section>')
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--results", type=Path, help="parent of adamw and input-aware-muon folders")
@@ -212,7 +249,8 @@ def main():
     tables = json.loads(Path(__file__).with_name("article_tables.json").read_text())
     labels_by_source = {"Published": "Published", "adamw": "AdamW", "input-aware-muon": "Input-Aware Muon",
                         "adamw-prefix-control": "AdamW two-update run", "shared": "Engram released checkpoint"}
-    sections = [headline(args.results, args.output), failure_figure(args.results, args.paired, args.output),
+    sections = [headline(args.results, args.output), first_step_scales(args.results, args.output),
+                failure_figure(args.results, args.paired, args.output),
                 paired_table(args.paired)]
     for i, table in enumerate(tables):
         sources = ["Published"]

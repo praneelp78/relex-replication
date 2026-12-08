@@ -1,21 +1,33 @@
 Condition	Series	Percent
 75	Raw checkpoint accuracy / Published	52.68
 75	RELEX extrapolated to step 500 / Published	64.76
+75	Raw checkpoint accuracy / AdamW	54.28
+75	RELEX extrapolated to step 500 / AdamW	65.12
 50	Raw checkpoint accuracy / Published	50.84
 50	RELEX extrapolated to step 500 / Published	64.68
+50	Raw checkpoint accuracy / AdamW	52.22
+50	RELEX extrapolated to step 500 / AdamW	64.86
 25	Raw checkpoint accuracy / Published	49.3
 25	RELEX extrapolated to step 500 / Published	64.94
 25	Raw checkpoint accuracy / AdamW	49.92
+25	RELEX extrapolated to step 500 / AdamW	65.14
 25	Raw checkpoint accuracy / Input-Aware Muon	47.14
 10	Raw checkpoint accuracy / Published	48.72
 10	RELEX extrapolated to step 500 / Published	64.6
 10	Raw checkpoint accuracy / AdamW	47.02
+10	RELEX extrapolated to step 500 / AdamW	65.48
 10	Raw checkpoint accuracy / Input-Aware Muon	46.72
+10	RELEX extrapolated to step 500 / Input-Aware Muon	48.48
 5	Raw checkpoint accuracy / Published	47.66
 5	RELEX extrapolated to step 500 / Published	65.2
+5	Raw checkpoint accuracy / AdamW	47.04
+5	RELEX extrapolated to step 500 / AdamW	65.06
 5	Raw checkpoint accuracy / Input-Aware Muon	46.72
+5	RELEX extrapolated to step 500 / Input-Aware Muon	48.88
 2	Raw checkpoint accuracy / Published	47.52
 2	RELEX extrapolated to step 500 / Published	66.02
+2	Raw checkpoint accuracy / AdamW	47.58
+2	RELEX extrapolated to step 500 / AdamW	65.54
 2	Raw checkpoint accuracy / Input-Aware Muon	46.8
 2	RELEX extrapolated to step 500 / Input-Aware Muon	46.72
 2	RELEX extrapolated to step 500 / AdamW two-update run	65.82

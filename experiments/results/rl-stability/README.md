@@ -12,8 +12,9 @@ These checkpoints come directly from training Qwen2.5-Math-1.5B. Both optimizers
 | 40 updates | 47.32% | 51.34% | 26.50% | 21.54% |
 | 100 updates | 47.42% | 56.30% | 26.36% | 14.96% |
 | 200 updates | 50.28% | 60.08% | 23.00% | 9.84% |
+| 500 updates | Pending | 64.18% | Pending | 4.92% |
 
-![Greedy accuracy on the same 5,000 MATH questions through update 200](held-out-accuracy.svg)
+![Available greedy evaluations on the same 5,000 MATH questions, through update 200 for IAM and 500 for AdamW](held-out-accuracy.svg)
 
 **At step 200, Input-Aware Muon scored 50.28% (2,514/5,000), up 3.14 percentage points from the shared base. AdamW scored 60.08% (3,004/5,000), up 12.94 points.** The paired 95% intervals over questions for these improvements were 2.39–3.89 and 11.81–14.07 points, respectively. AdamW alone answered 634 questions correctly and IAM alone answered 144, giving AdamW a 9.80-point lead (8.74–10.86). These intervals describe the sampled questions for this single trained pair. [Paired head-to-head results](../paired-full.tsv) · [Base comparisons](../measurements.json)
 
@@ -74,6 +75,8 @@ Weighting each change by the inputs that reached its layer made the pooled IAM r
 The table uses 128 shared Gaussian probes per matrix for the activation metrics and every saved weight entry for the raw-weight calculation. Both optimizers are evaluated on IAM’s input ellipsoids. The two late metrics come from checkpoints 190 and 200, which retain factors collected at updates 177 and 193 under the 16-step refresh schedule. Across both probe seeds and all three activation snapshots, the IAM cosine ranged from −0.302 to −0.299 and the AdamW cosine from +0.860 to +0.861. [Activation metric calculation](../../first_step_metric.py) · [Exact weight-space calculation](../../weight_alignment.py)
 
 ## On-policy rewards and numerical checks
+
+AdamW finished 500 updates. Its native checkpoint contained 1,543,714,304 finite model weights, finite optimizer state and finite metrics at every update. On-policy training reward averaged 39.55%, 41.69%, 44.03%, 45.76% and 45.97% in successive blocks of 100 updates (25,600 sampled completions per block). Its greedy accuracy rose from 60.08% at update 200 to 64.18% at update 500 on the same held-out questions, while cap hits fell from 9.84% to 4.92%. The latest matched ordinary IAM comparison is at update 200. [Step-500 training history and audit](adamw-500.json) · [Held-out scores](../measurements.json)
 
 Through update 100, the fraction of sampled training completions earning reward was 38.42% for Input-Aware Muon and 39.55% for AdamW. At that checkpoint, the global L2 displacement from the base divided by its weight norm was 0.00003705 and 0.00003826, respectively. The displacements differ by about 3%, whereas the held-out gains differ by 8.88 percentage points. Global parameter distance alone does not explain which questions the two updates repaired. [Input-Aware Muon audit at 100](iam-100.json) · [AdamW audit at 100](adamw-100.json)
 

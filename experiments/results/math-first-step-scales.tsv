@@ -1,0 +1,19 @@
+Multiplier	Optimizer	Accuracy (%)	Output cap (%)	Net correct: base repeated	Net correct: base capped without repetition	Net correct: other base answers
+1	Input-Aware Muon	46.52	27.4	29	0	-60
+3	Input-Aware Muon	46.24	27.96	28	0	-73
+10	Input-Aware Muon	47.38	26.92	44	1	-33
+30	Input-Aware Muon	47.6	25.78	51	4	-32
+100	Input-Aware Muon	46.3	28.2	35	3	-80
+300	Input-Aware Muon	46.18	27.86	39	1	-88
+500	Input-Aware Muon	44.92	29.62	40	-1	-150
+1000	Input-Aware Muon	46.7	27.38	86	4	-112
+3000	Input-Aware Muon	48.56	25.18	209	15	-153
+1	AdamW	47.34	26.74	47	1	-38
+3	AdamW	47.5	26.88	44	1	-27
+10	AdamW	48.42	24.9	86	8	-30
+30	AdamW	54.02	18.28	315	34	-5
+100	AdamW	63.44	4.84	708	79	28
+300	AdamW	66.0	2.18	809	83	51
+500	AdamW	66.58	2.2	817	84	71
+1000	AdamW	66.44	2.0	816	84	65
+3000	AdamW	65.0	2.32	778	80	35

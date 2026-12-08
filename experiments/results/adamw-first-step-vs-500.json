@@ -1,0 +1,38 @@
+{
+  "heavy_repetition": {
+    "questions": 219,
+    "base_failures": 200,
+    "repairs": 90,
+    "regressions": 1,
+    "net": 89,
+    "repairs_target_heavy_repetition": 0,
+    "repairs_target_cap_hit": 0
+  },
+  "cap_without_repetition": {
+    "questions": 33,
+    "base_failures": 32,
+    "repairs": 9,
+    "regressions": 0,
+    "net": 9,
+    "repairs_target_heavy_repetition": 0,
+    "repairs_target_cap_hit": 0
+  },
+  "neither": {
+    "questions": 4748,
+    "base_failures": 1559,
+    "repairs": 276,
+    "regressions": 261,
+    "net": 15,
+    "repairs_target_heavy_repetition": 1,
+    "repairs_target_cap_hit": 0
+  },
+  "total": {
+    "questions": 5000,
+    "base_failures": 1791,
+    "repairs": 375,
+    "regressions": 262,
+    "net": 113,
+    "repairs_target_heavy_repetition": 1,
+    "repairs_target_cap_hit": 0
+  }
+}

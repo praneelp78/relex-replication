@@ -1,11 +1,16 @@
 # Input-Aware Muon on Engram
 
-On 5,000 MATH questions, multiplying the first saved update by 1,000 produced
-66.60% accuracy with AdamW and 46.70% with Input-Aware Muon. The base scored
-47.14%. Two-step RELEX gave 65.82% and 46.72%, respectively. Matching the
-hidden update's activation-space RMS gave 34.86% with Input-Aware Muon.
-At 1,000×, 83 AdamW answers and 1,266 Input-Aware Muon answers showed heavy
-repetition. RMS matching raised the latter count to 2,166.
+On the same 5,000 MATH questions, **AdamW’s first saved update multiplied by 1,000 scored 66.44%, compared with 64.18% after all 500 ordinary GRPO updates.** The extrapolated model alone answered 375 questions correctly and the trained model alone answered 262. The difference was +2.26 percentage points (paired 95% interval over questions, +1.27 to +3.25). Of those 113 net additional correct answers, 89 came from questions on which the 500-update model repeated heavily and nine from questions on which it reached the output cap without heavy repetition. The shared base scored 47.14%. [Answer changes between the two AdamW checkpoints](adamw-first-step-vs-500.json)
+
+**Input-Aware Muon scored 46.70% at the same multiplier.** Of AdamW’s 987-answer lead over IAM, 730 came from questions where the base repeated heavily and 80 from questions where it reached the output cap without heavy repetition. In total, 91 AdamW answers and 1,266 IAM answers repeated heavily. Matching the hidden update’s activation-space RMS gave 34.86% accuracy with IAM and raised its repetition count to 2,166. [Matched optimizer comparisons](paired-full.tsv) · [Failure rates](math-failure-rates.tsv)
+
+Across the article’s seven multipliers from 1 through 500, the highest observed MATH accuracy was **66.58% for AdamW at 500×** and **47.60% for IAM at 30×**. Extending through 3,000× brought IAM to 48.56% at the upper boundary. These are maxima on the test questions. At the article’s fixed two-update extrapolation, AdamW scored 65.54% and IAM scored 46.72%. The separate two-update AdamW training run scored 66.60% at 1,000× and 65.82% on the two-update extrapolation. [All positive multipliers](math-first-step-scales.tsv) · [Checkpoint scores](measurements.json)
+
+![MATH accuracy across first-step multipliers for both optimizers](math-first-step-scales.svg)
+
+All 26 settings in the 1.5B MATH AdamW grid finished on the same 5,000 questions. Every tested RELEX prefix length (2, 5, 10, 20, 25, 50 and 75 updates) scored above the ordinary step-500 model. Their accuracies ranged from 64.86% to 65.54%. The 1.5B IAM grid has 19 of 26 settings. [Grid coverage](grid-progress.tsv) · [Measured and published tables](report.html)
+
+IAM’s 3,000× result shows what the overall accuracy conceals. Relative to the base, it gained 224 net correct answers among the 1,359 questions where the base repeated heavily or hit its output cap. It lost 153 net correct answers among the other 3,641 questions, leaving a gain of 71 overall. At 500×, AdamW gained 901 in the first group and 71 in the second. These are differences on the same questions in this training run. [Net correct answers by multiplier and base behavior](math-first-step-scales.tsv)
 
 After 200 ordinary GRPO updates, Input-Aware Muon scored 50.28% on MATH and AdamW scored 60.08%, from a shared 47.14% base. IAM gained 2.86 points during updates 101–200 after gaining 0.28 through update 100. AdamW led by 9.80 points at step 200 (paired 95% interval over questions 8.74–10.86). Of its 490 additional correct answers, 486 came from questions where the base repeated heavily or hit its output cap. The two policies used one training seed and a shared learning rate of 0.000001. [Ordinary GRPO comparison](rl-stability/README.md#greedy-held-out-accuracy)
 

@@ -1,10 +1,13 @@
 Condition	Series	Percent
 Repetition	Share of repairs / Published	72.0
+Repetition	Share of repairs / AdamW	72.1
 Repetition	Share of repairs / Input-Aware Muon	35.4
 Repetition	Share of repairs / AdamW two-update run	72.9
 Output cap	Share of repairs / Published	7.1
+Output cap	Share of repairs / AdamW	7.6
 Output cap	Share of repairs / Input-Aware Muon	2.2
 Output cap	Share of repairs / AdamW two-update run	7.6
 Neither	Share of repairs / Published	20.9
+Neither	Share of repairs / AdamW	20.3
 Neither	Share of repairs / Input-Aware Muon	62.4
 Neither	Share of repairs / AdamW two-update run	19.5
