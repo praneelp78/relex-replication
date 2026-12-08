@@ -31,7 +31,9 @@ def measure(run, start, end, names):
             for i, product in enumerate((earlier.square(), later.square(), earlier * later)):
                 terms[i] += product.sum(dtype=torch.float64)
         totals += terms
-        rows.append(dict(weight=name, cosine=alignment(terms.tolist())))
+        earlier, later, dot = terms.tolist()
+        rows.append(dict(weight=name, cosine=alignment((earlier, later, dot)),
+                         earlier_frobenius_norm=math.sqrt(earlier), later_frobenius_norm=math.sqrt(later)))
     earlier, later, dot = totals.tolist()
     return dict(start_step=start, end_step=end, cosine=alignment((earlier, later, dot)),
                 earlier_frobenius_norm=math.sqrt(earlier), later_frobenius_norm=math.sqrt(later), layers=rows)

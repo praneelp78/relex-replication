@@ -60,6 +60,14 @@ During **updates 201–300**, IAM moved **2.63× as far as AdamW** in the exact 
 
 On the 5,000 held-out questions, 147 Input-Aware Muon answers changed from wrong to right between steps 40 and 100, and 142 changed from right to wrong. AdamW gained 372 and lost 124. Among errors the base had made, IAM retained 83 of the 156 repairs present at step 40 and made 72 new repairs. AdamW retained 276 of 333 and made 318 new repairs. The repair counts and alignment are observational. Attributing a particular answer change to a weight direction would require an intervention. [Answer transitions by base cohort](answer-transitions.tsv) · [Analysis code](../../rl_transitions.py)
 
+### Which matrices account for IAM’s larger weight displacement?
+
+Between checkpoints 200 and 300, the **gate and up projections in the first MLP block accounted for 93.37% of IAM’s squared hidden-weight displacement**, compared with **2.69% for AdamW**. The numerator sums the squared changes to entries in those two matrices. Each optimizer’s denominator sums the same quantity over all 196 hidden matrices. On those two projections, IAM’s weight displacement in Frobenius norm was 15.49× AdamW’s. Across the other 194 matrices combined, it was 0.69× AdamW’s. [Per-matrix norms and shares](layer-displacement-200-300.tsv)
+
+On the first-update activation probes, the same two matrices accounted for 62.93% of IAM’s squared output displacement and 0.062% of AdamW’s. Across the remaining 194 matrices, AdamW changed outputs 4.85× as far. These are measurements of individual linear layers on fixed inputs. The contribution of those two matrices to reward requires a direct intervention. [Measurements by transformer block](weight-displacement-by-block-200-300.tsv)
+
+![Percentage of hidden-weight displacement by transformer block for IAM and AdamW between updates 200 and 300](weight-displacement-by-block-200-300.svg)
+
 ### Does the choice of activation ellipsoid explain the reversal?
 
 IAM’s partial reversal persisted when we measured the same saved weights on three different sets of policy inputs. For each optimizer, the cosine compares movement from initialization to update 100 with movement from update 100 to 200. A negative value means that some of the later movement undid earlier movement. Each comparison pools the same 196 hidden matrices. [Aggregate measurements](metric-sensitivity.tsv) · [Per-matrix measurements](metric-sensitivity-by-layer.tsv)
