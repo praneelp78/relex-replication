@@ -23,3 +23,26 @@ python3 code/readout.py figure4 --csv figure4/loss-by-configuration.csv
 ```
 
 The reader checks each terminal artifact against its expected optimizer-step count and source revision. It counts divergent final losses separately. Inspect the divergence counts when interpreting means across finite seeds. Comparing across batch sizes uses the matched token horizon. A terminal evaluation includes both the training trajectory and the final held-out loss in the trial directory. A restarted worker skips trials with terminal artifacts and restarts the interrupted trial. The shortened hardware check has its own directory and contributes zero trials to the result count.
+
+## Interim second-moment calibration
+
+At batch size 4, changing AdamW’s second-moment half-life from about 46 thousand tokens to 3.16 million reduced final validation loss from **4.346 to 3.733 nats/token**. At batch size 256, where the same fixed decay already spans 2.93 million tokens, the difference shrank to 0.002. Both arms within each pair used the same initialization, token order, learning-rate schedule and training horizon. Their resolved configurations differed only in the second-moment fields. This is seed 0 at the central value of each of the two published grids. The full sweep and its cross-seed estimates are pending. [Measured settings and final losses](results/seed-0/second-moment-pairs.tsv)
+
+| Sequences per update | Token half-life at fixed β₂ = 0.96946 | Validation loss at fixed β₂ | Validation loss at 3.16M-token half-life | Excess loss at fixed β₂ |
+|---:|---:|---:|---:|---:|
+| 4 | 45,769 | 4.346 | 3.733 | +0.612 |
+| 16 | 183,075 | 4.016 | 3.758 | +0.258 |
+| 64 | 732,300 | 3.821 | 3.758 | +0.063 |
+| 256 | 2,929,199 | 3.770 | 3.769 | +0.002 |
+
+An early loss check can miss the effect. At batch size 16 the fixed decay produced 0.015 nats/token *lower* mean training loss over the first roughly 25M tokens. By 100M tokens its trailing-window loss was 0.186 *higher*, and the final held-out gap was 0.258. All eight runs finished with finite losses. The implication for the planned GRPO calibration is to track the amount of experience that each moving average covers as batch size changes. These pretraining runs measure AdamW. IAM’s hidden matrices use an activation metric, and its auxiliary parameters use AdamW. [Training windows](results/seed-0/second-moment-traces.tsv)
+
+![Excess training loss at fixed second-moment decay for batches of 4, 16, 64 and 256 sequences](results/seed-0/second-moment-traces.svg)
+
+The first 17 completed trials on one H100 took a median 31.6 minutes from resolved-config logging to final evaluation (range 30.7–38.9). Across those intervals the worker completed 1.82 trials per GPU-hour. Batch sizes 1 and 4,096 had yet to finish a trial at this readout.
+
+The curves pair each training log entry at the same token count within a batch size and take token-weighted means in approximately 25M-token windows. Each point is plotted at its last logged token. Regenerate the comparisons from the fork root with the persisted Figure 4 directory as the first argument.
+
+```sh
+python -m experiments.paper_batch_size.moment_diagnostics /path/to/figure4 experiments/paper_batch_size/results/seed-0 --seed 0
+```
