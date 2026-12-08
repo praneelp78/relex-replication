@@ -7,7 +7,8 @@ import subprocess
 from pathlib import Path
 from statistics import mean, median
 
-from experiments.pretraining_rays.select import read_pilots, select
+from experiments.pretraining_rays.followup import EXTENDED, verify_replay
+from experiments.pretraining_rays.select import paired_losses, read_pilots, select
 
 
 def table(path, rows):
@@ -59,9 +60,36 @@ def report(source, output):
                     "--y-label","Loss difference (nats/token)",*style,"-o",str(output/"selected-checks.svg")],check=True)
 
 
+def report_extension(pilot, extension, output):
+    original = json.loads((pilot / "muon.json").read_text())
+    replay = json.loads((extension / "muon-extended.json").read_text())
+    decision = select(replay, EXTENDED)
+    decision["max_original_loss_discrepancy"] = verify_replay(original, replay)
+    if decision != json.loads((extension / "extended-selection.json").read_text()):
+        raise ValueError("Extended selection differs from the H100 readout")
+    radii = [select(original)["radius"], decision["radius"]]
+    labels = [f"Radius {radius:g}" for radius in radii]
+    checks = []
+    for measurement in replay["probes"]:
+        if measurement["step"] in decision["check_steps"]:
+            losses = paired_losses(measurement, EXTENDED)
+            checks.append({"step": measurement["step"], **dict(zip(labels, (losses[r] for r in radii), strict=True))})
+    data = output / "muon-extended-checks.tsv"
+    table(data, checks)
+    subprocess.run(["kuva", "bar", str(data), "--label-col", "step", "--y", ",".join(labels),
+                    "--title", "A larger Muon step helped early and raised loss later",
+                    "--subtitle", "Change from the ordinary update on four fresh text batches per checkpoint",
+                    "--x-label", "Training update", "--y-label", "Loss difference (nats/token)",
+                    "--width", "790", "--height", "370", "--palette", "wong",
+                    "-o", str(output / "muon-extended-checks.svg")], check=True)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source",type=Path)
     parser.add_argument("output",type=Path)
+    parser.add_argument("--extension", type=Path)
     args = parser.parse_args()
     report(args.source, args.output)
+    if args.extension:
+        report_extension(args.source, args.extension, args.output)

@@ -1,0 +1,22 @@
+{
+  "radius": 0.3,
+  "mean_selection_loss_delta": -0.07194313406944275,
+  "check_steps": [
+    8,
+    33,
+    128,
+    256
+  ],
+  "check_loss_deltas": [
+    -0.11660099029541016,
+    -0.17006897926330566,
+    0.010159134864807129,
+    0.06654238700866699
+  ],
+  "mean_check_loss_delta": -0.052492111921310425,
+  "improved_at_check_steps": 2,
+  "decision": "stop",
+  "training_seconds": 3.9061360037885606,
+  "diagnostic_seconds": 11.876870275009423,
+  "max_original_loss_discrepancy": 0.0
+}

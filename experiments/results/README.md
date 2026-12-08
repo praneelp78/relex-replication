@@ -29,4 +29,4 @@ The regression experiment compares the PyTorch update with a separate Modula imp
 
 The [grid progress table](grid-progress.tsv) counts completed article settings for each size, task and optimizer. The shared base and released checkpoint count in both arms. The 1.5B AdamW counts include the independently trained two-update control wherever its score is available. Function-calling training requires approved access to the [Salesforce xLAM training data](https://huggingface.co/datasets/Salesforce/xlam-function-calling-60k).
 
-[Small-LM pretraining pilot](../pretraining_rays/README.md#h100-pilot-results)
+In the small language-model pretraining pilot, AdamW had the lowest fresh-text loss at update 256. A wider search for a plain Muon extrapolation radius selected 0.3. It helped at the two early checks and raised loss at the two later ones, ending the experiment before the full training-speed comparison. [Small-LM pilot](../pretraining_rays/README.md#h100-pilot-results) · [Extended Muon results](../pretraining_rays/README.md#muon-follow-up)

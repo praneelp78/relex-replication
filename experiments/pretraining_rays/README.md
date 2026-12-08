@@ -48,14 +48,25 @@ python -m experiments.pretraining_rays.select /shared/sky/praneel/relex-lm-rays-
 
 ## Muon follow-up
 
+**Extending the search selected a radius of 0.3. It improved fresh-text loss at updates 8 and 33, then raised it at 128 and 256.** The original winner, 0.03, reproduced its smaller gains at all four updates. The extended run replayed the same token streams and reproduced every original loss measurement exactly. [Raw H100 measurements](results/muon-extension/muon-extended.json) · [Selection and replay check](results/muon-extension/extended-selection.json)
+
+| Radius | Update 8 | Update 33 | Update 128 | Update 256 | Mean loss change |
+|---:|---:|---:|---:|---:|---:|
+| 0.03 | −0.02955 | −0.05122 | −0.01137 | −0.00478 | −0.02423 |
+| 0.3 | −0.11660 | −0.17007 | +0.01016 | +0.06654 | −0.05249 |
+
+Entries are nats per token relative to the ordinary Muon update. Negative values favor extrapolation. Radius 0.3 reduced loss on every minibatch at the first two checks and raised it on every minibatch at update 256. The four selection updates favored 0.3 by an average of 0.07194 nats/token over ordinary Muon. Its two successful check updates fell short of the three required to start trajectory confirmation. The experiment stopped without using the reserved test text or measuring wall-clock time to a target loss. [Paired loss changes](results/muon-extended-checks.tsv) · [Source checksums](results/muon-extension/source.SHA256SUMS)
+
+![Fresh-text loss change after plain Muon updates at two radii](results/muon-extended-checks.svg)
+
 The widened Muon probe retains the original grid and adds radii of 0.1, 0.3, 1, 3 and 10. It checks the replay against the original token digests and fresh-batch losses. An interior radius that passes the original check criterion advances to full trajectories. An edge winner is reported for further bracketing.
 
 For trajectory tuning, the radius grid also includes the median ordinary Muon radius at the four original selection steps. The constant-hidden-LR grid uses the same candidate values divided by that reference, including a multiplier of exactly 1. Each setting trains for 256 updates on the same development-phase training stream. Selection minimizes final development loss over 16 fixed minibatches (16,384 targets), independently for each policy. Both use a constant auxiliary AdamW learning rate of 0.0003. The runner records any numerical divergences. A boundary winner defers the held-out comparison.
 
 Confirmation restarts ordinary Muon, the selected constant hidden LR and the selected current-batch radius from the same initialization using a new shared training sequence. It scores the reserved final 10% of the corpus at update 0 and every 16 updates on the same 16 minibatches. Predetermined loss targets are 9, 8 and 7.75 nats/token. The first observed crossing reports updates, targets processed, and training seconds including per-update geometry, with end-to-end loop and metric times recorded separately. All three policies use warmed kernels on the same H100. This comparison covers single-seed, early-training behavior at this model and batch size. [Trajectory implementation](followup.py)
 
-To reproduce the initial figures from the recorded results:
+Reproduce the figures from the recorded runs with the following command.
 
 ```sh
-python -m experiments.pretraining_rays.report experiments/pretraining_rays/results/pilot experiments/pretraining_rays/results
+python -m experiments.pretraining_rays.report experiments/pretraining_rays/results/pilot experiments/pretraining_rays/results --extension experiments/pretraining_rays/results/muon-extension
 ```
