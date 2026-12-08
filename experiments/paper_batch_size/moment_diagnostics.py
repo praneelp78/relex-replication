@@ -57,7 +57,7 @@ def compare(root, seed, output):
     if len(pairs) != 7 or any(set(p) != {"b2", "t2"} for p in pairs.values()):
         raise ValueError("Missing central settings in the Figure 4 manifest")
 
-    summary, curves = [], []
+    summary, curves, single_sequence = [], [], []
     for batch, pair in sorted(pairs.items()):
         fixed, scaled = pair["b2"], pair["t2"]
         if not all((p / "result.json").exists() for p in (fixed, scaled)):
@@ -84,11 +84,28 @@ def compare(root, seed, output):
                             fixed_half_life_status=results[1]["status"], fixed_beta2_eval_loss=left,
                             fixed_half_life_eval_loss=right, excess_eval_loss=gap))
         if gap is not None:
-            curves.extend(paired_curves(fixed / "history.jsonl", scaled / "history.jsonl", batch))
+            fixed_log, scaled_log = fixed / "history.jsonl", scaled / "history.jsonl"
+            differences = paired_curves(fixed_log, scaled_log, batch)
+            if batch == 1:
+                # The batch-one spike needs its own scale. Retain the original logging resolution.
+                for label, path in (("Fixed β₂", fixed_log), ("3.16M-token half-life", scaled_log)):
+                    for end, loss in windows(path):
+                        single_sequence.append(dict(end_million_tokens=end / 1e6, setting=label, training_loss=loss))
+            else:
+                curves.extend(differences)
     if not summary:
         raise ValueError(f"No completed pairs for seed {seed}")
     output.mkdir(exist_ok=True, parents=True)
     write_table(output / "second-moment-pairs.tsv", summary)
+    if single_sequence:
+        path = output / "batch-one-training-loss.tsv"
+        write_table(path, single_sequence)
+        subprocess.run(["kuva", "line", str(path), "--x", "end_million_tokens", "--y", "training_loss",
+                        "--color-by", "setting", "--legend", "--palette", "wong",
+                        "--x-label", "Training tokens (millions)", "--y-label", "Training loss (nats/token)",
+                        "--title", "Second-moment memory at one sequence per update",
+                        "--subtitle", f"Matched 30M model trajectories  |  About 1M tokens per logged mean  |  Seed {seed}",
+                        "--height", "390", "--width", "790", "-o", str(output / "batch-one-training-loss.svg")], check=True)
     if curves:
         path = output / "second-moment-traces.tsv"
         write_table(path, curves)
