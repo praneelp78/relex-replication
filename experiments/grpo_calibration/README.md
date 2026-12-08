@@ -1,0 +1,18 @@
+# MATH GRPO optimizer calibration
+
+Start the pilot after reporting Figure 4's pretraining calibration. These are candidate RL settings and can be revised from that readout before either optimizer is trained. The pilot and confirmation use separate prompt sets for tuning and final evaluation.
+
+The preparation script normalizes whitespace and letter case in the pinned MATH questions, excludes training questions present in the official test set, and removes duplicate training questions. It orders the remaining questions by SHA-256 and reserves 512 for development. The pinned files yield 6,986 fitting prompts, 512 development prompts and 5,000 official test prompts. The split receipt retains the original training indices.
+
+The seed-1 pilot uses eight generations per prompt, either 8 or 32 prompts per update, and peak learning rates of 0.3, 1, 3, and 10 times the baseline rate of one millionth. Both optimizers have a constant LR, the same rollout budget of 6,400 completions and the same other recipe settings. Each optimizer/batch-size pair independently selects the LR with the highest final greedy development accuracy. Ties favor the lower LR. An endpoint winner indicates the tested range may need extending before locking the comparison.
+
+Confirmation uses the selected rates, eight generations per prompt, seeds 2 and 3, and 25,600 completions per run. Each pair shares the same seed and number of prompts per update. The official test set is scored at three predetermined milestones with the original greedy evaluator. Curves include accuracy against update count, completion count, actual generated tokens and training-step GPU-hours. The latter covers the two GPUs during TRL's timed training steps. Setup, evaluation and checkpoint I/O fall outside that measure. Test checkpoints use the same held-out questions at each milestone.
+
+Submit each phase from the fork root. The worker resumes from complete native checkpoints on node B. Its per-cell records under `/shared/sky/praneel/relex-grpo-calibration-20261207/results` include generations, per-item scores and the training history.
+
+```sh
+sky launch -y --async -i 5 --down -c relex-grpo-pilot experiments/grpo_calibration/engram.yaml
+sky launch -y --async -i 5 --down -c relex-grpo-confirm --env PHASE=confirm experiments/grpo_calibration/engram.yaml
+```
+
+Run the second command after the completed pilot has been read and the search range checked.

@@ -1,0 +1,49 @@
+name: relex-grpo-calibration
+resources:
+  infra: slurm/slinky
+  accelerators: H100:2
+  cpus: 8
+  memory: 100+
+config:
+  slurm:
+    sbatch_options:
+      nodelist: b-0
+workdir: .
+envs:
+  PHASE: pilot
+run: |
+  set -euo pipefail
+  share="/shared/sky/$(id -un)"
+  root="$share/relex-grpo-calibration-20261207"
+  cache=/tmp/relex-iam-praneel-20261207
+  scratch=/tmp/relex-grpo-calibration-20261207
+  mkdir -p "$root" "$scratch" "$HOME/.cache/relex_replication"
+  exec 9>"$root/worker.lock"
+  flock -n 9
+  export HF_HOME="$cache/cache/hf" TORCHINDUCTOR_CACHE_DIR="$cache/cache/inductor" TRITON_CACHE_DIR="$cache/cache/triton"
+  export UV_CACHE_DIR="$cache/cache/uv" VLLM_CACHE_ROOT="$scratch/vllm"
+  export PATH="$cache/env/bin:$share/toolchain/env/bin:$PATH"
+  export CC="$share/toolchain/env/bin/gcc" CXX="$share/toolchain/env/bin/g++"
+  export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VLLM_USE_FLASHINFER_SAMPLER=0
+  export PYTHONHASHSEED=1 VLLM_WORKER_MULTIPROC_METHOD=spawn TOKENIZERS_PARALLELISM=false
+  if [ ! -x "$cache/env/bin/accelerate" ]; then
+    "$share/bin/uv" venv --allow-existing --python /shared/uvpy/cpython-3.12-linux-x86_64-gnu/bin/python3 "$cache/env"
+    "$share/bin/uv" pip install --python "$cache/env/bin/python" -r requirements.txt
+  fi
+  export CUDA_HOME="$cache/env/lib/python3.12/site-packages/nvidia/cu13"
+  export PATH="$CUDA_HOME/bin:$PATH"
+  cp -rn "$share/relex-iam-20261207/math-data/." "$HOME/.cache/relex_replication/"
+  case "$PHASE" in
+    pilot)
+      if [ ! -s "$root/plan/pilot.json" ]; then
+        python -m experiments.grpo_calibration.prepare "$root/plan"
+      fi ;;
+    confirm)
+      python -m experiments.grpo_calibration.run select --plan "$root/plan" --evidence "$root/results" ;;
+    *) exit 2 ;;
+  esac
+  python -c 'import json,sys; print("\n".join(c["name"] for c in json.load(open(sys.argv[1]))["cells"]))' "$root/plan/$PHASE.json" > "$root/$PHASE-cells.txt"
+  while read -r cell; do
+    if [ -s "$root/results/$cell/curve.tsv" ]; then continue; fi
+    python -m experiments.grpo_calibration.run "$PHASE" --plan "$root/plan" --evidence "$root/results" --scratch "$scratch" --cell "$cell"
+  done < "$root/$PHASE-cells.txt"

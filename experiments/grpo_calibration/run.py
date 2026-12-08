@@ -1,0 +1,131 @@
+"""Run a two-GPU MATH tuning or confirmation cell and save its learning curve."""
+import argparse
+import csv
+import json
+import math
+import subprocess
+import sys
+from pathlib import Path
+
+from relex_replication.data import DEFAULT_CONFIG, load_config, read_jsonl
+from relex_replication.train import parse_steps
+from .prepare import ARMS, CONFIRM_COMPLETIONS, DEV_SIZE, PROMPTS, recipe
+
+
+def verified_score(directory, expected):
+    scores = read_jsonl(directory / "scores.jsonl")
+    if {x["question_id"] for x in scores} != set(range(expected)) or len(scores) != expected:
+        raise ValueError(f"Incomplete score file {directory}")
+    n = sum(int(x["correct"]) for x in scores)
+    summary = json.loads((directory / "summary.json").read_text())
+    if (summary["questions"], summary["correct"]) != (expected, n):
+        raise ValueError(f"Score totals disagree in {directory}")
+    return n
+
+
+def select(plan, evidence):
+    manifest = json.loads((plan / "pilot.json").read_text())
+    ranking = []
+    for cell in manifest["cells"]:
+        cfg = json.loads((plan / (cell["name"] + ".json")).read_text())
+        step = cfg["training"]["grpo"]["max_steps"]
+        path = evidence / cell["name"] / f"step-{step}"
+        score = verified_score(path, DEV_SIZE)
+        evaluated = json.loads((path / "evaluation.json").read_text())
+        if evaluated["config"] != cfg:
+            raise ValueError(f"Evaluation belongs to another pilot: {path}")
+        ranking.append(dict(cell, correct=score))
+    if len(ranking) != 16 or len({c["name"] for c in ranking}) != len(ranking):
+        raise ValueError("Incomplete pilot grid")
+    winners = []
+    base = load_config(DEFAULT_CONFIG)
+    confirm_cells = []
+    for arm in ARMS:
+        for prompts in PROMPTS:
+            candidates = [c for c in ranking if (c["arm"], c["prompts"]) == (arm, prompts)]
+            if len(candidates) != 4:
+                raise ValueError(f"Incomplete LR search for {arm}, {prompts} prompts")
+            best = max(candidates, key=lambda c: (c["correct"], -c["lr"]))
+            winners.append(best)
+            for seed in (2, 3):
+                name = f"confirm-{best['name']}-s{seed}"
+                cfg = recipe(base, manifest["data"]["fit"], base["data"]["test"], prompts,
+                             best["lr"], seed, CONFIRM_COMPLETIONS)
+                (plan / f"{name}.json").write_text(json.dumps(cfg, indent=2) + "\n")
+                confirm_cells.append(dict(name=name, arm=arm, prompts=prompts, lr=best["lr"], seed=seed))
+    result = {"ranking": ranking, "winners": winners, "cells": confirm_cells}
+    tmp = plan / "confirm.partial"
+    tmp.write_text(json.dumps(result, indent=2) + "\n")
+    tmp.replace(plan / "confirm.json")
+
+
+def run(plan, evidence, scratch, phase, name):
+    manifest = json.loads((plan / f"{phase}.json").read_text())
+    cell = next(c for c in manifest["cells"] if c["name"] == name)
+    path = plan / f"{name}.json"
+    cfg = json.loads(path.read_text())
+    steps = cfg["training"]["grpo"]["max_steps"]
+    expected = cfg["data"]["test"]["rows"]
+    run_dir = scratch / name
+    saved = run_dir / "resume"
+    final = saved / f"checkpoint-{steps}" / "trainer_state.json"
+    out = evidence / name
+    out.mkdir(parents=True, exist_ok=True)
+    checkpoints = sorted((p for p in saved.glob("checkpoint-*") if (p / "trainer_state.json").is_file()
+                          and (p / "optimizer.pt").is_file() and (p / "scheduler.pt").is_file()),
+                         key=lambda p: int(p.name.split("-")[1]))
+    if not final.is_file():
+        cmd = ["accelerate", "launch", "--multi_gpu", "--num_processes", "2", "--num_machines", "1",
+               "--main_process_port", "0", "--mixed_precision", "bf16", "--dynamo_backend", "no",
+               "-m", "relex_replication.train", "--config", str(path), "--optimizer", cell["arm"],
+               "--output", str(run_dir)]
+        if checkpoints:
+            cmd.extend(["--resume", str(checkpoints[-1])])
+        subprocess.run(cmd, check=True)
+    state = json.loads(final.read_text())
+    train = [r for r in state["log_history"] if "grad_norm" in r]
+    if [r["step"] for r in train] != list(range(1, steps + 1)):
+        raise ValueError("Incomplete training history")
+    (out / "history.json").write_text(json.dumps(train, allow_nan=False) + "\n")
+    per_step = cfg["training"]["completions_per_update"]
+    sample_tokens = 0
+    seconds = 0.
+    milestones = []
+    snapshot_steps = parse_steps(cfg["training"]["snapshot_steps"])
+    for row in train:
+        # TRL logs the global mean of integer completion lengths for this single generation batch.
+        length = row["completions/mean_length"] * per_step
+        if not math.isclose(length, round(length), rel_tol=0., abs_tol=1e-3):
+            raise ValueError(f"Completion token count is inconsistent at update {row['step']}")
+        sample_tokens += round(length)
+        seconds += row["step_time"]
+        step = row["step"]
+        if step not in snapshot_steps:
+            continue
+        target = out / f"step-{step}"
+        subprocess.run([sys.executable, "-m", "relex_replication.evaluate", "--config", str(path),
+                        "--model", str(run_dir / "trajectory" / f"global_step_{step}"), "--output", str(target)],
+                       check=True)
+        correct = verified_score(target, expected)
+        milestones.append([step, step * per_step, sample_tokens, 2 * seconds / 3600, correct, expected, correct / expected])
+    with (out / "curve.tmp").open("w", newline="") as stream:
+        w = csv.writer(stream, delimiter="\t", lineterminator="\n")
+        w.writerow(["steps", "completions", "generated_tokens", "training_step_gpu_hours", "correct", "questions", "accuracy"])
+        w.writerows(milestones)
+    (out / "curve.tmp").replace(out / "curve.tsv")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("phase", choices=("pilot", "select", "confirm"))
+    parser.add_argument("--plan", required=True, type=Path)
+    parser.add_argument("--evidence", required=True, type=Path)
+    parser.add_argument("--scratch", type=Path)
+    parser.add_argument("--cell")
+    args = parser.parse_args()
+    if args.phase == "select":
+        select(args.plan.resolve(), args.evidence.resolve())
+    elif not args.cell or not args.scratch:
+        parser.error("Training requires --cell and --scratch")
+    else:
+        run(args.plan.resolve(), args.evidence.resolve(), args.scratch.resolve(), args.phase, args.cell)
