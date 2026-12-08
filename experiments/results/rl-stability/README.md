@@ -13,6 +13,7 @@ These checkpoints come directly from training Qwen2.5-Math-1.5B. Both optimizers
 | 100 updates | 47.42% | 56.30% | 26.36% | 14.96% |
 | 200 updates | 50.28% | 60.08% | 23.00% | 9.84% |
 | 300 updates | 51.12% | 61.80% | 21.66% | 8.16% |
+| 400 updates | Pending | Pending | Pending | Pending |
 | 500 updates | Pending | 64.18% | Pending | 4.92% |
 
 ![Available greedy evaluations on the same 5,000 MATH questions, through update 300 for IAM and 500 for AdamW](held-out-accuracy.svg)
@@ -41,7 +42,7 @@ At step 25, Input-Aware Muon corrected 157 base errors and introduced 157 errors
 
 ## How much did the hidden layers change on the original inputs?
 
-For each of the 196 hidden weight matrices, we measured the cumulative change from the shared base at updates 1, 40, 100, 200 and 300. We held the input distribution fixed across optimizers and checkpoints using the regularized input second moment from the first GRPO update. For a matrix change `D` and input factor `L`, the probe measures `D L z` with 128 shared standard Gaussian draws `z`. The table pools squared responses across all hidden outputs before taking the square root. The cosine compares the directions of the two optimizers’ pooled layer responses. [Measurement code](../../first_step_metric.py) · [Per-layer measurements](hidden-output-displacement-by-layer.tsv)
+For each of the 196 hidden weight matrices, we measured the cumulative change from the shared base at updates 1, 40, 100, 200, 300 and 400. We held the input distribution fixed across optimizers and checkpoints using the regularized input second moment from the first GRPO update. For a matrix change `D` and input factor `L`, the probe measures `D L z` with 128 shared standard Gaussian draws `z`. The table pools squared responses across all hidden outputs before taking the square root. The cosine compares the directions of the two optimizers’ pooled layer responses. [Measurement code](../../first_step_metric.py) · [Per-layer measurements](hidden-output-displacement-by-layer.tsv)
 
 | Update | Input-Aware Muon output RMS | AdamW output RMS | AdamW / Input-Aware Muon | Response cosine |
 |---:|---:|---:|---:|---:|
@@ -50,6 +51,7 @@ For each of the 196 hidden weight matrices, we measured the cumulative change fr
 | 100 | 0.0000121 | 0.000106 | 8.70× | 0.0088 |
 | 200 | 0.0000192 | 0.000185 | 9.62× | 0.0114 |
 | 300 | 0.0000251 | 0.000244 | 9.72× | 0.0108 |
+| 400 | 0.0000306 | 0.000292 | 9.56× | 0.0117 |
 
 At updates 100, 200 and 300, AdamW changed outputs more in 193 of 196 matrices on these probes. The responses were nearly orthogonal. The learning-rate sweep can test whether larger steps produce both larger layer responses and better held-out answers. The probes measure individual linear maps on the initial ellipsoid. They exclude changes in the activations reaching later layers and in the model’s final logits. [Aggregate measurements](hidden-output-displacement.tsv)
 
@@ -60,6 +62,8 @@ We compared each optimizer’s cumulative displacement from the base through upd
 From update 100 to 200 the same pattern recurred. The cosine between IAM’s new movement and its movement from the base through step 100 was **−0.299** (128 of 196 matrices negative). AdamW’s cosine was **+0.860** (all 196 positive). During these 100 updates AdamW moved hidden outputs 4.53× farther than IAM, and their interval displacements had a cosine of 0.0055. We checked the within-optimizer dot products against the three measured distances (base to interval start, base to interval end, and start to end) for every matrix. [Interval measurements](interval-output-displacement.tsv)
 
 During **updates 201–300**, IAM moved **2.63× as far as AdamW** in the exact Frobenius norm of the 196 hidden matrices. On probes drawn from the initial activation ellipsoid, AdamW changed hidden-layer outputs **2.95× as far as IAM**. Replacing the initial ellipsoid with the one collected at update 193 gave a ratio of **3.00×**. Relative to the displacement from initialization through update 200, the next 100 updates had cosines of **−0.319 for IAM** and **+0.812 for AdamW** on the initial ellipsoid. IAM partly reversed earlier movement in 135 of 196 matrices. All 196 AdamW matrices continued in a direction with a positive dot product. The output-displacement ratio narrowed from 4.53× in updates 101–200. These measurements describe BF16 weights at the interval endpoints and use one training seed. [Exact and activation-weighted comparisons](metric-sensitivity-200-300.tsv) · [Per-matrix interval measurements](interval-output-displacement-by-layer.tsv)
+
+Between checkpoints 300 and 400, IAM’s net hidden-weight displacement was **3.58×** AdamW’s. The initial input ellipsoid gave AdamW **2.10×** IAM’s layer-output displacement, down from 2.95× in the preceding interval. Using inputs sampled at update 337 gave **2.14×**. IAM’s cosine with its earlier movement was **−0.310** on initial inputs and AdamW’s was **+0.816**. The first MLP’s gate and up projections still accounted for **92.66%** of squared hidden-weight displacement in IAM and **2.67%** in AdamW. [Distances and directions](metric-sensitivity-300-400.tsv) · [First-MLP shares by interval](first-mlp-displacement-by-interval.tsv)
 
 ![Distribution of cosines between earlier and later movement in the 196 hidden matrices of each optimizer](direction-persistence.svg)
 
@@ -110,6 +114,19 @@ Weighting each change by the inputs that reached its layer made the pooled IAM r
 The table uses 128 shared Gaussian probes per matrix for the activation metrics and every saved weight entry for the raw-weight calculation. Both optimizers are evaluated on IAM’s input ellipsoids. The two late metrics come from checkpoints 190 and 200, which retain factors collected at updates 177 and 193 under the 16-step refresh schedule. Across both probe seeds and all three activation snapshots, the IAM cosine ranged from −0.302 to −0.299 and the AdamW cosine from +0.860 to +0.861. [Activation metric calculation](../../first_step_metric.py) · [Exact weight-space calculation](../../weight_alignment.py)
 
 ## On-policy rewards and numerical checks
+
+### Reward and elapsed time over updates 301–400
+
+Both policies generated about **21.85 million output tokens** over 25,600 sampled completions. IAM took **14 minutes 30 seconds longer** to complete these 100 updates and earned reward on **1,432 fewer completions**. Both native step-400 checkpoints had finite weights, optimizer state and logged metrics. IAM’s 196 input factors had positive diagonals. The held-out step-400 comparison is queued. [IAM audit](iam-400.json) · [AdamW audit](adamw-400.json) · [Interval totals](grpo-timing-summary-300-400.tsv)
+
+| Optimizer | Rewarded training completions | Generated output tokens | Elapsed time on two H100s | Output tokens per elapsed second |
+|---|---:|---:|---:|---:|
+| Input-Aware Muon | 10,282 / 25,600 (40.16%) | 21,847,055 | 3 h 00 m 30 s | 2,017 |
+| AdamW | 11,714 / 25,600 (45.76%) | 21,860,207 | 2 h 46 m 00 s | 2,195 |
+
+Elapsed time runs from the first completion marker for update 300 to the corresponding marker for 400, within an uninterrupted process for each optimizer. It includes rollout generation, training and intervening checkpoint writes. The two jobs consumed **6.02 and 5.53 H100-hours** in this interval. IAM took **8.7% more elapsed time** at the shared learning rate and rollout budget. Each policy generated its own answers. Attributing the elapsed-time difference to the optimizer kernels would require separate profiling. The trainer’s internal step timers summed to 10,232 s and 9,866 s respectively. [Per-update timing and token counts](grpo-timing-300-400.tsv) · [Timing analysis](../../grpo_interval_timing.py)
+
+### Earlier training checkpoints
 
 From updates 301 through 350, IAM earned reward on **4,993 of 12,800 sampled completions (39.01%)** and AdamW on **5,824 of 12,800 (45.50%)**. AdamW’s lead in this window was **6.49 percentage points**, compared with 4.83 points in updates 201–300. Both native step-350 checkpoints had finite weights, optimizer state and logged metrics. All 196 IAM input factors had positive diagonals. The latest matched greedy evaluation is at update 300. [IAM step-350 audit](iam-350.json) · [AdamW step-350 audit](adamw-350.json)
 
