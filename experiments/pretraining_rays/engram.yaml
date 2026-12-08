@@ -1,0 +1,42 @@
+name: pretraining-update-rays
+resources:
+  infra: slurm/slinky
+  accelerators: H100:1
+  cpus: 4
+  memory: 32+
+run: |
+  set -euo pipefail
+  shared=/shared/sky/praneel
+  root="$shared/relex-lm-rays-20261208"
+  cd "$root/source"
+  mkdir -p "$root/results"
+  exec 9>"$root/pilot.lock"
+  flock -n 9 || exit 0
+  sha256sum --quiet --check SHA256SUMS
+  if test -f "$root/results/source.SHA256SUMS"; then
+    cmp SHA256SUMS "$root/results/source.SHA256SUMS"
+  else
+    cp SHA256SUMS "$root/results/source.SHA256SUMS.tmp"
+    mv "$root/results/source.SHA256SUMS.tmp" "$root/results/source.SHA256SUMS"
+  fi
+  corpus="$shared/relex-paper-bench-20261207/data/finewebedu_gpt2.bin"
+  echo "16fc2ebad58439a3f67fc2079ec59fcf622f0e7e1d5b830a04566a12b6a31c9d  $corpus" | sha256sum --check
+  cache=/tmp/relex-iam-praneel-20261207
+  py="$cache/env/bin/python"
+  if ! test -x "$py"; then
+    mkdir -p "$cache/cache"
+    export UV_CACHE_DIR="$cache/cache/uv"
+    envdir=/tmp/relex-pretraining-rays-20261208/env
+    "$shared/bin/uv" venv --allow-existing --python /shared/uvpy/cpython-3.12-linux-x86_64-gnu/bin/python3 "$envdir"
+    "$shared/bin/uv" pip sync --python "$envdir/bin/python" "$shared/relex-iam-20261207/rl-stability/eval-grpo-runtime.txt"
+    py="$envdir/bin/python"
+  fi
+  export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 HF_HUB_OFFLINE=1
+  "$py" -c 'import torch, transformers; assert torch.cuda.device_count()==1 and torch.__version__.split("+")[0]=="2.13.0" and transformers.__version__=="5.10.0"'
+  for arm in adamw muon input-aware-muon; do
+    if ! test -s "$root/results/$arm.json"; then
+      "$py" -m experiments.pretraining_rays.probe --data "$corpus" --output "$root/results/$arm.json" --arm "$arm"
+    fi
+  done
+  "$py" -m experiments.pretraining_rays.select "$root/results" > "$root/results/selection.tmp"
+  mv "$root/results/selection.tmp" "$root/results/selection.json"
