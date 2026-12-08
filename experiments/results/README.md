@@ -14,6 +14,8 @@ IAM’s 3,000× result shows what the overall accuracy conceals. Relative to the
 
 After 200 ordinary GRPO updates, Input-Aware Muon scored 50.28% on MATH and AdamW scored 60.08%, from a shared 47.14% base. IAM gained 2.86 points during updates 101–200 after gaining 0.28 through update 100. AdamW led by 9.80 points at step 200 (paired 95% interval over questions 8.74–10.86). Of its 490 additional correct answers, 486 came from questions where the base repeated heavily or hit its output cap. The two policies used one training seed and a shared learning rate of 0.000001. [Ordinary GRPO comparison](rl-stability/README.md#greedy-held-out-accuracy)
 
+During updates 201–280, IAM earned reward on 38.82% of its sampled MATH training completions and AdamW on 43.81%, with 20,480 completions per optimizer. AdamW’s training-reward lead rose from 3.73 percentage points over updates 101–200 to 4.99 points over the next 80. [Correct completions by update](rl-stability/training-completions-through-280.tsv)
+
 During updates 100–200, IAM’s net hidden-weight displacement was 1.67× that of AdamW. On probes drawn from three retained IAM activation ellipsoids, AdamW produced 4.53–4.62× the layer-output displacement. [Activation and raw-weight comparison](rl-stability/README.md#does-the-choice-of-activation-ellipsoid-explain-the-reversal)
 
 These measurements cover GRPO post-training on Qwen2.5-Math-1.5B. Two H100 PCIe GPUs produced each prefix with 256 completions per update. One H100 evaluated each checkpoint on the full 5,000-question MATH test set. The first update of both optimizer runs had a reported gradient norm of 5.906 and a mean reward of 0.457. The two-update AdamW control kept the 500-update training and learning-rate horizon.
