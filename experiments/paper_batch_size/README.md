@@ -87,3 +87,17 @@ On seed 0, raising **β₁** from 0.8187 to 0.96946 lowered final loss by **0.01
 ![Training loss difference between shorter and longer first-moment memory at batch 16 and batch 64](results/first-moment-16-and-64.svg)
 
 The corresponding change in **β₂** favored the longer memory in all 24 windows at both batch sizes. The final validation improvements were **0.2653** at batch 16 and **0.1685** at batch 64. Each comparison changes only the relevant moment decay and its equivalent token half-life. At this readout 45 of the planned 1,820 terminal losses were available and all 45 were finite. [Matched comparisons](results/decay-batch-16-and-64.tsv)
+
+## Peak learning rate across three batch sizes
+
+Raising peak LR from 0.00070 to 0.00245 improved final validation loss by **0.0227, 0.0672 and 0.2405 nats/token** in the batch-16, 64 and 256 recipes respectively. The higher rate led in all 24 matched training windows at each batch size. At batch 256 the loss gap was still 0.3446 nats/token in the window ending near 150M tokens. At batch 16 it had fallen to 0.0111 by then. [Full-horizon validation losses and resolved settings](results/peak-lr-by-batch.tsv) · [Matched training curves](results/peak-lr-by-batch-training.tsv)
+
+| Sequences per update | Updates completed | Validation loss at LR 0.00070 | Validation loss at LR 0.00245 |
+|---:|---:|---:|---:|
+| 16 | 73,035 | 3.7675 | 3.7448 |
+| 64 | 18,258 | 3.8356 | 3.7684 |
+| 256 | 4,564 | 4.0256 | 3.7852 |
+
+These six seed-0 runs each consumed approximately 598M training tokens. Within each pair, only peak LR differed. Across batches, the paper’s first-moment half-life rose from 60,000 to 200,000 to 1,000,000 tokens. The second-moment half-life was fixed at 10M tokens. This comparison measures sensitivity to the two tested LRs within each recipe. The full sweep is still running.
+
+![Training loss difference between two peak learning rates on matched batches](results/peak-lr-by-batch.svg)
