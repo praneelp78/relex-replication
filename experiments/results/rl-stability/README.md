@@ -26,6 +26,18 @@ Most of the difference arose on the 1,238 questions where the base model repeate
 
 At step 25, Input-Aware Muon corrected 157 base errors and introduced 157 errors on previously correct answers. AdamW corrected 262 and introduced 123. On the same 5,000 items, Input-Aware Muon alone got 116 right and AdamW alone got 255 right. The resulting Input-Aware Muon accuracy difference was −2.78 percentage points (approximate 95% paired interval over questions −3.53 to −2.03). These results come from one training seed and one shared learning rate. [Paired scores](../paired-full.tsv).
 
+## How much did the hidden layers change on the original inputs?
+
+For each of the 196 hidden weight matrices, we measured the cumulative change from the shared base at updates 1, 40 and 100. We held the input distribution fixed across optimizers and checkpoints using the regularized input second moment from the first GRPO update. For a matrix change `D` and input factor `L`, the probe measures `D L z` with 128 shared standard Gaussian draws `z`. The table pools squared responses across all hidden outputs before taking the square root. The cosine compares the directions of the two optimizers’ pooled layer responses. [Measurement code](../../first_step_metric.py) · [Per-layer measurements](hidden-output-displacement-by-layer.tsv)
+
+| Update | Input-Aware Muon output RMS | AdamW output RMS | AdamW / Input-Aware Muon | Response cosine |
+|---:|---:|---:|---:|---:|
+| 1 | 0.000000923 | 0.00000659 | 7.14× | 0.0125 |
+| 40 | 0.00000710 | 0.0000496 | 6.98× | 0.0090 |
+| 100 | 0.0000121 | 0.000106 | 8.70× | 0.0088 |
+
+At update 100, AdamW changed outputs more in 193 of 196 matrices on these probes. The responses were nearly orthogonal. The learning-rate sweep can test whether larger steps produce both larger layer responses and better held-out answers. The probes measure individual linear maps on the initial ellipsoid. They exclude changes in the activations reaching later layers and in the model’s final logits. [Aggregate measurements](hidden-output-displacement.tsv)
+
 ## On-policy rewards and numerical checks
 
 Through update 100, the fraction of sampled training completions earning reward was 38.42% for Input-Aware Muon and 39.55% for AdamW. At that checkpoint, the global L2 displacement from the base divided by its weight norm was 0.00003705 and 0.00003826, respectively. The displacements differ by about 3%, whereas the held-out gains differ by 8.88 percentage points. Global parameter distance alone does not explain which questions the two updates repaired. [Input-Aware Muon audit at 100](iam-100.json) · [AdamW audit at 100](adamw-100.json)
