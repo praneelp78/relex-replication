@@ -13,7 +13,7 @@ These checkpoints come directly from training Qwen2.5-Math-1.5B. Both optimizers
 
 ![Greedy accuracy on the same 5,000 MATH questions at updates 0, 10, 25 and 40](held-out-accuracy.svg)
 
-At step 40, Input-Aware Muon answered 2,366 questions correctly, nine more than the base model. AdamW answered 2,567 correctly, a gain of 210. AdamW alone got 319 questions right and Input-Aware Muon alone got 118 right. The AdamW lead was 4.02 percentage points (approximate 95% paired interval over questions, 3.21–4.83). Both runs used seed 1 and the same learning rate. The interval measures uncertainty over questions in this trained pair. [Checkpoint scores](held-out-accuracy.tsv) · [Paired results](../paired-full.tsv)
+At step 40, Input-Aware Muon answered 2,366 questions correctly, nine more than the base model. AdamW answered 2,567 correctly, a gain of 210. AdamW alone got 319 questions right and Input-Aware Muon alone got 118 right. The AdamW lead was 4.02 percentage points (approximate 95% paired interval over questions, 3.21–4.83). The interval measures uncertainty over questions in this trained pair. [Checkpoint scores](held-out-accuracy.tsv) · [Paired results](../paired-full.tsv)
 
 Most of the difference arose on the 1,238 questions where the base model repeated itself heavily. AdamW fixed 208 previously incorrect answers in that group and Input-Aware Muon fixed 48. Both lost two previously correct answers, leaving a net difference of 160 out of the overall 201. Across the full test set, Input-Aware Muon fixed 156 answers and lost 147. AdamW fixed 333 and lost 123. [Evaluation summaries and repairs by cohort](../measurements.json)
 
@@ -21,11 +21,13 @@ At step 25, Input-Aware Muon corrected 157 base errors and introduced 157 errors
 
 ## On-policy rewards and numerical checks
 
-Across the first 80 updates, Input-Aware Muon earned reward on 7,854 of 20,480 sampled completions (38.35%) and AdamW on 8,038 (39.25%). The Input-Aware Muon step-80 and AdamW step-100 numerical audits found finite weights, optimizer entries and logged metrics. All 196 Input-Aware Muon factors had positive diagonals. [Input-Aware Muon audit](iam-80.json) · [AdamW audit and history](adamw-100.json) · [Earlier step-40 readout](paired-40/README.md)
+Across the first 100 updates, Input-Aware Muon earned reward on 9,835 of 25,600 sampled completions (38.42%) and AdamW on 10,125 (39.55%). Both step-100 checkpoints had finite policy weights, optimizer entries and logged metrics. All 196 Input-Aware Muon factors had positive diagonals. The global L2 weight displacement from the base, divided by the base weight norm, was 0.00003705 for Input-Aware Muon and 0.00003826 for AdamW. These rewards reflect each policy's own sampled completions. [Input-Aware Muon audit](iam-100.json) · [AdamW audit](adamw-100.json) · [Matched rewards through step 40](paired-40/README.md)
 
 The [checkpoint summary](checkpoint-summary.tsv) counts nonfinite values across every serialized policy weight and optimizer tensor. It also records nonfinite training metrics, invalid Cholesky diagonals, and the global L2 weight displacement divided by the base model's L2 norm. The per-checkpoint JSON files contain the logged gradient norms, loss, training reward, completion lengths, token entropy, policy clipping, and KL estimate against the reference policy. Training reward is the fraction of sampled completions accepted by the training answer checker. The chart averages five successive updates and ends at the last update present in both training histories.
 
 ![Five-update mean training reward for Input-Aware Muon and AdamW](training-reward.svg)
+
+The AdamW step-100 checkpoint was saved before its trainer stalled after step 104. Training resumed from that checkpoint using NCCL host transport on the same two H100s, with vLLM custom all-reduce disabled. The held-out step-40 evaluation and the first 100 updates reported here precede that change.
 
 ### Numerical checks at step 30
 
