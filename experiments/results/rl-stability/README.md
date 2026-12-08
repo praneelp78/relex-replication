@@ -64,6 +64,8 @@ On the 5,000 held-out questions, 147 Input-Aware Muon answers changed from wrong
 
 Between checkpoints 200 and 300, the **gate and up projections in the first MLP block accounted for 93.37% of IAM’s squared hidden-weight displacement**, compared with **2.69% for AdamW**. The numerator sums the squared changes to entries in those two matrices. Each optimizer’s denominator sums the same quantity over all 196 hidden matrices. On those two projections, IAM’s weight displacement in Frobenius norm was 15.49× AdamW’s. Across the other 194 matrices combined, it was 0.69× AdamW’s. [Per-matrix norms and shares](layer-displacement-200-300.tsv)
 
+This concentration was already visible earlier in the run. The same two matrices accounted for **94.73%** of IAM’s squared hidden-weight displacement between checkpoints 40 and 100 and **93.90%** between checkpoints 100 and 200. AdamW’s corresponding shares were **2.69%** and **2.94%**. Each percentage uses the net weight change between that pair of checkpoints. [Exact norms in all three intervals](first-mlp-displacement-by-interval.tsv)
+
 On the first-update activation probes, the same two matrices accounted for 62.93% of IAM’s squared output displacement and 0.062% of AdamW’s. Across the remaining 194 matrices, AdamW changed outputs 4.85× as far. These are measurements of individual linear layers on fixed inputs. The contribution of those two matrices to reward requires a direct intervention. [Measurements by transformer block](weight-displacement-by-block-200-300.tsv)
 
 ![Percentage of hidden-weight displacement by transformer block for IAM and AdamW between updates 200 and 300](weight-displacement-by-block-200-300.svg)
