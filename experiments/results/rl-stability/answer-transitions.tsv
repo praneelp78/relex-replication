@@ -1,0 +1,13 @@
+optimizer	from_update	to_update	base_output	base_correct	wrong_to_wrong	wrong_to_right	right_to_wrong	right_to_right
+input-aware-muon	40	100	heavy_repetition	0	1138	26	23	25
+input-aware-muon	40	100	heavy_repetition	1	1	1	0	24
+input-aware-muon	40	100	cap_without_repetition	0	114	1	2	1
+input-aware-muon	40	100	cap_without_repetition	1	1	0	0	2
+input-aware-muon	40	100	neither	0	1163	45	48	57
+input-aware-muon	40	100	neither	1	70	74	69	2115
+adamw	40	100	heavy_repetition	0	773	231	10	198
+adamw	40	100	heavy_repetition	1	1	1	0	24
+adamw	40	100	cap_without_repetition	0	76	20	0	22
+adamw	40	100	cap_without_repetition	1	0	0	1	2
+adamw	40	100	neither	0	1143	67	47	56
+adamw	40	100	neither	1	68	53	66	2141

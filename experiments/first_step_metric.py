@@ -1,4 +1,4 @@
-"""Measure the BF16 first update in the input metric shared by matched GRPO runs."""
+"""Measure BF16 checkpoint displacements in the initial input metric of matched GRPO runs."""
 import argparse
 import json
 from pathlib import Path
@@ -9,7 +9,12 @@ from transformers import AutoConfig, AutoModelForCausalLM
 from relex_replication.extrapolate import TensorStore
 
 
-def measure(iam, adamw, probes, iam_weights=None, adamw_weights=None):
+def cosine(product, left_energy, right_energy):
+    norm = (left_energy * right_energy).sqrt().item()
+    return product.item() / norm if norm else None
+
+
+def measure(iam, adamw, probes, iam_weights=None, adamw_weights=None, start_step=0):
     saved = torch.load(iam / "resume/checkpoint-10/optimizer.pt", mmap=True, map_location="cpu", weights_only=True)
     groups = [g for g in saved["param_groups"] if g["iam"]]
     if len(groups) != 1 or groups[0]["refresh"] < 10 or groups[0]["step_index"] != 10:
@@ -21,11 +26,15 @@ def measure(iam, adamw, probes, iam_weights=None, adamw_weights=None):
     base = TensorStore(iam / "base_model")
     muon = TensorStore(iam_weights or iam / "trajectory/global_step_1")
     adam = TensorStore(adamw_weights or adamw / "trajectory/global_step_1")
-    if base.names != muon.names or base.names != adam.names:
+    iam_start = TensorStore(iam / f"trajectory/global_step_{start_step}") if start_step else base
+    adamw_start = TensorStore(adamw / f"trajectory/global_step_{start_step}") if start_step else base
+    if any(base.names != store.names for store in (muon, adam, iam_start, adamw_start)):
         raise ValueError("inconsistent tensors in the matched checkpoints")
     rng = torch.Generator().manual_seed(1)
     energy = torch.zeros((2, probes), dtype=torch.float64)
     products = torch.zeros(probes, dtype=torch.float64)
+    prior_energy = torch.zeros(2, dtype=torch.float64)
+    prior_products = torch.zeros(2, dtype=torch.float64)
     rows = []
     output_dims = 0
     for name, pid in zip(hidden, groups[0]["params"], strict=True):
@@ -35,20 +44,37 @@ def measure(iam, adamw, probes, iam_weights=None, adamw_weights=None):
             raise ValueError(f"optimizer parameter mapping disagrees at {name}")
         # E||D L z||^2 = ||D L||_F^2. The same probes enter both optimizer arms.
         inputs = state["factor"] @ torch.randn(n, probes, generator=rng)
-        weight = base.read_block(name, 0, m).float()
-        responses = [(arm.read_block(name, 0, m).float().sub_(weight) @ inputs) for arm in [muon, adam]]
+        iam_before = iam_start.read_block(name, 0, m).float()
+        adamw_before = adamw_start.read_block(name, 0, m).float() if start_step else iam_before
+        responses = [arm.read_block(name, 0, m).float().sub_(before) @ inputs
+                     for arm, before in ((muon, iam_before), (adam, adamw_before))]
         power = torch.stack([x.square().sum(0).double() for x in responses])
         energy += power
         products += (responses[0] * responses[1]).sum(0).double()
         output_dims += m
-        rows.append({"weight": name, "iam_output_rms": (power[0].mean() / m).sqrt().item(),
-                     "adamw_output_rms": (power[1].mean() / m).sqrt().item()})
+        row = {"weight": name, "iam_output_rms": (power[0].mean() / m).sqrt().item(),
+               "adamw_output_rms": (power[1].mean() / m).sqrt().item()}
+        if start_step:
+            original = base.read_block(name, 0, m).float()
+            for i, (tag, before) in enumerate((("iam", iam_before), ("adamw", adamw_before))):
+                prior = (before - original) @ inputs
+                squared = prior.square().sum(0).double().mean()
+                product = (prior * responses[i]).sum(0).double().mean()
+                prior_energy[i] += squared
+                prior_products[i] += product
+                row[f"{tag}_prior_cosine"] = cosine(product, squared, power[i].mean())
+        rows.append(row)
     avg = energy.mean(1)
-    return {"probes_per_matrix": probes, "seed": 1, "matrices": len(rows),
-            "iam_output_rms": (avg[0] / output_dims).sqrt().item(),
-            "adamw_output_rms": (avg[1] / output_dims).sqrt().item(),
-            "adamw_to_iam_rms_ratio": (avg[1] / avg[0]).sqrt().item(),
-            "metric_cosine": (products.mean() / avg.prod().sqrt()).item(), "layers": rows}
+    result = {"probes_per_matrix": probes, "seed": 1, "matrices": len(rows),
+              "iam_output_rms": (avg[0] / output_dims).sqrt().item(),
+              "adamw_output_rms": (avg[1] / output_dims).sqrt().item(),
+              "adamw_to_iam_rms_ratio": (avg[1] / avg[0]).sqrt().item() if avg[0].item() else None,
+              "metric_cosine": cosine(products.mean(), avg[0], avg[1]), "layers": rows}
+    if start_step:
+        result["start_step"] = start_step
+        for i, tag in enumerate(("iam", "adamw")):
+            result[f"{tag}_prior_cosine"] = cosine(prior_products[i], prior_energy[i], avg[i])
+    return result
 
 
 def main():
@@ -56,13 +82,16 @@ def main():
     p.add_argument("--iam", type=Path, required=True)
     p.add_argument("--adamw", type=Path, required=True)
     p.add_argument("--probes", type=int, default=32)
-    p.add_argument("--iam-weights", type=Path, help="measure a materialized IAM extrapolation")
-    p.add_argument("--adamw-weights", type=Path, help="measure a materialized AdamW extrapolation")
+    p.add_argument("--iam-weights", type=Path, help="final IAM checkpoint or materialized extrapolation")
+    p.add_argument("--adamw-weights", type=Path, help="final AdamW checkpoint or materialized extrapolation")
+    p.add_argument("--start-step", type=int, default=0, help="subtract each optimizer's checkpoint at this update (0 uses the shared base)")
     p.add_argument("--output", type=Path, required=True)
     args = p.parse_args()
     if args.probes < 1:
         p.error("probes must be positive")
-    result = measure(args.iam, args.adamw, args.probes, args.iam_weights, args.adamw_weights)
+    if args.start_step < 0:
+        p.error("start step must be nonnegative")
+    result = measure(args.iam, args.adamw, args.probes, args.iam_weights, args.adamw_weights, args.start_step)
     args.output.write_text(json.dumps(result, indent=2) + "\n")
     print({k: v for k, v in result.items() if k != "layers"})
 

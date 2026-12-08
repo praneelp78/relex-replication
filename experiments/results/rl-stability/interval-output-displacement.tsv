@@ -1,0 +1,2 @@
+from_update	to_update	iam_rms	adamw_rms	adamw_to_iam_rms	between_optimizer_cosine	iam_prior_cosine	iam_negative_matrices	iam_median_matrix_cosine	adamw_prior_cosine	adamw_negative_matrices	adamw_median_matrix_cosine
+40	100	1.2026616131540603e-05	6.092746292591074e-05	5.0660520182501205	0.004033071328242284	-0.28031385266256126	155	-0.06479761658721049	0.8211419933405382	0	0.7944318366622785
