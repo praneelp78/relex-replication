@@ -56,3 +56,23 @@ def test_check_steps_cannot_select_the_radius(winner, mixed, decision):
     report = select(dict(probes=probes, history=[dict(training_seconds=1.)]))
     assert report["radius"] == winner and report["decision"] == decision
     assert report["check_steps"] == list(probe.PROBE_STEPS[1::2])
+
+
+def test_online_rescaling_uses_one_multiplier_and_leaves_auxiliary_untouched():
+    from experiments.pretraining_rays.followup import rescale_hidden
+
+    layers = [torch.nn.Linear(3, 2), torch.nn.Linear(2, 1)]
+    before = [torch.zeros_like(l.weight) for l in layers]
+    with torch.no_grad():
+        layers[0].weight.copy_(torch.tensor([[2., 0., 0.], [0., 1., 0.]]))
+        layers[1].weight.copy_(torch.tensor([[0.25, 0.]]))
+    ordinary = [l.weight.detach().clone() for l in layers]
+    biases = [l.bias.detach().clone() for l in layers]
+    factors = [torch.diag(torch.tensor([2., 1., 1.])), torch.eye(2)]
+    target = 0.12
+    multiplier = rescale_hidden(layers, before, factors, target)
+    assert multiplier == pytest.approx(target / (4 * (3 / 2)**0.5))
+    assert max(probe.layer_radii([l.weight for l in layers], factors)) == pytest.approx(target)
+    for l, w, b in zip(layers, ordinary, biases, strict=True):
+        torch.testing.assert_close(l.weight, multiplier * w)
+        assert torch.equal(l.bias, b)

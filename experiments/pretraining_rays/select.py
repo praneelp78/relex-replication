@@ -25,24 +25,25 @@ def read_pilots(directory):
     return runs
 
 
-def paired_losses(probe):
+def paired_losses(probe, radii=RADII):
     ordinary = next(row["losses"] for row in probe["curve"] if row["kind"] == "ordinary")
     result = {row["target_radius"]: mean(loss - base for loss, base in zip(row["losses"], ordinary, strict=True))
               for row in probe["curve"] if row["kind"] == "fixed-radius"}
-    if len(ordinary) != 4 or set(result) != set(RADII):
+    if len(ordinary) != 4 or set(result) != set(radii):
         raise ValueError(f"Incomplete development curve at step {probe['step']}")
     return result
 
 
-def select(run):
-    selection, check = (list(map(paired_losses, run["probes"][offset::2])) for offset in (0, 1))
-    winner = min(RADII, key=lambda r: (mean(p[r] for p in selection), r))
+def select(run, radii=RADII):
+    pairs = [paired_losses(probe, radii) for probe in run["probes"]]
+    selection, check = pairs[::2], pairs[1::2]
+    winner = min(radii, key=lambda r: (mean(p[r] for p in selection), r))
     differences = [p[winner] for p in check]
     improves = mean(differences) < 0 and sum(d < 0 for d in differences) >= 3
     return dict(radius=winner, mean_selection_loss_delta=mean(p[winner] for p in selection),
                 check_steps=list(PROBE_STEPS[1::2]), check_loss_deltas=differences,
                 mean_check_loss_delta=mean(differences), improved_at_check_steps=sum(d < 0 for d in differences),
-                decision=("extend-grid" if winner in (min(RADII), max(RADII)) else "confirm") if improves else "stop",
+                decision=("extend-grid" if winner in (min(radii), max(radii)) else "confirm") if improves else "stop",
                 training_seconds=sum(row["training_seconds"] for row in run["history"]),
                 diagnostic_seconds=sum(p["diagnostic_seconds"] for p in run["probes"]))
 

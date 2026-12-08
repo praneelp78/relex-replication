@@ -1,0 +1,65 @@
+{
+  "adamw": {
+    "radius": 0.03,
+    "mean_selection_loss_delta": 0.006297260522842407,
+    "check_steps": [
+      8,
+      33,
+      128,
+      256
+    ],
+    "check_loss_deltas": [
+      0.009872198104858398,
+      0.0002384185791015625,
+      0.00012767314910888672,
+      0.00043904781341552734
+    ],
+    "mean_check_loss_delta": 0.0026693344116210938,
+    "improved_at_check_steps": 0,
+    "decision": "stop",
+    "training_seconds": 1.9119678710121661,
+    "diagnostic_seconds": 7.6589910187758505
+  },
+  "muon": {
+    "radius": 0.03,
+    "mean_selection_loss_delta": -0.023705095052719116,
+    "check_steps": [
+      8,
+      33,
+      128,
+      256
+    ],
+    "check_loss_deltas": [
+      -0.02955460548400879,
+      -0.05121898651123047,
+      -0.011371254920959473,
+      -0.0047827959060668945
+    ],
+    "mean_check_loss_delta": -0.024231910705566406,
+    "improved_at_check_steps": 4,
+    "decision": "extend-grid",
+    "training_seconds": 3.866505255457014,
+    "diagnostic_seconds": 7.444541109958664
+  },
+  "input-aware-muon": {
+    "radius": 0.0001,
+    "mean_selection_loss_delta": 0.001514047384262085,
+    "check_steps": [
+      8,
+      33,
+      128,
+      256
+    ],
+    "check_loss_deltas": [
+      0.014603853225708008,
+      -0.00014019012451171875,
+      -0.0003446340560913086,
+      -0.0001055002212524414
+    ],
+    "mean_check_loss_delta": 0.0035033822059631348,
+    "improved_at_check_steps": 3,
+    "decision": "stop",
+    "training_seconds": 6.159960361896083,
+    "diagnostic_seconds": 9.276862155413255
+  }
+}

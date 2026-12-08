@@ -1,0 +1,2677 @@
+{
+  "arm": "input-aware-muon",
+  "seed": 1,
+  "lr": 0.0003,
+  "steps": 256,
+  "batch": 8,
+  "context": 128,
+  "smoke": false,
+  "parameters": 7286016,
+  "token_file_bytes": 1400000000,
+  "train_end_block": 4341084,
+  "dev_end_block": 4883720,
+  "torch_version": "2.13.0+cu130",
+  "device": "cuda",
+  "device_name": "NVIDIA H100 PCIe",
+  "hidden_names": [
+    "model.layers.0.self_attn.q_proj",
+    "model.layers.0.self_attn.k_proj",
+    "model.layers.0.self_attn.v_proj",
+    "model.layers.0.self_attn.o_proj",
+    "model.layers.0.mlp.gate_proj",
+    "model.layers.0.mlp.up_proj",
+    "model.layers.0.mlp.down_proj",
+    "model.layers.1.self_attn.q_proj",
+    "model.layers.1.self_attn.k_proj",
+    "model.layers.1.self_attn.v_proj",
+    "model.layers.1.self_attn.o_proj",
+    "model.layers.1.mlp.gate_proj",
+    "model.layers.1.mlp.up_proj",
+    "model.layers.1.mlp.down_proj",
+    "model.layers.2.self_attn.q_proj",
+    "model.layers.2.self_attn.k_proj",
+    "model.layers.2.self_attn.v_proj",
+    "model.layers.2.self_attn.o_proj",
+    "model.layers.2.mlp.gate_proj",
+    "model.layers.2.mlp.up_proj",
+    "model.layers.2.mlp.down_proj",
+    "model.layers.3.self_attn.q_proj",
+    "model.layers.3.self_attn.k_proj",
+    "model.layers.3.self_attn.v_proj",
+    "model.layers.3.self_attn.o_proj",
+    "model.layers.3.mlp.gate_proj",
+    "model.layers.3.mlp.up_proj",
+    "model.layers.3.mlp.down_proj"
+  ],
+  "history": [
+    {
+      "step": 1,
+      "training_loss": 10.867193222045898,
+      "training_seconds": 0.1895272620022297
+    },
+    {
+      "step": 2,
+      "training_loss": 10.86269760131836,
+      "training_seconds": 0.023473551962524652
+    },
+    {
+      "step": 3,
+      "training_loss": 10.864628791809082,
+      "training_seconds": 0.023190690204501152
+    },
+    {
+      "step": 4,
+      "training_loss": 10.822853088378906,
+      "training_seconds": 0.023162950994446874
+    },
+    {
+      "step": 5,
+      "training_loss": 10.788671493530273,
+      "training_seconds": 0.02349366107955575
+    },
+    {
+      "step": 6,
+      "training_loss": 10.787864685058594,
+      "training_seconds": 0.023447691928595304
+    },
+    {
+      "step": 7,
+      "training_loss": 10.765803337097168,
+      "training_seconds": 0.023383680963888764
+    },
+    {
+      "step": 8,
+      "training_loss": 10.697051048278809,
+      "training_seconds": 0.02366279298439622
+    },
+    {
+      "step": 9,
+      "training_loss": 10.718713760375977,
+      "training_seconds": 0.023130630841478705
+    },
+    {
+      "step": 10,
+      "training_loss": 10.646334648132324,
+      "training_seconds": 0.02264087786898017
+    },
+    {
+      "step": 11,
+      "training_loss": 10.649726867675781,
+      "training_seconds": 0.022760418942198157
+    },
+    {
+      "step": 12,
+      "training_loss": 10.619461059570312,
+      "training_seconds": 0.02252753800712526
+    },
+    {
+      "step": 13,
+      "training_loss": 10.583969116210938,
+      "training_seconds": 0.0225115770008415
+    },
+    {
+      "step": 14,
+      "training_loss": 10.482928276062012,
+      "training_seconds": 0.022748989053070545
+    },
+    {
+      "step": 15,
+      "training_loss": 10.45864200592041,
+      "training_seconds": 0.02283346909098327
+    },
+    {
+      "step": 16,
+      "training_loss": 10.454988479614258,
+      "training_seconds": 0.023011629935353994
+    },
+    {
+      "step": 17,
+      "training_loss": 10.409448623657227,
+      "training_seconds": 0.033954956801608205
+    },
+    {
+      "step": 18,
+      "training_loss": 10.422403335571289,
+      "training_seconds": 0.02364642289467156
+    },
+    {
+      "step": 19,
+      "training_loss": 10.380088806152344,
+      "training_seconds": 0.022968649864196777
+    },
+    {
+      "step": 20,
+      "training_loss": 10.295534133911133,
+      "training_seconds": 0.0228192878421396
+    },
+    {
+      "step": 21,
+      "training_loss": 10.266473770141602,
+      "training_seconds": 0.022762378910556436
+    },
+    {
+      "step": 22,
+      "training_loss": 10.265928268432617,
+      "training_seconds": 0.022717359010130167
+    },
+    {
+      "step": 23,
+      "training_loss": 10.165246963500977,
+      "training_seconds": 0.022581757977604866
+    },
+    {
+      "step": 24,
+      "training_loss": 10.185787200927734,
+      "training_seconds": 0.022635098081082106
+    },
+    {
+      "step": 25,
+      "training_loss": 10.143721580505371,
+      "training_seconds": 0.022565227933228016
+    },
+    {
+      "step": 26,
+      "training_loss": 10.09614372253418,
+      "training_seconds": 0.022697689011693
+    },
+    {
+      "step": 27,
+      "training_loss": 10.108448028564453,
+      "training_seconds": 0.022557218093425035
+    },
+    {
+      "step": 28,
+      "training_loss": 9.994890213012695,
+      "training_seconds": 0.02272661915048957
+    },
+    {
+      "step": 29,
+      "training_loss": 10.051610946655273,
+      "training_seconds": 0.022841999074444175
+    },
+    {
+      "step": 30,
+      "training_loss": 9.952707290649414,
+      "training_seconds": 0.02272375812754035
+    },
+    {
+      "step": 31,
+      "training_loss": 9.950630187988281,
+      "training_seconds": 0.022669387981295586
+    },
+    {
+      "step": 32,
+      "training_loss": 9.91569709777832,
+      "training_seconds": 0.02290941891260445
+    },
+    {
+      "step": 33,
+      "training_loss": 9.86441421508789,
+      "training_seconds": 0.03826727601699531
+    },
+    {
+      "step": 34,
+      "training_loss": 9.839710235595703,
+      "training_seconds": 0.02322839107364416
+    },
+    {
+      "step": 35,
+      "training_loss": 9.796854019165039,
+      "training_seconds": 0.022804888896644115
+    },
+    {
+      "step": 36,
+      "training_loss": 9.740365982055664,
+      "training_seconds": 0.022982560098171234
+    },
+    {
+      "step": 37,
+      "training_loss": 9.751117706298828,
+      "training_seconds": 0.02273731818422675
+    },
+    {
+      "step": 38,
+      "training_loss": 9.690080642700195,
+      "training_seconds": 0.022708548000082374
+    },
+    {
+      "step": 39,
+      "training_loss": 9.688986778259277,
+      "training_seconds": 0.02278789901174605
+    },
+    {
+      "step": 40,
+      "training_loss": 9.530562400817871,
+      "training_seconds": 0.022688498022034764
+    },
+    {
+      "step": 41,
+      "training_loss": 9.772655487060547,
+      "training_seconds": 0.022761658998206258
+    },
+    {
+      "step": 42,
+      "training_loss": 9.582895278930664,
+      "training_seconds": 0.02309829997830093
+    },
+    {
+      "step": 43,
+      "training_loss": 9.622018814086914,
+      "training_seconds": 0.023394941119477153
+    },
+    {
+      "step": 44,
+      "training_loss": 9.534149169921875,
+      "training_seconds": 0.02333026099950075
+    },
+    {
+      "step": 45,
+      "training_loss": 9.58512020111084,
+      "training_seconds": 0.023060749983415008
+    },
+    {
+      "step": 46,
+      "training_loss": 9.46152400970459,
+      "training_seconds": 0.023376571014523506
+    },
+    {
+      "step": 47,
+      "training_loss": 9.519673347473145,
+      "training_seconds": 0.022790789138525724
+    },
+    {
+      "step": 48,
+      "training_loss": 9.390018463134766,
+      "training_seconds": 0.02276177890598774
+    },
+    {
+      "step": 49,
+      "training_loss": 9.350358963012695,
+      "training_seconds": 0.03330181399360299
+    },
+    {
+      "step": 50,
+      "training_loss": 9.368110656738281,
+      "training_seconds": 0.022746427915990353
+    },
+    {
+      "step": 51,
+      "training_loss": 9.32285213470459,
+      "training_seconds": 0.022723658941686153
+    },
+    {
+      "step": 52,
+      "training_loss": 9.260740280151367,
+      "training_seconds": 0.02263005799613893
+    },
+    {
+      "step": 53,
+      "training_loss": 9.296948432922363,
+      "training_seconds": 0.02265571802854538
+    },
+    {
+      "step": 54,
+      "training_loss": 9.157184600830078,
+      "training_seconds": 0.022724338108673692
+    },
+    {
+      "step": 55,
+      "training_loss": 9.229842185974121,
+      "training_seconds": 0.022649538004770875
+    },
+    {
+      "step": 56,
+      "training_loss": 9.135563850402832,
+      "training_seconds": 0.022644288139417768
+    },
+    {
+      "step": 57,
+      "training_loss": 9.147150993347168,
+      "training_seconds": 0.022725688060745597
+    },
+    {
+      "step": 58,
+      "training_loss": 9.074434280395508,
+      "training_seconds": 0.022618118207901716
+    },
+    {
+      "step": 59,
+      "training_loss": 9.044724464416504,
+      "training_seconds": 0.022733857855200768
+    },
+    {
+      "step": 60,
+      "training_loss": 9.019124984741211,
+      "training_seconds": 0.022674648091197014
+    },
+    {
+      "step": 61,
+      "training_loss": 9.023584365844727,
+      "training_seconds": 0.022677637869492173
+    },
+    {
+      "step": 62,
+      "training_loss": 8.953736305236816,
+      "training_seconds": 0.022825758904218674
+    },
+    {
+      "step": 63,
+      "training_loss": 9.083979606628418,
+      "training_seconds": 0.02263685897924006
+    },
+    {
+      "step": 64,
+      "training_loss": 9.030860900878906,
+      "training_seconds": 0.022641228046268225
+    },
+    {
+      "step": 65,
+      "training_loss": 8.900928497314453,
+      "training_seconds": 0.03304966283030808
+    },
+    {
+      "step": 66,
+      "training_loss": 8.813042640686035,
+      "training_seconds": 0.02290987898595631
+    },
+    {
+      "step": 67,
+      "training_loss": 8.88605785369873,
+      "training_seconds": 0.02274309890344739
+    },
+    {
+      "step": 68,
+      "training_loss": 8.775052070617676,
+      "training_seconds": 0.02270017913542688
+    },
+    {
+      "step": 69,
+      "training_loss": 8.777575492858887,
+      "training_seconds": 0.022753508994355798
+    },
+    {
+      "step": 70,
+      "training_loss": 8.908629417419434,
+      "training_seconds": 0.02281811786815524
+    },
+    {
+      "step": 71,
+      "training_loss": 8.713804244995117,
+      "training_seconds": 0.022687038872390985
+    },
+    {
+      "step": 72,
+      "training_loss": 8.723739624023438,
+      "training_seconds": 0.022960068890824914
+    },
+    {
+      "step": 73,
+      "training_loss": 8.854530334472656,
+      "training_seconds": 0.02374777290970087
+    },
+    {
+      "step": 74,
+      "training_loss": 8.638834953308105,
+      "training_seconds": 0.022822969127446413
+    },
+    {
+      "step": 75,
+      "training_loss": 8.72553825378418,
+      "training_seconds": 0.02267678896896541
+    },
+    {
+      "step": 76,
+      "training_loss": 8.736207962036133,
+      "training_seconds": 0.02263228897936642
+    },
+    {
+      "step": 77,
+      "training_loss": 8.599039077758789,
+      "training_seconds": 0.02260384801775217
+    },
+    {
+      "step": 78,
+      "training_loss": 8.788949966430664,
+      "training_seconds": 0.022733998950570822
+    },
+    {
+      "step": 79,
+      "training_loss": 8.582061767578125,
+      "training_seconds": 0.022825598949566483
+    },
+    {
+      "step": 80,
+      "training_loss": 8.646780014038086,
+      "training_seconds": 0.02267700806260109
+    },
+    {
+      "step": 81,
+      "training_loss": 8.680208206176758,
+      "training_seconds": 0.03322580410167575
+    },
+    {
+      "step": 82,
+      "training_loss": 8.579495429992676,
+      "training_seconds": 0.02299679978750646
+    },
+    {
+      "step": 83,
+      "training_loss": 8.570526123046875,
+      "training_seconds": 0.022844989085569978
+    },
+    {
+      "step": 84,
+      "training_loss": 8.697098731994629,
+      "training_seconds": 0.022827089065685868
+    },
+    {
+      "step": 85,
+      "training_loss": 8.547727584838867,
+      "training_seconds": 0.022930470062419772
+    },
+    {
+      "step": 86,
+      "training_loss": 8.332738876342773,
+      "training_seconds": 0.023033800069242716
+    },
+    {
+      "step": 87,
+      "training_loss": 8.435942649841309,
+      "training_seconds": 0.02299786009825766
+    },
+    {
+      "step": 88,
+      "training_loss": 8.434761047363281,
+      "training_seconds": 0.022858930053189397
+    },
+    {
+      "step": 89,
+      "training_loss": 8.328634262084961,
+      "training_seconds": 0.02304385998286307
+    },
+    {
+      "step": 90,
+      "training_loss": 8.23921012878418,
+      "training_seconds": 0.023148840060457587
+    },
+    {
+      "step": 91,
+      "training_loss": 8.332542419433594,
+      "training_seconds": 0.023148040054365993
+    },
+    {
+      "step": 92,
+      "training_loss": 8.569910049438477,
+      "training_seconds": 0.023077260004356503
+    },
+    {
+      "step": 93,
+      "training_loss": 8.340868949890137,
+      "training_seconds": 0.02319460012950003
+    },
+    {
+      "step": 94,
+      "training_loss": 8.219978332519531,
+      "training_seconds": 0.02322181104682386
+    },
+    {
+      "step": 95,
+      "training_loss": 8.376178741455078,
+      "training_seconds": 0.023237479850649834
+    },
+    {
+      "step": 96,
+      "training_loss": 8.374608039855957,
+      "training_seconds": 0.02375824307091534
+    },
+    {
+      "step": 97,
+      "training_loss": 8.473274230957031,
+      "training_seconds": 0.033640715992078185
+    },
+    {
+      "step": 98,
+      "training_loss": 8.198614120483398,
+      "training_seconds": 0.022803299129009247
+    },
+    {
+      "step": 99,
+      "training_loss": 8.263038635253906,
+      "training_seconds": 0.022874918999150395
+    },
+    {
+      "step": 100,
+      "training_loss": 8.112569808959961,
+      "training_seconds": 0.02268307819031179
+    },
+    {
+      "step": 101,
+      "training_loss": 8.336389541625977,
+      "training_seconds": 0.022541367914527655
+    },
+    {
+      "step": 102,
+      "training_loss": 8.32715892791748,
+      "training_seconds": 0.022584647871553898
+    },
+    {
+      "step": 103,
+      "training_loss": 8.387564659118652,
+      "training_seconds": 0.022625477984547615
+    },
+    {
+      "step": 104,
+      "training_loss": 8.067303657531738,
+      "training_seconds": 0.022822929080575705
+    },
+    {
+      "step": 105,
+      "training_loss": 8.224729537963867,
+      "training_seconds": 0.02270345902070403
+    },
+    {
+      "step": 106,
+      "training_loss": 8.111974716186523,
+      "training_seconds": 0.022653569001704454
+    },
+    {
+      "step": 107,
+      "training_loss": 8.026515007019043,
+      "training_seconds": 0.022692708997055888
+    },
+    {
+      "step": 108,
+      "training_loss": 7.800045490264893,
+      "training_seconds": 0.022710029035806656
+    },
+    {
+      "step": 109,
+      "training_loss": 8.06270694732666,
+      "training_seconds": 0.022722429130226374
+    },
+    {
+      "step": 110,
+      "training_loss": 8.12623405456543,
+      "training_seconds": 0.022670099046081305
+    },
+    {
+      "step": 111,
+      "training_loss": 8.11056900024414,
+      "training_seconds": 0.022614378947764635
+    },
+    {
+      "step": 112,
+      "training_loss": 7.927656173706055,
+      "training_seconds": 0.022691308055073023
+    },
+    {
+      "step": 113,
+      "training_loss": 8.023689270019531,
+      "training_seconds": 0.03312708414159715
+    },
+    {
+      "step": 114,
+      "training_loss": 7.928981304168701,
+      "training_seconds": 0.022792359115555882
+    },
+    {
+      "step": 115,
+      "training_loss": 7.980517387390137,
+      "training_seconds": 0.022849109023809433
+    },
+    {
+      "step": 116,
+      "training_loss": 8.088041305541992,
+      "training_seconds": 0.0227422290481627
+    },
+    {
+      "step": 117,
+      "training_loss": 7.9115190505981445,
+      "training_seconds": 0.022906359052285552
+    },
+    {
+      "step": 118,
+      "training_loss": 7.922316551208496,
+      "training_seconds": 0.02278497815132141
+    },
+    {
+      "step": 119,
+      "training_loss": 8.18859577178955,
+      "training_seconds": 0.022602237993851304
+    },
+    {
+      "step": 120,
+      "training_loss": 7.871674060821533,
+      "training_seconds": 0.022651067934930325
+    },
+    {
+      "step": 121,
+      "training_loss": 8.033380508422852,
+      "training_seconds": 0.022751948097720742
+    },
+    {
+      "step": 122,
+      "training_loss": 7.923886299133301,
+      "training_seconds": 0.022790868999436498
+    },
+    {
+      "step": 123,
+      "training_loss": 7.83046293258667,
+      "training_seconds": 0.022588507970795035
+    },
+    {
+      "step": 124,
+      "training_loss": 7.840411186218262,
+      "training_seconds": 0.022737997816875577
+    },
+    {
+      "step": 125,
+      "training_loss": 8.118579864501953,
+      "training_seconds": 0.022857899079099298
+    },
+    {
+      "step": 126,
+      "training_loss": 8.133210182189941,
+      "training_seconds": 0.022823608946055174
+    },
+    {
+      "step": 127,
+      "training_loss": 7.978626251220703,
+      "training_seconds": 0.022742479108273983
+    },
+    {
+      "step": 128,
+      "training_loss": 7.902069091796875,
+      "training_seconds": 0.022882248973473907
+    },
+    {
+      "step": 129,
+      "training_loss": 7.878964424133301,
+      "training_seconds": 0.03370674606412649
+    },
+    {
+      "step": 130,
+      "training_loss": 7.809634208679199,
+      "training_seconds": 0.022779138991609216
+    },
+    {
+      "step": 131,
+      "training_loss": 7.680359840393066,
+      "training_seconds": 0.023015259066596627
+    },
+    {
+      "step": 132,
+      "training_loss": 7.9906768798828125,
+      "training_seconds": 0.022930019069463015
+    },
+    {
+      "step": 133,
+      "training_loss": 8.155896186828613,
+      "training_seconds": 0.022694587940350175
+    },
+    {
+      "step": 134,
+      "training_loss": 7.673525810241699,
+      "training_seconds": 0.02274355897679925
+    },
+    {
+      "step": 135,
+      "training_loss": 7.658035755157471,
+      "training_seconds": 0.02266189898364246
+    },
+    {
+      "step": 136,
+      "training_loss": 7.8469133377075195,
+      "training_seconds": 0.02267685905098915
+    },
+    {
+      "step": 137,
+      "training_loss": 8.101665496826172,
+      "training_seconds": 0.02262057806365192
+    },
+    {
+      "step": 138,
+      "training_loss": 8.110204696655273,
+      "training_seconds": 0.022646497935056686
+    },
+    {
+      "step": 139,
+      "training_loss": 7.5998077392578125,
+      "training_seconds": 0.022661388153210282
+    },
+    {
+      "step": 140,
+      "training_loss": 7.995984077453613,
+      "training_seconds": 0.022518238052725792
+    },
+    {
+      "step": 141,
+      "training_loss": 7.851531982421875,
+      "training_seconds": 0.02273547789081931
+    },
+    {
+      "step": 142,
+      "training_loss": 7.627418518066406,
+      "training_seconds": 0.022604838013648987
+    },
+    {
+      "step": 143,
+      "training_loss": 7.674091815948486,
+      "training_seconds": 0.022612858098000288
+    },
+    {
+      "step": 144,
+      "training_loss": 7.66680908203125,
+      "training_seconds": 0.022642568917945027
+    },
+    {
+      "step": 145,
+      "training_loss": 7.915482521057129,
+      "training_seconds": 0.032843752996996045
+    },
+    {
+      "step": 146,
+      "training_loss": 8.053581237792969,
+      "training_seconds": 0.023018169915303588
+    },
+    {
+      "step": 147,
+      "training_loss": 7.914700508117676,
+      "training_seconds": 0.022666228003799915
+    },
+    {
+      "step": 148,
+      "training_loss": 7.664292335510254,
+      "training_seconds": 0.022573117865249515
+    },
+    {
+      "step": 149,
+      "training_loss": 7.830633163452148,
+      "training_seconds": 0.022574038011953235
+    },
+    {
+      "step": 150,
+      "training_loss": 7.8065595626831055,
+      "training_seconds": 0.02268904889933765
+    },
+    {
+      "step": 151,
+      "training_loss": 7.5530805587768555,
+      "training_seconds": 0.022617668844759464
+    },
+    {
+      "step": 152,
+      "training_loss": 7.762784957885742,
+      "training_seconds": 0.022520248079672456
+    },
+    {
+      "step": 153,
+      "training_loss": 7.907810688018799,
+      "training_seconds": 0.022541007958352566
+    },
+    {
+      "step": 154,
+      "training_loss": 7.78378963470459,
+      "training_seconds": 0.02261809795163572
+    },
+    {
+      "step": 155,
+      "training_loss": 7.671841621398926,
+      "training_seconds": 0.022734329104423523
+    },
+    {
+      "step": 156,
+      "training_loss": 7.7905120849609375,
+      "training_seconds": 0.02274543815292418
+    },
+    {
+      "step": 157,
+      "training_loss": 7.621481895446777,
+      "training_seconds": 0.022668508114293218
+    },
+    {
+      "step": 158,
+      "training_loss": 7.756134033203125,
+      "training_seconds": 0.022774449083954096
+    },
+    {
+      "step": 159,
+      "training_loss": 7.853387355804443,
+      "training_seconds": 0.02253522793762386
+    },
+    {
+      "step": 160,
+      "training_loss": 7.995810031890869,
+      "training_seconds": 0.022625578101724386
+    },
+    {
+      "step": 161,
+      "training_loss": 7.805515289306641,
+      "training_seconds": 0.033039983827620745
+    },
+    {
+      "step": 162,
+      "training_loss": 7.955592632293701,
+      "training_seconds": 0.02268749917857349
+    },
+    {
+      "step": 163,
+      "training_loss": 7.6423492431640625,
+      "training_seconds": 0.022638477850705385
+    },
+    {
+      "step": 164,
+      "training_loss": 7.690437316894531,
+      "training_seconds": 0.022753178840503097
+    },
+    {
+      "step": 165,
+      "training_loss": 7.757973670959473,
+      "training_seconds": 0.02267261897213757
+    },
+    {
+      "step": 166,
+      "training_loss": 7.780664443969727,
+      "training_seconds": 0.022641349118202925
+    },
+    {
+      "step": 167,
+      "training_loss": 8.010002136230469,
+      "training_seconds": 0.022609248058870435
+    },
+    {
+      "step": 168,
+      "training_loss": 7.646894931793213,
+      "training_seconds": 0.0227274380158633
+    },
+    {
+      "step": 169,
+      "training_loss": 7.985184669494629,
+      "training_seconds": 0.022712847916409373
+    },
+    {
+      "step": 170,
+      "training_loss": 7.515302658081055,
+      "training_seconds": 0.022581307915970683
+    },
+    {
+      "step": 171,
+      "training_loss": 7.6994733810424805,
+      "training_seconds": 0.02271715900860727
+    },
+    {
+      "step": 172,
+      "training_loss": 7.919012069702148,
+      "training_seconds": 0.022733547957614064
+    },
+    {
+      "step": 173,
+      "training_loss": 7.697416305541992,
+      "training_seconds": 0.02274796785786748
+    },
+    {
+      "step": 174,
+      "training_loss": 7.831015110015869,
+      "training_seconds": 0.0233575610909611
+    },
+    {
+      "step": 175,
+      "training_loss": 7.9792399406433105,
+      "training_seconds": 0.022930660052224994
+    },
+    {
+      "step": 176,
+      "training_loss": 7.835424900054932,
+      "training_seconds": 0.02266967808827758
+    },
+    {
+      "step": 177,
+      "training_loss": 7.8019633293151855,
+      "training_seconds": 0.03314713388681412
+    },
+    {
+      "step": 178,
+      "training_loss": 7.621342658996582,
+      "training_seconds": 0.02264459920115769
+    },
+    {
+      "step": 179,
+      "training_loss": 7.649106979370117,
+      "training_seconds": 0.023026430048048496
+    },
+    {
+      "step": 180,
+      "training_loss": 7.663826942443848,
+      "training_seconds": 0.022670227801427245
+    },
+    {
+      "step": 181,
+      "training_loss": 7.8000006675720215,
+      "training_seconds": 0.022676077904179692
+    },
+    {
+      "step": 182,
+      "training_loss": 7.939202785491943,
+      "training_seconds": 0.022793557960540056
+    },
+    {
+      "step": 183,
+      "training_loss": 7.604773044586182,
+      "training_seconds": 0.022624138044193387
+    },
+    {
+      "step": 184,
+      "training_loss": 7.982884883880615,
+      "training_seconds": 0.02250906708650291
+    },
+    {
+      "step": 185,
+      "training_loss": 8.037773132324219,
+      "training_seconds": 0.022779609076678753
+    },
+    {
+      "step": 186,
+      "training_loss": 7.687286376953125,
+      "training_seconds": 0.022707259049639106
+    },
+    {
+      "step": 187,
+      "training_loss": 7.832688808441162,
+      "training_seconds": 0.02275297907181084
+    },
+    {
+      "step": 188,
+      "training_loss": 7.771277904510498,
+      "training_seconds": 0.022706428077071905
+    },
+    {
+      "step": 189,
+      "training_loss": 7.774658679962158,
+      "training_seconds": 0.022724927868694067
+    },
+    {
+      "step": 190,
+      "training_loss": 7.643256187438965,
+      "training_seconds": 0.022635937901213765
+    },
+    {
+      "step": 191,
+      "training_loss": 7.710773468017578,
+      "training_seconds": 0.02258484810590744
+    },
+    {
+      "step": 192,
+      "training_loss": 7.633427619934082,
+      "training_seconds": 0.022693169070407748
+    },
+    {
+      "step": 193,
+      "training_loss": 7.619257926940918,
+      "training_seconds": 0.033106334041804075
+    },
+    {
+      "step": 194,
+      "training_loss": 7.697406768798828,
+      "training_seconds": 0.022782078944146633
+    },
+    {
+      "step": 195,
+      "training_loss": 7.928462982177734,
+      "training_seconds": 0.0227113279979676
+    },
+    {
+      "step": 196,
+      "training_loss": 7.710717678070068,
+      "training_seconds": 0.02269278815947473
+    },
+    {
+      "step": 197,
+      "training_loss": 7.8965864181518555,
+      "training_seconds": 0.02261655800975859
+    },
+    {
+      "step": 198,
+      "training_loss": 7.997490882873535,
+      "training_seconds": 0.022656247951090336
+    },
+    {
+      "step": 199,
+      "training_loss": 7.511155605316162,
+      "training_seconds": 0.022690539015457034
+    },
+    {
+      "step": 200,
+      "training_loss": 7.849956035614014,
+      "training_seconds": 0.0225811880081892
+    },
+    {
+      "step": 201,
+      "training_loss": 7.840444564819336,
+      "training_seconds": 0.022679267916828394
+    },
+    {
+      "step": 202,
+      "training_loss": 7.59706974029541,
+      "training_seconds": 0.02268142788670957
+    },
+    {
+      "step": 203,
+      "training_loss": 7.573447227478027,
+      "training_seconds": 0.02266673813574016
+    },
+    {
+      "step": 204,
+      "training_loss": 7.652432441711426,
+      "training_seconds": 0.022652297979220748
+    },
+    {
+      "step": 205,
+      "training_loss": 8.03394889831543,
+      "training_seconds": 0.02266601799055934
+    },
+    {
+      "step": 206,
+      "training_loss": 7.975937366485596,
+      "training_seconds": 0.02261748816817999
+    },
+    {
+      "step": 207,
+      "training_loss": 7.583602428436279,
+      "training_seconds": 0.022810748778283596
+    },
+    {
+      "step": 208,
+      "training_loss": 7.905810356140137,
+      "training_seconds": 0.022750848904252052
+    },
+    {
+      "step": 209,
+      "training_loss": 7.633328914642334,
+      "training_seconds": 0.03285347297787666
+    },
+    {
+      "step": 210,
+      "training_loss": 7.720085144042969,
+      "training_seconds": 0.022805549204349518
+    },
+    {
+      "step": 211,
+      "training_loss": 7.739704132080078,
+      "training_seconds": 0.022807179018855095
+    },
+    {
+      "step": 212,
+      "training_loss": 7.610379695892334,
+      "training_seconds": 0.022715189028531313
+    },
+    {
+      "step": 213,
+      "training_loss": 7.612564563751221,
+      "training_seconds": 0.022610198007896543
+    },
+    {
+      "step": 214,
+      "training_loss": 7.987743377685547,
+      "training_seconds": 0.02261294797062874
+    },
+    {
+      "step": 215,
+      "training_loss": 7.447700500488281,
+      "training_seconds": 0.022831279085949063
+    },
+    {
+      "step": 216,
+      "training_loss": 7.8161540031433105,
+      "training_seconds": 0.024053514003753662
+    },
+    {
+      "step": 217,
+      "training_loss": 7.91413688659668,
+      "training_seconds": 0.023766023106873035
+    },
+    {
+      "step": 218,
+      "training_loss": 7.670257568359375,
+      "training_seconds": 0.022663807962089777
+    },
+    {
+      "step": 219,
+      "training_loss": 7.6618547439575195,
+      "training_seconds": 0.022695698076859117
+    },
+    {
+      "step": 220,
+      "training_loss": 7.75074577331543,
+      "training_seconds": 0.02269646804779768
+    },
+    {
+      "step": 221,
+      "training_loss": 7.467101097106934,
+      "training_seconds": 0.022604518104344606
+    },
+    {
+      "step": 222,
+      "training_loss": 7.503985404968262,
+      "training_seconds": 0.02265393896959722
+    },
+    {
+      "step": 223,
+      "training_loss": 7.553448677062988,
+      "training_seconds": 0.022559977835044265
+    },
+    {
+      "step": 224,
+      "training_loss": 7.424838066101074,
+      "training_seconds": 0.02262467797845602
+    },
+    {
+      "step": 225,
+      "training_loss": 7.7067084312438965,
+      "training_seconds": 0.033013952895998955
+    },
+    {
+      "step": 226,
+      "training_loss": 7.734907150268555,
+      "training_seconds": 0.022636137902736664
+    },
+    {
+      "step": 227,
+      "training_loss": 7.749841690063477,
+      "training_seconds": 0.02251387806609273
+    },
+    {
+      "step": 228,
+      "training_loss": 7.7886176109313965,
+      "training_seconds": 0.022661078022792935
+    },
+    {
+      "step": 229,
+      "training_loss": 7.6312642097473145,
+      "training_seconds": 0.022541478043422103
+    },
+    {
+      "step": 230,
+      "training_loss": 7.660809516906738,
+      "training_seconds": 0.022499837912619114
+    },
+    {
+      "step": 231,
+      "training_loss": 7.704311847686768,
+      "training_seconds": 0.02270743902772665
+    },
+    {
+      "step": 232,
+      "training_loss": 7.613043308258057,
+      "training_seconds": 0.022636199137195945
+    },
+    {
+      "step": 233,
+      "training_loss": 7.639795780181885,
+      "training_seconds": 0.022609008010476828
+    },
+    {
+      "step": 234,
+      "training_loss": 7.5980682373046875,
+      "training_seconds": 0.02255313820205629
+    },
+    {
+      "step": 235,
+      "training_loss": 7.4381818771362305,
+      "training_seconds": 0.02258164808154106
+    },
+    {
+      "step": 236,
+      "training_loss": 7.473048686981201,
+      "training_seconds": 0.02269525802694261
+    },
+    {
+      "step": 237,
+      "training_loss": 7.500030517578125,
+      "training_seconds": 0.02258695801720023
+    },
+    {
+      "step": 238,
+      "training_loss": 7.538883686065674,
+      "training_seconds": 0.022518787998706102
+    },
+    {
+      "step": 239,
+      "training_loss": 7.470168590545654,
+      "training_seconds": 0.022628328064456582
+    },
+    {
+      "step": 240,
+      "training_loss": 7.700157165527344,
+      "training_seconds": 0.022565888008102775
+    },
+    {
+      "step": 241,
+      "training_loss": 7.710538387298584,
+      "training_seconds": 0.033015063032507896
+    },
+    {
+      "step": 242,
+      "training_loss": 7.454381465911865,
+      "training_seconds": 0.023020860040560365
+    },
+    {
+      "step": 243,
+      "training_loss": 7.539189338684082,
+      "training_seconds": 0.022605328122153878
+    },
+    {
+      "step": 244,
+      "training_loss": 7.5985517501831055,
+      "training_seconds": 0.02267897897399962
+    },
+    {
+      "step": 245,
+      "training_loss": 7.638271331787109,
+      "training_seconds": 0.022812068928033113
+    },
+    {
+      "step": 246,
+      "training_loss": 7.411489009857178,
+      "training_seconds": 0.022536956937983632
+    },
+    {
+      "step": 247,
+      "training_loss": 7.798420429229736,
+      "training_seconds": 0.022636157926172018
+    },
+    {
+      "step": 248,
+      "training_loss": 7.5309295654296875,
+      "training_seconds": 0.022688728058710694
+    },
+    {
+      "step": 249,
+      "training_loss": 7.610422611236572,
+      "training_seconds": 0.02265822794288397
+    },
+    {
+      "step": 250,
+      "training_loss": 7.58332633972168,
+      "training_seconds": 0.022586358012631536
+    },
+    {
+      "step": 251,
+      "training_loss": 7.758028507232666,
+      "training_seconds": 0.022575438022613525
+    },
+    {
+      "step": 252,
+      "training_loss": 7.882444858551025,
+      "training_seconds": 0.02260880800895393
+    },
+    {
+      "step": 253,
+      "training_loss": 7.69290828704834,
+      "training_seconds": 0.022721698973327875
+    },
+    {
+      "step": 254,
+      "training_loss": 7.89140510559082,
+      "training_seconds": 0.022639129078015685
+    },
+    {
+      "step": 255,
+      "training_loss": 7.494722843170166,
+      "training_seconds": 0.02252101805061102
+    },
+    {
+      "step": 256,
+      "training_loss": 7.486904621124268,
+      "training_seconds": 0.022670038975775242
+    }
+  ],
+  "probes": [
+    {
+      "step": 1,
+      "unchanged_losses": [
+        10.856547355651855,
+        10.857141494750977,
+        10.852893829345703,
+        10.869636535644531
+      ],
+      "layer_radii": [
+        0.00030001698178239167,
+        0.00030001753475517035,
+        0.00030001415871083736,
+        0.00030001276172697544,
+        0.0003000060864801935,
+        0.0003000037340455847,
+        0.00030000205373514985,
+        0.0003000186989083886,
+        0.0003000150609295815,
+        0.0003000157594215125,
+        0.0003000131400767714,
+        0.00030000561599327174,
+        0.0003000052463249761,
+        0.0003000020285304933,
+        0.00030001712730154395,
+        0.0003000193100888282,
+        0.0003000242868438363,
+        0.00030001357663422823,
+        0.00030000554878085436,
+        0.00030000383486421077,
+        0.0003000021293491194,
+        0.0003000264405272901,
+        0.00030002210405655205,
+        0.00030001948471181095,
+        0.00030001354753039777,
+        0.00030000430535113255,
+        0.00030000514550634997,
+        0.0003000017764839281
+      ],
+      "optimizer_metric_radii": [
+        0.00030001698178239167,
+        0.00030001753475517035,
+        0.00030001415871083736,
+        0.00030001276172697544,
+        0.0003000060864801935,
+        0.0003000037340455847,
+        0.00030000205373514985,
+        0.0003000186989083886,
+        0.0003000150609295815,
+        0.0003000157594215125,
+        0.0003000131400767714,
+        0.00030000561599327174,
+        0.0003000052463249761,
+        0.0003000020285304933,
+        0.00030001712730154395,
+        0.0003000193100888282,
+        0.0003000242868438363,
+        0.00030001357663422823,
+        0.00030000554878085436,
+        0.00030000383486421077,
+        0.0003000021293491194,
+        0.0003000264405272901,
+        0.00030002210405655205,
+        0.00030001948471181095,
+        0.00030001354753039777,
+        0.00030000430535113255,
+        0.00030000514550634997,
+        0.0003000017764839281
+      ],
+      "curve": [
+        {
+          "kind": "ordinary",
+          "target_radius": 0.0003000264405272901,
+          "realized_radius": 0.0003000264405272901,
+          "multiplier": 1.0,
+          "losses": [
+            10.851611137390137,
+            10.852777481079102,
+            10.849184036254883,
+            10.8653564453125
+          ]
+        },
+        {
+          "kind": "auxiliary-only",
+          "target_radius": 0.0,
+          "realized_radius": 0.0,
+          "multiplier": 0.0,
+          "losses": [
+            10.851396560668945,
+            10.853473663330078,
+            10.849720001220703,
+            10.86430549621582
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.0001,
+          "realized_radius": 0.00010000990732805803,
+          "multiplier": 0.3333039575587142,
+          "losses": [
+            10.851561546325684,
+            10.85316276550293,
+            10.849519729614258,
+            10.864733695983887
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.0003,
+          "realized_radius": 0.0003000041760969907,
+          "multiplier": 0.9999118726761426,
+          "losses": [
+            10.85161018371582,
+            10.852777481079102,
+            10.849184036254883,
+            10.865357398986816
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.001,
+          "realized_radius": 0.0009999816538766026,
+          "multiplier": 3.3330395755871423,
+          "losses": [
+            10.849501609802246,
+            10.853570938110352,
+            10.849201202392578,
+            10.864934921264648
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.003,
+          "realized_radius": 0.002999952994287014,
+          "multiplier": 9.999118726761427,
+          "losses": [
+            10.845586776733398,
+            10.86359977722168,
+            10.849544525146484,
+            10.854997634887695
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.01,
+          "realized_radius": 0.009999869391322136,
+          "multiplier": 33.33039575587142,
+          "losses": [
+            10.853379249572754,
+            10.866225242614746,
+            10.841144561767578,
+            10.858166694641113
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.03,
+          "realized_radius": 0.029999572783708572,
+          "multiplier": 99.99118726761427,
+          "losses": [
+            10.849540710449219,
+            10.858221054077148,
+            10.839091300964355,
+            10.860638618469238
+          ]
+        }
+      ],
+      "diagnostic_seconds": 1.898035162827
+    },
+    {
+      "step": 8,
+      "unchanged_losses": [
+        10.75337028503418,
+        10.71171760559082,
+        10.743476867675781,
+        10.7242431640625
+      ],
+      "layer_radii": [
+        0.000590187672059983,
+        0.0005898700910620391,
+        0.0005806257831864059,
+        0.00452310498803854,
+        0.0009600360916461991,
+        0.000960040326028495,
+        0.001281308959932837,
+        0.0009245463297702372,
+        0.0009246258996427059,
+        0.0009235392790287733,
+        0.011395080015063286,
+        0.0018926777462107164,
+        0.0018926886346223343,
+        0.0028591867969265175,
+        0.0018787883454933763,
+        0.0018785313004627824,
+        0.0018784895073622465,
+        0.01977318711578846,
+        0.0030528810200473946,
+        0.003052882633145412,
+        0.00548252656546381,
+        0.0030528868082910776,
+        0.0030527927447110415,
+        0.0030526709742844105,
+        0.028236383572220802,
+        0.004531660129497918,
+        0.004531697768451659,
+        0.008934322423636789
+      ],
+      "optimizer_metric_radii": [
+        0.0003000168071594089,
+        0.00030001907725818455,
+        0.0003000139258801937,
+        0.00030001052073203027,
+        0.0003000048430504717,
+        0.0003000038012580021,
+        0.0003000024318049977,
+        0.00030001570121385157,
+        0.00030001590494066477,
+        0.0003000101132784039,
+        0.00030000918195582926,
+        0.0003000050110815152,
+        0.0003000049774753065,
+        0.00030000228057705855,
+        0.0003000201832037419,
+        0.000300018087727949,
+        0.00030000912374816835,
+        0.00030000845436006784,
+        0.00030000534714360217,
+        0.00030000447338217605,
+        0.0003000022301677455,
+        0.00030001651612110436,
+        0.0003000181750394404,
+        0.0003000092110596597,
+        0.00030000557308085263,
+        0.0003000035996207499,
+        0.0003000052799311848,
+        0.0003000020033258368
+      ],
+      "curve": [
+        {
+          "kind": "ordinary",
+          "target_radius": 0.028236383572220802,
+          "realized_radius": 0.028236383572220802,
+          "multiplier": 1.0,
+          "losses": [
+            10.730634689331055,
+            10.676185607910156,
+            10.71257209777832,
+            10.695486068725586
+          ]
+        },
+        {
+          "kind": "auxiliary-only",
+          "target_radius": 0.0,
+          "realized_radius": 0.0,
+          "multiplier": 0.0,
+          "losses": [
+            10.739030838012695,
+            10.695479393005371,
+            10.729722023010254,
+            10.709310531616211
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.0001,
+          "realized_radius": 0.0001000014744931832,
+          "multiplier": 0.0035415300172639977,
+          "losses": [
+            10.738991737365723,
+            10.69540023803711,
+            10.729650497436523,
+            10.709251403808594
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.0003,
+          "realized_radius": 0.00029999983962625265,
+          "multiplier": 0.010624590051791992,
+          "losses": [
+            10.738912582397461,
+            10.695240020751953,
+            10.729509353637695,
+            10.709134101867676
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.001,
+          "realized_radius": 0.0010000071488320827,
+          "multiplier": 0.035415300172639975,
+          "losses": [
+            10.738639831542969,
+            10.694686889648438,
+            10.729015350341797,
+            10.708724975585938
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.003,
+          "realized_radius": 0.003000000724568963,
+          "multiplier": 0.10624590051791993,
+          "losses": [
+            10.737876892089844,
+            10.693120002746582,
+            10.727621078491211,
+            10.707571029663086
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.01,
+          "realized_radius": 0.010000062175095081,
+          "multiplier": 0.3541530017263998,
+          "losses": [
+            10.735421180725098,
+            10.687882423400879,
+            10.722954750061035,
+            10.703756332397461
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.03,
+          "realized_radius": 0.030000004917383194,
+          "multiplier": 1.0624590051791993,
+          "losses": [
+            10.730295181274414,
+            10.675212860107422,
+            10.711715698242188,
+            10.694814682006836
+          ]
+        }
+      ],
+      "diagnostic_seconds": 0.9963079509325325
+    },
+    {
+      "step": 16,
+      "unchanged_losses": [
+        10.475255012512207,
+        10.525726318359375,
+        10.44797420501709,
+        10.456015586853027
+      ],
+      "layer_radii": [
+        0.0006492453976534307,
+        0.0006492758402600884,
+        0.0006420700228773057,
+        0.006518361624330282,
+        0.0013255987840122463,
+        0.001325585475953602,
+        0.0017232244207597853,
+        0.001344408723525703,
+        0.0013438788009807467,
+        0.0013439463218674064,
+        0.022295668721199036,
+        0.0030310224665119996,
+        0.0030310396728908525,
+        0.005160983704896498,
+        0.0031076334416866302,
+        0.0031075160950422287,
+        0.00310750724747777,
+        0.03555939719080925,
+        0.004952609348842802,
+        0.00495260450954875,
+        0.010926108912040855,
+        0.005110049154609442,
+        0.0051101562567055225,
+        0.005110136233270168,
+        0.05358722433447838,
+        0.006550804491428602,
+        0.006550791586644462,
+        0.016304575330946692
+      ],
+      "optimizer_metric_radii": [
+        0.00030001733102835715,
+        0.0003000182332471013,
+        0.00030001305276528,
+        0.0003000112483277917,
+        0.00030000558238706305,
+        0.0003000048430504717,
+        0.00030000210414446286,
+        0.0003000152937602252,
+        0.00030001814593560994,
+        0.00030001188861206174,
+        0.0003000092983711511,
+        0.0003000048766566804,
+        0.00030000561599327174,
+        0.0003000018268932411,
+        0.00030001599225215614,
+        0.0003000172437168658,
+        0.0003000088036060333,
+        0.0003000081633217633,
+        0.0003000046414132195,
+        0.00030000675860436743,
+        0.0003000015748466759,
+        0.0003000142751261592,
+        0.0003000154974870384,
+        0.00030000737751834095,
+        0.0003000060096383095,
+        0.00030000827088375883,
+        0.0003000074643347501,
+        0.0003000018016885846
+      ],
+      "curve": [
+        {
+          "kind": "ordinary",
+          "target_radius": 0.05358722433447838,
+          "realized_radius": 0.05358722433447838,
+          "multiplier": 1.0,
+          "losses": [
+            10.437253952026367,
+            10.494453430175781,
+            10.410965919494629,
+            10.421878814697266
+          ]
+        },
+        {
+          "kind": "auxiliary-only",
+          "target_radius": 0.0,
+          "realized_radius": 0.0,
+          "multiplier": 0.0,
+          "losses": [
+            10.446826934814453,
+            10.50098705291748,
+            10.41865348815918,
+            10.427766799926758
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.0001,
+          "realized_radius": 9.999975009122863e-05,
+          "multiplier": 0.0018661164343169634,
+          "losses": [
+            10.44680118560791,
+            10.500967979431152,
+            10.418631553649902,
+            10.42774772644043
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.0003,
+          "realized_radius": 0.00030000146944075823,
+          "multiplier": 0.00559834930295089,
+          "losses": [
+            10.446747779846191,
+            10.50092887878418,
+            10.418584823608398,
+            10.427711486816406
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.001,
+          "realized_radius": 0.0010000001639127731,
+          "multiplier": 0.018661164343169633,
+          "losses": [
+            10.446563720703125,
+            10.500794410705566,
+            10.418424606323242,
+            10.427583694458008
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.003,
+          "realized_radius": 0.003000033786520362,
+          "multiplier": 0.055983493029508904,
+          "losses": [
+            10.446046829223633,
+            10.500417709350586,
+            10.417972564697266,
+            10.427228927612305
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.01,
+          "realized_radius": 0.010000011883676052,
+          "multiplier": 0.18661164343169634,
+          "losses": [
+            10.444344520568848,
+            10.499187469482422,
+            10.41650676727295,
+            10.426077842712402
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.03,
+          "realized_radius": 0.030000070109963417,
+          "multiplier": 0.559834930295089,
+          "losses": [
+            10.44036865234375,
+            10.496410369873047,
+            10.413227081298828,
+            10.423544883728027
+          ]
+        }
+      ],
+      "diagnostic_seconds": 0.9981095590628684
+    },
+    {
+      "step": 33,
+      "unchanged_losses": [
+        9.823043823242188,
+        9.854697227478027,
+        9.884591102600098,
+        9.913236618041992
+      ],
+      "layer_radii": [
+        0.00030001645791344345,
+        0.00030001727282069623,
+        0.0003000129072461277,
+        0.0003000134020112455,
+        0.0003000063217236544,
+        0.0003000079012154632,
+        0.00030000233098637156,
+        0.00030002216226421297,
+        0.0003000236756633967,
+        0.00030001564300619066,
+        0.00030001343111507595,
+        0.0003000045742008021,
+        0.0003000035996207499,
+        0.0003000028854888151,
+        0.00030002620769664645,
+        0.0003000278666149825,
+        0.00030002588755451143,
+        0.00030001834966242313,
+        0.000300003700439376,
+        0.0003000033307710803,
+        0.00030000233098637156,
+        0.00030003872234374285,
+        0.0003000271099153906,
+        0.0003000337746925652,
+        0.00030001590494066477,
+        0.00030000403650146297,
+        0.0003000032971648716,
+        0.00030000250741896725
+      ],
+      "optimizer_metric_radii": [
+        0.00030001645791344345,
+        0.00030001727282069623,
+        0.0003000129072461277,
+        0.0003000134020112455,
+        0.0003000063217236544,
+        0.0003000079012154632,
+        0.00030000233098637156,
+        0.00030002216226421297,
+        0.0003000236756633967,
+        0.00030001564300619066,
+        0.00030001343111507595,
+        0.0003000045742008021,
+        0.0003000035996207499,
+        0.0003000028854888151,
+        0.00030002620769664645,
+        0.0003000278666149825,
+        0.00030002588755451143,
+        0.00030001834966242313,
+        0.000300003700439376,
+        0.0003000033307710803,
+        0.00030000233098637156,
+        0.00030003872234374285,
+        0.0003000271099153906,
+        0.0003000337746925652,
+        0.00030001590494066477,
+        0.00030000403650146297,
+        0.0003000032971648716,
+        0.00030000250741896725
+      ],
+      "curve": [
+        {
+          "kind": "ordinary",
+          "target_radius": 0.00030003872234374285,
+          "realized_radius": 0.00030003872234374285,
+          "multiplier": 1.0,
+          "losses": [
+            9.788612365722656,
+            9.822537422180176,
+            9.853614807128906,
+            9.8824462890625
+          ]
+        },
+        {
+          "kind": "auxiliary-only",
+          "target_radius": 0.0,
+          "realized_radius": 0.0,
+          "multiplier": 0.0,
+          "losses": [
+            9.789405822753906,
+            9.821983337402344,
+            9.853324890136719,
+            9.88237190246582
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.0001,
+          "realized_radius": 0.00010002063208958134,
+          "multiplier": 0.33329031405964277,
+          "losses": [
+            9.789047241210938,
+            9.821996688842773,
+            9.853321075439453,
+            9.882285118103027
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.0003,
+          "realized_radius": 0.000300010375212878,
+          "multiplier": 0.9998709421789281,
+          "losses": [
+            9.788612365722656,
+            9.822537422180176,
+            9.853614807128906,
+            9.8824462890625
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.001,
+          "realized_radius": 0.0009999999310821295,
+          "multiplier": 3.3329031405964273,
+          "losses": [
+            9.790477752685547,
+            9.83011245727539,
+            9.858123779296875,
+            9.886920928955078
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.003,
+          "realized_radius": 0.003000016324222088,
+          "multiplier": 9.998709421789282,
+          "losses": [
+            9.85800838470459,
+            9.929691314697266,
+            9.929587364196777,
+            9.97017765045166
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.01,
+          "realized_radius": 0.010000087320804596,
+          "multiplier": 33.32903140596427,
+          "losses": [
+            10.605427742004395,
+            10.626750946044922,
+            10.558328628540039,
+            10.58714485168457
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.03,
+          "realized_radius": 0.029999999329447746,
+          "multiplier": 99.98709421789282,
+          "losses": [
+            10.809418678283691,
+            10.774848937988281,
+            10.746282577514648,
+            10.75220012664795
+          ]
+        }
+      ],
+      "diagnostic_seconds": 1.1919229598715901
+    },
+    {
+      "step": 72,
+      "unchanged_losses": [
+        8.776634216308594,
+        8.73487663269043,
+        8.811582565307617,
+        8.688627243041992
+      ],
+      "layer_radii": [
+        0.000642129685729742,
+        0.0006423742743209004,
+        0.0006257546483539045,
+        0.004354765173047781,
+        0.0009494439523641528,
+        0.0009494553112626926,
+        0.0018168238283117178,
+        0.0008886001305654645,
+        0.0008886971627362072,
+        0.0008874069317243993,
+        0.009026281535625458,
+        0.002117646713694299,
+        0.0021176795133539873,
+        0.004514163661851431,
+        0.0020157573744654655,
+        0.002015183214098215,
+        0.0020156202372163534,
+        0.010907904244959354,
+        0.0025952846333926216,
+        0.0025952851710919606,
+        0.004641262477569413,
+        0.0024716462939977646,
+        0.0024713040329515934,
+        0.002471606247127056,
+        0.009133256040513515,
+        0.002366067706704867,
+        0.0023660437790842745,
+        0.003469189087546348
+      ],
+      "optimizer_metric_radii": [
+        0.0003000230644829571,
+        0.00030002082348801196,
+        0.0003000175638590008,
+        0.0003000102296937257,
+        0.00030000645614848917,
+        0.0003000035324083325,
+        0.00030000195291652373,
+        0.0003000250144395977,
+        0.00030002277344465256,
+        0.0003000173019245267,
+        0.00030000947299413383,
+        0.00030000343158970643,
+        0.0003000035324083325,
+        0.0003000020033258368,
+        0.00030002702260389924,
+        0.0003000170399900526,
+        0.0003000100259669125,
+        0.0003000095020979643,
+        0.00030000255782828026,
+        0.00030000319634624554,
+        0.0003000025830329368,
+        0.00030001954291947186,
+        0.0003000119759235531,
+        0.00030000892002135515,
+        0.0003000084252562374,
+        0.0003000037676517934,
+        0.00030000306192141073,
+        0.0003000026082375933
+      ],
+      "curve": [
+        {
+          "kind": "ordinary",
+          "target_radius": 0.010907904244959354,
+          "realized_radius": 0.010907904244959354,
+          "multiplier": 1.0,
+          "losses": [
+            8.755363464355469,
+            8.710865020751953,
+            8.790258407592773,
+            8.664962768554688
+          ]
+        },
+        {
+          "kind": "auxiliary-only",
+          "target_radius": 0.0,
+          "realized_radius": 0.0,
+          "multiplier": 0.0,
+          "losses": [
+            8.75456428527832,
+            8.71185302734375,
+            8.790548324584961,
+            8.66553783416748
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.0001,
+          "realized_radius": 0.00010000218026107177,
+          "multiplier": 0.00916766390264298,
+          "losses": [
+            8.754563331604004,
+            8.711834907531738,
+            8.790536880493164,
+            8.665523529052734
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.0003,
+          "realized_radius": 0.00029999931575730443,
+          "multiplier": 0.027502991707928935,
+          "losses": [
+            8.754563331604004,
+            8.711800575256348,
+            8.790515899658203,
+            8.665491104125977
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.001,
+          "realized_radius": 0.0010000034235417843,
+          "multiplier": 0.0916766390264298,
+          "losses": [
+            8.75456428527832,
+            8.711685180664062,
+            8.790446281433105,
+            8.665388107299805
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.003,
+          "realized_radius": 0.0030000144615769386,
+          "multiplier": 0.2750299170792894,
+          "losses": [
+            8.754610061645508,
+            8.711395263671875,
+            8.790288925170898,
+            8.665148735046387
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.01,
+          "realized_radius": 0.010000107809901237,
+          "multiplier": 0.916766390264298,
+          "losses": [
+            8.755231857299805,
+            8.71087646484375,
+            8.790215492248535,
+            8.664923667907715
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.03,
+          "realized_radius": 0.030000314116477966,
+          "multiplier": 2.7502991707928937,
+          "losses": [
+            8.76098918914795,
+            8.713666915893555,
+            8.793939590454102,
+            8.66943073272705
+          ]
+        }
+      ],
+      "diagnostic_seconds": 0.986180996755138
+    },
+    {
+      "step": 128,
+      "unchanged_losses": [
+        7.806131362915039,
+        7.96566104888916,
+        7.994485378265381,
+        7.979775428771973
+      ],
+      "layer_radii": [
+        0.0006158454925753176,
+        0.0006160870543681085,
+        0.0006049521616660058,
+        0.0044131651520729065,
+        0.0013088865508519194,
+        0.0013088815771330321,
+        0.0021113091876457466,
+        0.0012581144692376256,
+        0.001257621101103723,
+        0.00125736347399652,
+        0.011105842888355255,
+        0.0025975628654926284,
+        0.00259756797363635,
+        0.005773932722319741,
+        0.002611481584608555,
+        0.00261093070730567,
+        0.00261139078065753,
+        0.010207608342170715,
+        0.003411204666210376,
+        0.003411212194001124,
+        0.006167927477067208,
+        0.003317057155072689,
+        0.003316596383228898,
+        0.0033169526141136885,
+        0.008487463928759098,
+        0.0036721504243527542,
+        0.0036721143984970307,
+        0.005070320337373613
+      ],
+      "optimizer_metric_radii": [
+        0.0003000232100021094,
+        0.00030002943822182715,
+        0.00030002000858075917,
+        0.00030000967672094703,
+        0.00030000494386909777,
+        0.000300003700439376,
+        0.0003000024318049977,
+        0.00030002204584889114,
+        0.00030002460698597133,
+        0.0003000095020979643,
+        0.00030000778497196734,
+        0.0003000039356828369,
+        0.00030000363322695863,
+        0.0003000021293491194,
+        0.00030001948471181095,
+        0.0003000133438035846,
+        0.00030000926926732063,
+        0.00030000886181369424,
+        0.0003000160675241766,
+        0.00030001186674808946,
+        0.00030000233098637156,
+        0.0003000147407874465,
+        0.00030001436243765056,
+        0.0003000090946443379,
+        0.0003000089491251856,
+        0.0003000087077644719,
+        0.0003000185879898289,
+        0.00030000230578171506
+      ],
+      "curve": [
+        {
+          "kind": "ordinary",
+          "target_radius": 0.011105842888355255,
+          "realized_radius": 0.011105842888355255,
+          "multiplier": 1.0,
+          "losses": [
+            7.797425746917725,
+            7.9586687088012695,
+            7.989416122436523,
+            7.973031520843506
+          ]
+        },
+        {
+          "kind": "auxiliary-only",
+          "target_radius": 0.0,
+          "realized_radius": 0.0,
+          "multiplier": 0.0,
+          "losses": [
+            7.797549247741699,
+            7.959003448486328,
+            7.987899303436279,
+            7.972736358642578
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.0001,
+          "realized_radius": 9.999945177696645e-05,
+          "multiplier": 0.009004269284671082,
+          "losses": [
+            7.797538757324219,
+            7.958988189697266,
+            7.987905025482178,
+            7.972731590270996
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.0003,
+          "realized_radius": 0.0002999978605657816,
+          "multiplier": 0.027012807854013245,
+          "losses": [
+            7.797516822814941,
+            7.958959579467773,
+            7.987916946411133,
+            7.972723007202148
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.001,
+          "realized_radius": 0.0010000040056183934,
+          "multiplier": 0.09004269284671082,
+          "losses": [
+            7.797447204589844,
+            7.958867073059082,
+            7.987964153289795,
+            7.972695827484131
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.003,
+          "realized_radius": 0.002999993273988366,
+          "multiplier": 0.2701280785401325,
+          "losses": [
+            7.797297477722168,
+            7.958660125732422,
+            7.988136291503906,
+            7.972655296325684
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.01,
+          "realized_radius": 0.009999881498515606,
+          "multiplier": 0.9004269284671083,
+          "losses": [
+            7.797340393066406,
+            7.958590984344482,
+            7.989187240600586,
+            7.972931385040283
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.03,
+          "realized_radius": 0.02999993786215782,
+          "multiplier": 2.7012807854013245,
+          "losses": [
+            7.80214262008667,
+            7.96344518661499,
+            7.996086597442627,
+            7.976994514465332
+          ]
+        }
+      ],
+      "diagnostic_seconds": 0.9926029751077294
+    },
+    {
+      "step": 241,
+      "unchanged_losses": [
+        7.574334144592285,
+        7.532027244567871,
+        7.434020042419434,
+        7.640255451202393
+      ],
+      "layer_radii": [
+        0.00030002996209077537,
+        0.00030002440325915813,
+        0.0003000199794769287,
+        0.00030002117273397744,
+        0.0003000046750194282,
+        0.00030000433895734124,
+        0.0003000031123307238,
+        0.0003000268479809165,
+        0.00030002419953234494,
+        0.0003000204742420465,
+        0.00030002964194864035,
+        0.00030000470862563694,
+        0.00030000296110278466,
+        0.00030000490186133695,
+        0.00030002809944562614,
+        0.0003000334545504302,
+        0.00030002451967447996,
+        0.000300038285786286,
+        0.00030000410371388035,
+        0.00030000447338217605,
+        0.0003000061368895065,
+        0.00030003199935890734,
+        0.0003000308061018586,
+        0.0003000283904839307,
+        0.00030004995642229915,
+        0.0003000037676517934,
+        0.00030000433895734124,
+        0.00030000512870324565
+      ],
+      "optimizer_metric_radii": [
+        0.00030002996209077537,
+        0.00030002440325915813,
+        0.0003000199794769287,
+        0.00030002117273397744,
+        0.0003000046750194282,
+        0.00030000433895734124,
+        0.0003000031123307238,
+        0.0003000268479809165,
+        0.00030002419953234494,
+        0.0003000204742420465,
+        0.00030002964194864035,
+        0.00030000470862563694,
+        0.00030000296110278466,
+        0.00030000490186133695,
+        0.00030002809944562614,
+        0.0003000334545504302,
+        0.00030002451967447996,
+        0.000300038285786286,
+        0.00030000410371388035,
+        0.00030000447338217605,
+        0.0003000061368895065,
+        0.00030003199935890734,
+        0.0003000308061018586,
+        0.0003000283904839307,
+        0.00030004995642229915,
+        0.0003000037676517934,
+        0.00030000433895734124,
+        0.00030000512870324565
+      ],
+      "curve": [
+        {
+          "kind": "ordinary",
+          "target_radius": 0.00030004995642229915,
+          "realized_radius": 0.00030004995642229915,
+          "multiplier": 1.0,
+          "losses": [
+            7.575136184692383,
+            7.532907962799072,
+            7.434996604919434,
+            7.640623092651367
+          ]
+        },
+        {
+          "kind": "auxiliary-only",
+          "target_radius": 0.0,
+          "realized_radius": 0.0,
+          "multiplier": 0.0,
+          "losses": [
+            7.572722911834717,
+            7.530602931976318,
+            7.431854248046875,
+            7.63926887512207
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.0001,
+          "realized_radius": 0.00010002460476243868,
+          "multiplier": 0.3332778354390329,
+          "losses": [
+            7.573430061340332,
+            7.531319618225098,
+            7.432827949523926,
+            7.639657020568848
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.0003,
+          "realized_radius": 0.00030001727282069623,
+          "multiplier": 0.9998335063170986,
+          "losses": [
+            7.575136184692383,
+            7.532907485961914,
+            7.434995651245117,
+            7.640623092651367
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.001,
+          "realized_radius": 0.0009999974863603711,
+          "multiplier": 3.332778354390329,
+          "losses": [
+            7.584863662719727,
+            7.540575981140137,
+            7.445440292358398,
+            7.6465744972229
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.003,
+          "realized_radius": 0.002999972552061081,
+          "multiplier": 9.998335063170986,
+          "losses": [
+            7.673640251159668,
+            7.607068061828613,
+            7.524078369140625,
+            7.711956977844238
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.01,
+          "realized_radius": 0.00999988429248333,
+          "multiplier": 33.32778354390329,
+          "losses": [
+            8.99372673034668,
+            8.992925643920898,
+            8.835115432739258,
+            8.880844116210938
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.03,
+          "realized_radius": 0.029999863356351852,
+          "multiplier": 99.98335063170985,
+          "losses": [
+            9.94845962524414,
+            10.017372131347656,
+            9.912546157836914,
+            9.796623229980469
+          ]
+        }
+      ],
+      "diagnostic_seconds": 1.2066364539787173
+    },
+    {
+      "step": 256,
+      "unchanged_losses": [
+        7.342363357543945,
+        7.635219573974609,
+        7.930505752563477,
+        7.915724754333496
+      ],
+      "layer_radii": [
+        0.000615329307038337,
+        0.0006158645846880972,
+        0.0005976000102236867,
+        0.003628772683441639,
+        0.0016909433048714305,
+        0.0016909376590283694,
+        0.0027605811396773676,
+        0.0015396269736811519,
+        0.0015388705069199204,
+        0.001539297285489738,
+        0.011822686530649662,
+        0.004381603030671132,
+        0.004381573994906817,
+        0.008562014561910691,
+        0.0040359157137572765,
+        0.004035734571516514,
+        0.004035553894937038,
+        0.013846882618963718,
+        0.006319591624793898,
+        0.006319605604976717,
+        0.01302747153567363,
+        0.0061677140183746815,
+        0.006167533807456493,
+        0.006167316343635321,
+        0.014686611481010914,
+        0.007003505932149363,
+        0.007003484424175797,
+        0.0117779037070678
+      ],
+      "optimizer_metric_radii": [
+        0.0003000257129315287,
+        0.0003000284486915916,
+        0.0003000150609295815,
+        0.0003000105789396912,
+        0.00030000494386909777,
+        0.0003000047758380543,
+        0.00030000205373514985,
+        0.0003000207943841815,
+        0.0003000217257067561,
+        0.000300011393846944,
+        0.00030000615515746176,
+        0.0003000112282301242,
+        0.00030001062331836765,
+        0.00030000275946553246,
+        0.0003000151482410729,
+        0.00030001395498402417,
+        0.00030000778497196734,
+        0.0003000073484145105,
+        0.0003000099511941937,
+        0.00030001085856182853,
+        0.00030000273426087596,
+        0.0003000124706886709,
+        0.000300012732623145,
+        0.00030000752303749323,
+        0.0003000077267643064,
+        0.00030001048889353283,
+        0.0003000109593804546,
+        0.0003000025830329368
+      ],
+      "curve": [
+        {
+          "kind": "ordinary",
+          "target_radius": 0.014686611481010914,
+          "realized_radius": 0.014686611481010914,
+          "multiplier": 1.0,
+          "losses": [
+            7.34416389465332,
+            7.628911972045898,
+            7.9289937019348145,
+            7.917219638824463
+          ]
+        },
+        {
+          "kind": "auxiliary-only",
+          "target_radius": 0.0,
+          "realized_radius": 0.0,
+          "multiplier": 0.0,
+          "losses": [
+            7.340793609619141,
+            7.633782386779785,
+            7.929595947265625,
+            7.914732933044434
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.0001,
+          "realized_radius": 0.00010000271868193522,
+          "multiplier": 0.006808922543453623,
+          "losses": [
+            7.340803146362305,
+            7.633736610412598,
+            7.929582595825195,
+            7.914744853973389
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.0003,
+          "realized_radius": 0.00030000045080669224,
+          "multiplier": 0.020426767630360866,
+          "losses": [
+            7.340822696685791,
+            7.633646488189697,
+            7.929555892944336,
+            7.914768218994141
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.001,
+          "realized_radius": 0.0009999889880418777,
+          "multiplier": 0.06808922543453623,
+          "losses": [
+            7.340897560119629,
+            7.633334636688232,
+            7.929468154907227,
+            7.914851188659668
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.003,
+          "realized_radius": 0.0029999888502061367,
+          "multiplier": 0.20426767630360868,
+          "losses": [
+            7.34116268157959,
+            7.632491588592529,
+            7.9292521476745605,
+            7.915112018585205
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.01,
+          "realized_radius": 0.00999995693564415,
+          "multiplier": 0.6808922543453623,
+          "losses": [
+            7.342670440673828,
+            7.630081653594971,
+            7.928901195526123,
+            7.916262149810791
+          ]
+        },
+        {
+          "kind": "fixed-radius",
+          "target_radius": 0.03,
+          "realized_radius": 0.029999908059835434,
+          "multiplier": 2.0426767630360865,
+          "losses": [
+            7.351585388183594,
+            7.627357006072998,
+            7.930963039398193,
+            7.921214580535889
+          ]
+        }
+      ],
+      "diagnostic_seconds": 1.0070660968776792
+    }
+  ],
+  "elapsed_seconds": 15.47414085897617,
+  "training_tokens_sha256": "41b043f1600eb748c8a420bc6fe00bb4d8dc0aa06c870e7f551a6344379bd663",
+  "development_tokens_sha256": "82cbcb44bfc71d5ffb89d9d6190d1b090f42d5966a51bf21a5c9d48d381390b8"
+}

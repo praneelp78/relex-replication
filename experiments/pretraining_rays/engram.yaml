@@ -4,10 +4,17 @@ resources:
   accelerators: H100:1
   cpus: 4
   memory: 32+
+envs:
+  PHASE: pilot
 run: |
   set -euo pipefail
   shared=/shared/sky/praneel
-  root="$shared/relex-lm-rays-20261208"
+  base="$shared/relex-lm-rays-20261208"
+  case "${PHASE:-pilot}" in
+    pilot) root="$base" ;;
+    muon-followup) root="$base/muon-followup-v1" ;;
+    *) exit 2 ;;
+  esac
   cd "$root/source"
   mkdir -p "$root/results"
   exec 9>"$root/pilot.lock"
@@ -38,6 +45,9 @@ run: |
   test -x "$CC" && test -x "$CXX"
   export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 HF_HUB_OFFLINE=1
   "$py" -c 'import torch, transformers; assert torch.cuda.device_count()==1 and torch.__version__.split("+")[0]=="2.13.0" and transformers.__version__=="5.10.0"'
+  if test "${PHASE:-pilot}" = muon-followup; then
+    exec "$py" -m experiments.pretraining_rays.followup --data "$corpus" --pilot "$base/results" --output "$root/results"
+  fi
   for arm in adamw muon input-aware-muon; do
     if ! test -s "$root/results/$arm.json"; then
       "$py" -m experiments.pretraining_rays.probe --data "$corpus" --output "$root/results/$arm.json" --arm "$arm"

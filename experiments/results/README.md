@@ -28,3 +28,5 @@ Only 0.078% of hidden matrix entries changed in the first saved Input-Aware Muon
 The regression experiment compares the PyTorch update with a separate Modula implementation using an exact SVD. In the full 1.5B model, two layers required FP64 factorization at update 17. Both succeeded with the originally requested ridge and zero extra diagonal shift. The original benchmark and the Engram comparison use different world sizes and software versions. This experiment measures GRPO post-training. [Modula regression](modula-validation.json) · [Numerical validation](numerical-validation.json).
 
 The [grid progress table](grid-progress.tsv) counts completed article settings for each size, task and optimizer. The shared base and released checkpoint count in both arms. The 1.5B AdamW counts include the independently trained two-update control wherever its score is available. Function-calling training requires approved access to the [Salesforce xLAM training data](https://huggingface.co/datasets/Salesforce/xlam-function-calling-60k).
+
+[Small-LM pretraining pilot](../pretraining_rays/README.md#h100-pilot-results)

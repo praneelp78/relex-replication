@@ -73,7 +73,7 @@ def layer_radii(deltas, factors):
 
 
 @torch.no_grad()
-def loss_curve(model, layers, before, factors, fresh_batches, optimizer_factors=None):
+def loss_curve(model, layers, before, factors, fresh_batches, optimizer_factors=None, radii_grid=RADII):
     ordinary = [layer.weight.clone() for layer in layers]
     deltas = [w - base for w, base in zip(ordinary, before, strict=True)]
     radii = layer_radii(deltas, factors)
@@ -82,7 +82,7 @@ def loss_curve(model, layers, before, factors, fresh_batches, optimizer_factors=
     if not math.isfinite(radius) or radius <= 0:
         raise ValueError("Expected a positive finite ordinary hidden-update radius")
     candidates = [("ordinary", radius, 1.0), ("auxiliary-only", 0.0, 0.0)]
-    candidates.extend(("fixed-radius", target, target / radius) for target in RADII)
+    candidates.extend(("fixed-radius", target, target / radius) for target in radii_grid)
     results = []
     try:
         for kind, target, scale in candidates:
@@ -109,6 +109,17 @@ def now(device):
     return time.perf_counter()
 
 
+def build_model(width, layers, length, device):
+    config = LlamaConfig(vocab_size=50257, hidden_size=width, intermediate_size=3 * width,
+                         num_hidden_layers=layers, num_attention_heads=4, num_key_value_heads=4,
+                         max_position_embeddings=length, attention_dropout=0.0, tie_word_embeddings=True)
+    model = LlamaForCausalLM(config).to(device)
+    model.train()
+    hidden = {name: layer for name, layer in model.named_modules()
+              if isinstance(layer, torch.nn.Linear) and layer is not model.get_output_embeddings()}
+    return model, hidden
+
+
 def run(args):
     smoke = args.smoke
     device = torch.device(args.device)
@@ -124,13 +135,7 @@ def run(args):
     train_hash, dev_hash = hashlib.sha256(), hashlib.sha256()
     train = stream(blocks, steps, batch, 0, train_end, 1, device, train_hash)
     dev = stream(blocks, len(milestones) * fresh_count, batch, train_end, dev_end, 2, device, dev_hash)
-    config = LlamaConfig(vocab_size=50257, hidden_size=width, intermediate_size=3 * width,
-                         num_hidden_layers=layers, num_attention_heads=4, num_key_value_heads=4,
-                         max_position_embeddings=length, attention_dropout=0.0, tie_word_embeddings=True)
-    model = LlamaForCausalLM(config).to(device)
-    model.train()
-    hidden = {name: layer for name, layer in model.named_modules()
-              if isinstance(layer, torch.nn.Linear) and layer is not model.get_output_embeddings()}
+    model, hidden = build_model(width, layers, length, device)
     optimizers = make_optimizers(model, [layer.weight for layer in hidden.values()], args.arm, args.lr)
     work = dict(arm=args.arm, seed=1, lr=args.lr, steps=steps, batch=batch, context=length, smoke=smoke,
                 parameters=sum(p.numel() for p in model.parameters()), token_file_bytes=raw.nbytes,
@@ -166,7 +171,7 @@ def run(args):
             post_start = now(device)
             stored = ([optimizers[0].state[layer.weight]["factor"] for layer in hidden.values()]
                       if args.arm == "input-aware-muon" else None)
-            radii, stored_radii, curve = loss_curve(model, hidden.values(), before, factors, fresh, stored)
+            radii, stored_radii, curve = loss_curve(model, hidden.values(), before, factors, fresh, stored, args.radii)
             work["probes"].append(dict(step=step, unchanged_losses=unchanged, layer_radii=radii,
                                        optimizer_metric_radii=stored_radii,
                                        curve=curve, diagnostic_seconds=preprobe_seconds + now(device) - post_start))
@@ -177,19 +182,26 @@ def run(args):
     return work
 
 
+def write_result(output, result):
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=output.parent) as temp:
+        path = Path(temp) / "result.json"
+        path.write_text(json.dumps(result, allow_nan=False, indent=2) + "\n")
+        path.replace(output)
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--data", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--arm", choices=ARMS, required=True)
     p.add_argument("--lr", type=float, default=0.0003)
+    p.add_argument("--radii", type=float, nargs="+", default=RADII, help="absolute radii for the fresh-batch probes")
     p.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
     p.add_argument("--smoke", action="store_true")
     args = p.parse_args()
     if not math.isfinite(args.lr) or args.lr <= 0:
         p.error("--lr must be finite and positive")
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=args.output.parent) as temp:
-        path = Path(temp) / "result.json"
-        path.write_text(json.dumps(run(args), allow_nan=False, indent=2) + "\n")
-        path.replace(args.output)
+    if any(not math.isfinite(r) or r <= 0 for r in args.radii) or len(set(args.radii)) != len(args.radii):
+        p.error("--radii must be distinct, finite and positive")
+    write_result(args.output, run(args))
