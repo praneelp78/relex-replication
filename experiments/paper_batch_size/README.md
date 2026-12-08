@@ -26,7 +26,7 @@ The reader checks each terminal artifact against its expected optimizer-step cou
 
 ## Interim second-moment calibration
 
-At batch size 4, changing AdamW’s second-moment half-life from about 46 thousand tokens to 3.16 million reduced final validation loss from **4.346 to 3.733 nats/token**. At batch size 256, where the same fixed decay already spans 2.93 million tokens, the difference shrank to 0.002. Both arms within each pair used the same initialization, token order, learning-rate schedule and training horizon. Their resolved configurations differed only in the second-moment fields. This is seed 0 at the central value of each of the two published grids. The full sweep and its cross-seed estimates are pending. [Measured settings and final losses](results/seed-0/second-moment-pairs.tsv)
+At batch size 4, changing AdamW’s second-moment half-life from about 46 thousand tokens to 3.16 million reduced final validation loss from **4.346 to 3.733 nats/token**. At batch size 256 the difference was 0.002. At batch size 1,024 the ranking reversed. Fixed β₂ then spans 11.72 million tokens and gave a loss of 3.943, versus 4.001 at 3.16 million tokens. Of these two settings, the one that remembers more tokens had the lower validation loss at each of the five batch sizes. Both arms within each pair used the same initialization, token order, learning-rate schedule and training horizon. Their resolved configurations differed only in the second-moment fields. This is seed 0 at the central value of each of the two published grids. The full sweep and its cross-seed estimates are pending. [Measured settings and final losses](results/seed-0/second-moment-pairs.tsv)
 
 | Sequences per update | Token half-life at fixed β₂ = 0.96946 | Validation loss at fixed β₂ | Validation loss at 3.16M-token half-life | Excess loss at fixed β₂ |
 |---:|---:|---:|---:|---:|
@@ -34,12 +34,13 @@ At batch size 4, changing AdamW’s second-moment half-life from about 46 thousa
 | 16 | 183,075 | 4.016 | 3.758 | +0.258 |
 | 64 | 732,300 | 3.821 | 3.758 | +0.063 |
 | 256 | 2,929,199 | 3.770 | 3.769 | +0.002 |
+| 1,024 | 11,716,795 | 3.943 | 4.001 | −0.059 |
 
-An early loss check can miss the effect. At batch size 16 the fixed decay produced 0.015 nats/token *lower* mean training loss over the first roughly 25M tokens. By 100M tokens its trailing-window loss was 0.186 *higher*, and the final held-out gap was 0.258. All eight runs finished with finite losses. The implication for the planned GRPO calibration is to track the amount of experience that each moving average covers as batch size changes. These pretraining runs measure AdamW. IAM’s hidden matrices use an activation metric, and its auxiliary parameters use AdamW. [Training windows](results/seed-0/second-moment-traces.tsv)
+An early loss check can miss the effect. At batch size 16 the fixed decay produced 0.015 nats/token *lower* mean training loss over the first roughly 25M tokens. By 100M tokens its trailing-window loss was 0.186 *higher*, and the final held-out gap was 0.258. All ten runs finished with finite losses. The implication for the planned GRPO calibration is to track the amount of experience that each moving average covers as batch size changes. These pretraining runs measure AdamW. IAM’s hidden matrices use an activation metric, and its auxiliary parameters use AdamW. [Training windows](results/seed-0/second-moment-traces.tsv)
 
-![Excess training loss at fixed second-moment decay for batches of 4, 16, 64 and 256 sequences](results/seed-0/second-moment-traces.svg)
+![Excess training loss at fixed second-moment decay for five batch sizes from 4 to 1,024 sequences](results/seed-0/second-moment-traces.svg)
 
-The first 17 completed trials on one H100 took a median 31.6 minutes from resolved-config logging to final evaluation (range 30.7–38.9). Across those intervals the worker completed 1.82 trials per GPU-hour. Batch sizes 1 and 4,096 had yet to finish a trial at this readout.
+The first 17 completed trials on one H100 took a median 31.6 minutes from resolved-config logging to final evaluation (range 30.7–38.9). Across those intervals the worker completed 1.82 trials per GPU-hour. Batch sizes 1 and 4,096 had yet to finish a trial at the five-pair readout (20 of 1,820 trials).
 
 The curves pair each training log entry at the same token count within a batch size and take token-weighted means in approximately 25M-token windows. Each point is plotted at its last logged token. Regenerate the comparisons from the fork root with the persisted Figure 4 directory as the first argument.
 
