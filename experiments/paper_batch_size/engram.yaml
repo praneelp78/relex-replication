@@ -28,7 +28,7 @@ run: |
     fi
   ) 8>"$cache/setup.lock"
   "$py" -c 'import jax; devices=jax.devices(); print(devices); assert len(devices)==1 and devices[0].platform=="gpu"'
-  flock "$root/prepare-data.lock" "$py" code/prepare_data.py data
+  "$py" code/prepare_data.py data
   echo '16fc2ebad58439a3f67fc2079ec59fcf622f0e7e1d5b830a04566a12b6a31c9d  data/finewebedu_gpt2.bin' | sha256sum --check
   smoke=$(mktemp -d "$root/hardware-check.XXXXXXXX")
   "$py" code/calibrate.py smoke --upstream upstream/pretraining --dataset data/finewebedu_gpt2.bin --output "$smoke"

@@ -53,7 +53,7 @@ def check_manifest(root, cells):
     path = root / "manifest.json"
     expected = {"upstream": UPSTREAM_REVISION, "trials": cells}
     with (root / "manifest.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        fcntl.lockf(lock, fcntl.LOCK_EX)
         if path.exists():
             if json.loads(path.read_text()) != expected:
                 raise ValueError(f"Existing sweep differs from requested grid: {path}")
@@ -109,11 +109,12 @@ def run_one(upstream, args, output, expected_steps):
 def run_cell(source, cell, dataset, root, *, skip_busy):
     dest = root / "trials" / cell["id"]
     dest.mkdir(parents=True, exist_ok=True)
+    # POSIX record locks interoperate between the local ext4 and NFS mounts.
     # The training process owns the lock until its terminal result is on disk.
     # If it dies, another worker can replay the trial from the original seed.
     with (dest / "trial.lock").open("a") as lock:
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | (fcntl.LOCK_NB if skip_busy else 0))
+            fcntl.lockf(lock, fcntl.LOCK_EX | (fcntl.LOCK_NB if skip_busy else 0))
         except BlockingIOError:
             return
         if not (dest / "result.json").is_file():

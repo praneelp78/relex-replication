@@ -10,7 +10,7 @@ The persistent run directory is `/shared/sky/praneel/relex-paper-bench-20261207`
 sky launch -y --async --retry-until-up -i 5 --down -c relex-paper-bench experiments/paper_batch_size/engram.yaml
 ```
 
-Additional single-H100 workers can share the same sweep directory on either node. Each training process holds a filesystem lock on its trial and checks for an existing terminal result after acquiring it. Workers skip busy trials, and interrupted trials remain available for replay. A worker can visit a second seed first to collect matched seeds earlier. The starting seed affects scheduling only.
+Additional single-H100 workers can share the same sweep directory on either node. Each training process holds a POSIX record lock on its trial and checks for an existing terminal result after acquiring it. We verified mutual exclusion from both Engram nodes, where the same files are accessed over local ext4 and NFS. Workers skip busy trials, and interrupted trials remain available for replay. A worker can visit a second seed first to collect matched seeds earlier. The starting seed affects scheduling only.
 
 ```sh
 sky launch -y --async --retry-until-up -i 5 --down -c relex-paper-bench-s1 --env FIRST_SEED=1 experiments/paper_batch_size/engram.yaml

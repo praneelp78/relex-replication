@@ -1,5 +1,6 @@
 """Prepare the exact prefix of the authors' FineWeb-Edu token file used by Figure 4."""
 import argparse
+import fcntl
 import hashlib
 import json
 import os
@@ -14,6 +15,12 @@ REVISION = "440d9d739f970c5d80492e12e81d63d60622ca30"
 
 def prepare(output):
     output.mkdir(parents=True, exist_ok=True)
+    with (output / "prepare.lock").open("a") as lock:
+        fcntl.lockf(lock, fcntl.LOCK_EX)
+        prepare_locked(output)
+
+
+def prepare_locked(output):
     final = output / "finewebedu_gpt2.bin"
     receipt = output / "data.json"
     if receipt.exists() and final.is_file():

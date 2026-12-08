@@ -1,4 +1,5 @@
-import fcntl
+import subprocess
+import sys
 from unittest.mock import Mock
 
 import pytest
@@ -13,10 +14,22 @@ def test_trial_lock_and_resume(tmp_path, monkeypatch):
     train = Mock(side_effect=RuntimeError("interrupted"))
     monkeypatch.setattr(calibrate, "run_one", train)
 
-    with (dest / "trial.lock").open("a") as owner:
-        fcntl.flock(owner, fcntl.LOCK_EX)
-        calibrate.run_cell(tmp_path, cell, "ds_path=data", tmp_path, skip_busy=True)
-        train.assert_not_called()
+    # Record locks belong to processes. Use a second process to own the trial.
+    script = """
+import fcntl, sys
+with open(sys.argv[1], "a") as owner:
+    fcntl.lockf(owner, fcntl.LOCK_EX)
+    print("locked", flush=True)
+    sys.stdin.read()
+"""
+    with subprocess.Popen([sys.executable, "-c", script, str(dest / "trial.lock")],
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as owner:
+        try:
+            assert owner.stdout.readline().strip() == "locked"
+            calibrate.run_cell(tmp_path, cell, "ds_path=data", tmp_path, skip_busy=True)
+            train.assert_not_called()
+        finally:
+            owner.communicate(timeout=10)
 
     with pytest.raises(RuntimeError, match="interrupted"):
         calibrate.run_cell(tmp_path, cell, "ds_path=data", tmp_path, skip_busy=True)
