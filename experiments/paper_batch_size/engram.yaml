@@ -4,6 +4,8 @@ resources:
   accelerators: H100:1
   cpus: 6
   memory: 40+
+envs:
+  FIRST_SEED: "0"
 run: |
   set -euo pipefail
   root=/shared/sky/praneel/relex-paper-bench-20261207
@@ -12,15 +14,22 @@ run: |
   export JAX_COMPILATION_CACHE_DIR="$cache/compiler" JAX_ENABLE_COMPILATION_CACHE=1
   export TQDM_DISABLE=1 HF_HUB_DISABLE_PROGRESS_BARS=1 PYTHONUNBUFFERED=1 OMP_NUM_THREADS=2
   cd "$root"
-  exec 9>"$root/worker.lock"
-  flock -n 9
   test "$(cat upstream/REVISION)" = 3558304a0a3e97c616ec3dfedae155fb6b937ba7
   mkdir -p "$cache"
   uv=/shared/sky/praneel/bin/uv
-  "$uv" venv --allow-existing --python /shared/uvpy/cpython-3.12-linux-x86_64-gnu/bin/python3 "$cache/env"
-  py="$cache/env/bin/python"
-  "$uv" pip install --python "$py" 'jax[cuda12]==0.8.0' 'flax==0.12.0' 'optax==0.2.6' 'hydra-core==1.3.2' 'tqdm==4.70.1' wandb huggingface_hub
+  env_dir="$cache/env-$(sha256sum code/requirements-h100.txt | cut -c1-12)"
+  py="$env_dir/bin/python"
+  (
+    flock -x 8
+    if ! test -f "$env_dir/.ready"; then
+      "$uv" venv --allow-existing --python /shared/uvpy/cpython-3.12-linux-x86_64-gnu/bin/python3 "$env_dir"
+      "$uv" pip sync --python "$py" code/requirements-h100.txt
+      touch "$env_dir/.ready"
+    fi
+  ) 8>"$cache/setup.lock"
   "$py" -c 'import jax; devices=jax.devices(); print(devices); assert len(devices)==1 and devices[0].platform=="gpu"'
-  "$py" code/prepare_data.py data
-  "$py" code/calibrate.py smoke --upstream upstream/pretraining --dataset data/finewebedu_gpt2.bin --output hardware-check
-  "$py" code/calibrate.py worker --upstream upstream/pretraining --dataset data/finewebedu_gpt2.bin --output figure4
+  flock "$root/prepare-data.lock" "$py" code/prepare_data.py data
+  echo '16fc2ebad58439a3f67fc2079ec59fcf622f0e7e1d5b830a04566a12b6a31c9d  data/finewebedu_gpt2.bin' | sha256sum --check
+  smoke=$(mktemp -d "$root/hardware-check.XXXXXXXX")
+  "$py" code/calibrate.py smoke --upstream upstream/pretraining --dataset data/finewebedu_gpt2.bin --output "$smoke"
+  "$py" code/calibrate.py worker --first-seed "$FIRST_SEED" --upstream upstream/pretraining --dataset data/finewebedu_gpt2.bin --output figure4

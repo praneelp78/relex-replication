@@ -1,11 +1,12 @@
 """Run the authors' four Figure 4 grids and persist metrics without a W&B account."""
 import argparse
+import fcntl
 import itertools
 import json
 import math
-import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import yaml
@@ -37,9 +38,27 @@ def trials(upstream):
 
 
 def write_json(path, value):
-    temporary = path.with_suffix(f".{os.getpid()}.tmp")
-    temporary.write_text(json.dumps(value, allow_nan=False) + "\n")
-    temporary.replace(path)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False, mode="w") as stream:
+        temporary = Path(stream.name)
+        try:
+            json.dump(value, stream, allow_nan=False)
+            stream.write("\n")
+            stream.flush()
+            temporary.replace(path)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
+def check_manifest(root, cells):
+    path = root / "manifest.json"
+    expected = {"upstream": UPSTREAM_REVISION, "trials": cells}
+    with (root / "manifest.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if path.exists():
+            if json.loads(path.read_text()) != expected:
+                raise ValueError(f"Existing sweep differs from requested grid: {path}")
+        else:
+            write_json(path, expected)
 
 
 class LocalMetrics:
@@ -87,6 +106,20 @@ def run_one(upstream, args, output, expected_steps):
                status="diverged" if metrics.eval_loss is None else "complete", upstream=UPSTREAM_REVISION))
 
 
+def run_cell(source, cell, dataset, root, *, skip_busy):
+    dest = root / "trials" / cell["id"]
+    dest.mkdir(parents=True, exist_ok=True)
+    # The training process owns the lock until its terminal result is on disk.
+    # If it dies, another worker can replay the trial from the original seed.
+    with (dest / "trial.lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | (fcntl.LOCK_NB if skip_busy else 0))
+        except BlockingIOError:
+            return
+        if not (dest / "result.json").is_file():
+            run_one(source, [*cell["args"], dataset], dest, TRAIN_TOKENS // (512 * cell["batch"]))
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("mode", choices=("manifest", "worker", "trial", "smoke"))
@@ -94,6 +127,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--dataset", type=Path)
     parser.add_argument("--trial")
+    parser.add_argument("--skip-busy", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--first-seed", type=int, choices=range(5), help="Visit this seed first; preserves the grid.")
     opt = parser.parse_args()
     source = opt.upstream.resolve()
     root = opt.output.resolve()
@@ -102,7 +137,7 @@ def main():
     if len(cells) != 1820 or len({c["id"] for c in cells}) != len(cells):
         raise ValueError("Figure 4 sweep definitions changed")
     if opt.mode == "manifest":
-        write_json(root / "manifest.json", {"upstream": UPSTREAM_REVISION, "trials": cells})
+        check_manifest(root, cells)
         return
     if not opt.dataset or not opt.dataset.is_file():
         raise FileNotFoundError(opt.dataset)
@@ -116,9 +151,11 @@ def main():
         return
     if opt.mode == "trial":
         cell = next(c for c in cells if c["id"] == opt.trial)
-        run_one(source, [*cell["args"], dataset], root / "trials" / cell["id"], TRAIN_TOKENS // (512 * cell["batch"]))
+        run_cell(source, cell, dataset, root, skip_busy=opt.skip_busy)
         return
-    write_json(root / "manifest.json", {"upstream": UPSTREAM_REVISION, "trials": cells})
+    check_manifest(root, cells)
+    if opt.first_seed is not None:
+        cells = sorted(cells, key=lambda cell: cell["seed"] != opt.first_seed)
     for cell in cells:
         dest = root / "trials" / cell["id"]
         if (dest / "result.json").is_file():
@@ -126,10 +163,11 @@ def main():
         dest.mkdir(parents=True, exist_ok=True)
         print(f"Training {cell['id']}", flush=True)
         with (dest / "process.log").open("a") as log:
-            subprocess.run([sys.executable, str(Path(__file__).resolve()), "trial", "--trial", cell["id"],
+            subprocess.run([sys.executable, str(Path(__file__).resolve()), "trial", "--skip-busy", "--trial", cell["id"],
                             "--upstream", str(source), "--dataset", str(opt.dataset.resolve()),
                             "--output", str(root)], stdout=log, stderr=subprocess.STDOUT, check=True)
-    write_json(root / "finished.json", {"trials": len(cells), "upstream": UPSTREAM_REVISION})
+    if all((root / "trials" / cell["id"] / "result.json").is_file() for cell in cells):
+        write_json(root / "finished.json", {"trials": len(cells), "upstream": UPSTREAM_REVISION})
 
 
 if __name__ == "__main__":
