@@ -52,7 +52,7 @@ The [checkpoint summary](checkpoint-summary.tsv) counts nonfinite values across 
 
 AdamW encountered a distributed communication timeout after step 104 and resumed from its native step-100 checkpoint. Input-Aware Muon encountered a communication timeout after step 184 and restarted from its native step-180 checkpoint. Both recovery launches selected NCCL host transport on their original H100 pairs and disabled vLLM custom all-reduce. The evaluated step-100 weights in both arms predate these transport changes.
 
-Input-Aware Muon replayed updates 181–184 after recovery. The two attempts produced different sampled training rewards at each of those four updates. For example, update 181 earned 40.23% reward on the interrupted branch and 42.19% on the continuation. Subsequent learning curves follow the history saved with the continuing model and count each update once.
+Input-Aware Muon replayed updates 181–184 after recovery. The two attempts produced different sampled training rewards at each of those four updates. For example, update 181 earned 40.23% reward on the interrupted branch and 42.19% on the continuation. Subsequent learning curves follow the history saved with the continuing model and count each update once. This trainer reached update 195 before its Slurm allocation ended. The step-190 native checkpoint, including optimizer state and both ranks’ random-number states, was copied to shared storage and verified by SHA-256. The reward curve ends at that checkpoint.
 
 ### Numerical checks at step 30
 
