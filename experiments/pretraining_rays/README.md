@@ -14,6 +14,8 @@ The model is a randomly initialized four-layer Llama with width 128, four attent
 | Muon | 0.03 | −0.02423 | 4/4 | 3.87 | 7.44 |
 | Input-Aware Muon | 0.0001 | +0.00350 | 3/4 | 6.16 | 9.28 |
 
+The ordinary IAM trajectory learned over these 256 updates. All three models started at 10.859 nats/token on the initial fresh text. On the four shared development minibatches at update 256, ordinary AdamW scored **7.499**, IAM **7.705**, and plain Muon **7.739**. AdamW had lower loss than IAM on each of those four minibatches. These endpoints use one shared learning rate and 4,096 development targets. [Endpoint losses in the recorded curves](results/fresh-batch-loss.tsv)
+
 Each loss change is relative to that optimizer’s own ordinary update on the same fresh text. Muon’s selected radius enlarged its hidden-weight update by 8.7–15.9× at the four check points. The improvements ranged from 0.00478 to 0.05122 nats/token. Its best selection radius was the largest tested, triggering a wider search. All six candidate radii shrank AdamW’s ordinary step at every probe, so the AdamW result only addresses smaller steps. IAM’s selected radius shrank its ordinary step at all four checks. Three small gains were outweighed by a 0.01460-nat/token loss increase at update 8. Every tested absolute IAM radius had a positive mean loss change on the four check points. [Paired loss changes at the selected radii](results/selected-checks.tsv) · [Selection and timing](results/pilot/selection.json)
 
 ![Change in fresh-batch loss versus each ordinary optimizer step](results/selected-checks.svg)
