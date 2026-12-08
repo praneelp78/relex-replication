@@ -295,6 +295,56 @@ Step	Optimizer	Correct completions (%)
 298	Input-Aware Muon	41.015625
 299	Input-Aware Muon	41.171875
 300	Input-Aware Muon	41.875
+301	Input-Aware Muon	42.734375
+302	Input-Aware Muon	42.03125
+303	Input-Aware Muon	41.09375
+304	Input-Aware Muon	40.78125
+305	Input-Aware Muon	41.875
+306	Input-Aware Muon	40.859375
+307	Input-Aware Muon	40.859375
+308	Input-Aware Muon	42.578125
+309	Input-Aware Muon	41.09375
+310	Input-Aware Muon	40.390625
+311	Input-Aware Muon	40.0
+312	Input-Aware Muon	38.671875
+313	Input-Aware Muon	36.5625
+314	Input-Aware Muon	35.390625
+315	Input-Aware Muon	35.0
+316	Input-Aware Muon	35.390625
+317	Input-Aware Muon	37.65625
+318	Input-Aware Muon	37.421875
+319	Input-Aware Muon	41.25
+320	Input-Aware Muon	39.296875
+321	Input-Aware Muon	39.765625
+322	Input-Aware Muon	39.6875
+323	Input-Aware Muon	40.859375
+324	Input-Aware Muon	38.28125
+325	Input-Aware Muon	41.40625
+326	Input-Aware Muon	42.890625
+327	Input-Aware Muon	42.578125
+328	Input-Aware Muon	43.515625
+329	Input-Aware Muon	43.046875
+330	Input-Aware Muon	40.546875
+331	Input-Aware Muon	39.375
+332	Input-Aware Muon	39.21875
+333	Input-Aware Muon	37.1875
+334	Input-Aware Muon	38.90625
+335	Input-Aware Muon	38.4375
+336	Input-Aware Muon	36.640625
+337	Input-Aware Muon	36.796875
+338	Input-Aware Muon	37.265625
+339	Input-Aware Muon	37.1875
+340	Input-Aware Muon	37.109375
+341	Input-Aware Muon	39.140625
+342	Input-Aware Muon	38.75
+343	Input-Aware Muon	40.46875
+344	Input-Aware Muon	38.90625
+345	Input-Aware Muon	41.015625
+346	Input-Aware Muon	40.078125
+347	Input-Aware Muon	38.671875
+348	Input-Aware Muon	36.875
+349	Input-Aware Muon	36.796875
+350	Input-Aware Muon	35.0
 5	AdamW	39.0625
 6	AdamW	37.421875
 7	AdamW	37.5
@@ -591,3 +641,53 @@ Step	Optimizer	Correct completions (%)
 298	AdamW	41.40625
 299	AdamW	41.875
 300	AdamW	44.0625
+301	AdamW	43.203125
+302	AdamW	42.578125
+303	AdamW	41.875
+304	AdamW	43.4375
+305	AdamW	42.109375
+306	AdamW	43.046875
+307	AdamW	44.453125
+308	AdamW	46.5625
+309	AdamW	46.796875
+310	AdamW	47.03125
+311	AdamW	48.515625
+312	AdamW	50.0
+313	AdamW	49.296875
+314	AdamW	48.203125
+315	AdamW	48.515625
+316	AdamW	47.890625
+317	AdamW	45.9375
+318	AdamW	44.296875
+319	AdamW	44.296875
+320	AdamW	43.75
+321	AdamW	44.140625
+322	AdamW	45.078125
+323	AdamW	45.390625
+324	AdamW	44.609375
+325	AdamW	46.5625
+326	AdamW	47.109375
+327	AdamW	47.421875
+328	AdamW	48.75
+329	AdamW	51.48437500000001
+330	AdamW	50.31250000000001
+331	AdamW	51.171875
+332	AdamW	50.15625
+333	AdamW	48.90625
+334	AdamW	46.171875
+335	AdamW	45.0
+336	AdamW	41.640625
+337	AdamW	40.0
+338	AdamW	40.78125
+339	AdamW	39.375
+340	AdamW	41.25
+341	AdamW	40.625
+342	AdamW	41.25
+343	AdamW	40.9375
+344	AdamW	43.75
+345	AdamW	42.8125
+346	AdamW	45.0
+347	AdamW	46.015625
+348	AdamW	47.265625
+349	AdamW	47.421875
+350	AdamW	47.65625

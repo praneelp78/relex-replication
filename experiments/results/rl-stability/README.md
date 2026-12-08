@@ -75,6 +75,23 @@ On the first-update activation probes, the same two matrices accounted for 62.93
 
 ![Percentage of hidden-weight displacement by transformer block for IAM and AdamW between updates 200 and 300](weight-displacement-by-block-200-300.svg)
 
+### How much of the difference comes from the layers each optimizer moves?
+
+Across updates 200–300, a unit of squared weight displacement produced **60.4× more squared layer-output displacement for AdamW than for IAM** on the update-1 ellipsoid. There are two measurable contributors. AdamW put its weight change into layers with **10.95× more mean input energy** when weighted by each optimizer’s squared movement. Within those layers, AdamW’s directions produced **5.51× more output energy relative to isotropic directions** than IAM’s did. Multiplying the two factors gives 60.4. The ellipsoid from update 193 gave nearly the same decomposition. [Aggregate energies](normalized-response-summary-200-300.tsv) · [Per-matrix measurements](normalized-layer-response-200-300.tsv)
+
+| Common input metric | Relative layer input scale, AdamW / IAM | Relative within-layer directional effect, AdamW / IAM | Output energy per unit weight energy, AdamW / IAM |
+|---|---:|---:|---:|
+| Update 1 | 10.95× | 5.51× | 60.37× |
+| Update 193 | 11.03× | 5.61× | 61.88× |
+
+![Layer-output energy compared with the isotropic expectation at equal weight displacement](normalized-response-200-300.svg)
+
+The first MLP’s gate and up matrices receive the same input. On the initial metric, their mean regularized input square was **0.0294**, compared with a median of **0.2426** across the other 27 MLPs. Even within this low-energy layer, the directions IAM moved yielded only **56.4%** of the output energy expected for isotropic directions of the same weight norms. AdamW yielded **115.6%**. Across the other 194 matrices, the corresponding ratios were **0.98×** and **3.70×**. In this interval IAM’s large raw weight movement had a small effect on the measured inputs both because of where it moved and because of its direction within each layer.
+
+For each matrix change `D`, define `W = ‖D‖²_F`, input moment `C = LLᵀ`, and output energy `E = ‖DL‖²_F`. An isotropic rotation of `D` in its input coordinates has expected energy `I = W × trace(C) / input_width`. The decomposition uses `ΣE / ΣW = (ΣI / ΣW) × (ΣE / ΣI)`, with each sum taken over the same matrices. We computed the factor traces, weight norms and the two first-MLP output energies from all entries, and estimated the other output energies with 128 common Gaussian probes per matrix. All figures concern fixed layer inputs on one training trajectory per optimizer. [Measurement code](../../normalized_layer_response.py)
+
+**Checkpoint intervention, scoring pending.** We built two crossed models on Engram by exchanging just the first MLP’s gate and up weights between IAM’s ordinary checkpoints at 200 and 300. Every saved tensor was checked against its selected parent. Scoring is staged to follow the next matched 400-update evaluation on its H100. The two crossed models and the two already scored parent models form a 2×2 comparison. With all other weights held at each parent, score the effect of replacing these two matrices on greedy MATH accuracy, cap hits, and per-question transitions. Compare the effects under both parent settings to measure their interaction. The scoring recipe and 5,000 questions match the ordinary runs. This tests the contribution of the saved weights at inference. The effect of changing these matrices during training remains open. [Checkpoint construction](../../first_mlp_swap.py) · [Scoring script](../../engram/score_first_mlp_swap.sh)
+
 ### Does the choice of activation ellipsoid explain the reversal?
 
 IAM’s partial reversal persisted when we measured the same saved weights on three different sets of policy inputs. For each optimizer, the cosine compares movement from initialization to update 100 with movement from update 100 to 200. A negative value means that some of the later movement undid earlier movement. Each comparison pools the same 196 hidden matrices. [Aggregate measurements](metric-sensitivity.tsv) · [Per-matrix measurements](metric-sensitivity-by-layer.tsv)
@@ -93,6 +110,8 @@ Weighting each change by the inputs that reached its layer made the pooled IAM r
 The table uses 128 shared Gaussian probes per matrix for the activation metrics and every saved weight entry for the raw-weight calculation. Both optimizers are evaluated on IAM’s input ellipsoids. The two late metrics come from checkpoints 190 and 200, which retain factors collected at updates 177 and 193 under the 16-step refresh schedule. Across both probe seeds and all three activation snapshots, the IAM cosine ranged from −0.302 to −0.299 and the AdamW cosine from +0.860 to +0.861. [Activation metric calculation](../../first_step_metric.py) · [Exact weight-space calculation](../../weight_alignment.py)
 
 ## On-policy rewards and numerical checks
+
+From updates 301 through 350, IAM earned reward on **4,993 of 12,800 sampled completions (39.01%)** and AdamW on **5,824 of 12,800 (45.50%)**. AdamW’s lead in this window was **6.49 percentage points**, compared with 4.83 points in updates 201–300. Both native step-350 checkpoints had finite weights, optimizer state and logged metrics. All 196 IAM input factors had positive diagonals. The latest matched greedy evaluation is at update 300. [IAM step-350 audit](iam-350.json) · [AdamW step-350 audit](adamw-350.json)
 
 At **update 300**, all 1,543,714,304 IAM model weights, its saved optimizer tensors, and all logged training metrics were finite. All 196 activation factors had positive diagonals. In updates 201–300, **10,035 of 25,600 IAM completions (39.20%)** and **11,271 of 25,600 AdamW completions (44.03%)** earned reward. Over the first, second and third 100-update blocks, AdamW’s training-reward lead was **1.13, 3.73 and 4.83 percentage points**, respectively. These rewards are sampled on-policy. Both runs use the same fixed LR, and these histories match the prefixes used in the earlier comparisons. [IAM step-300 audit](iam-300.json) · [AdamW step-300 audit](adamw-300.json)
 
