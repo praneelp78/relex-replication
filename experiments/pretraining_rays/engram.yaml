@@ -31,6 +31,11 @@ run: |
     "$shared/bin/uv" pip sync --python "$envdir/bin/python" "$shared/relex-iam-20261207/rl-stability/eval-grpo-runtime.txt"
     py="$envdir/bin/python"
   fi
+  toolchain="$shared/toolchain/env/bin"
+  export CC="$toolchain/gcc" CXX="$toolchain/g++"
+  export CUDA_HOME="$(dirname "$(dirname "$py")")/lib/python3.12/site-packages/nvidia/cu13"
+  export PATH="$CUDA_HOME/bin:$toolchain:$PATH" TRITON_CACHE_DIR="$cache/cache/triton"
+  test -x "$CC" && test -x "$CXX"
   export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 HF_HUB_OFFLINE=1
   "$py" -c 'import torch, transformers; assert torch.cuda.device_count()==1 and torch.__version__.split("+")[0]=="2.13.0" and transformers.__version__=="5.10.0"'
   for arm in adamw muon input-aware-muon; do
