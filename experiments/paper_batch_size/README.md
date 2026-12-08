@@ -79,3 +79,11 @@ At 16 sequences per update, extending AdamW’s second-moment half-life from 0.1
 ![Difference in training loss across two seeds and two batch sizes](results/batch-16/half-life-by-batch-and-seed.svg)
 
 In the separate seed-0 learning-rate sweep at batch 16, raising peak LR from 0.00070 to 0.00245 improved final validation loss from **3.7675 to 3.7448**. The higher LR led in all 24 training windows, with its largest advantage in the first window (0.386 nats/token). This pair fixes the second-moment half-life at 10M tokens. At this readout 41 of 1,820 AdamW trials had completed, all finite at final evaluation. [Matched LR runs](results/batch-16/paired-validation.tsv)
+
+## First- and second-moment decay at batches 16 and 64
+
+On seed 0, raising **β₁** from 0.8187 to 0.96946 lowered final loss by **0.0106 nats/token** in the batch-16 recipe and raised it by **0.0056** in the batch-64 recipe. The two settings ranked in the same order as their respective endpoints in **all 24 matched training windows** at each batch size. The batch-16 recipe uses peak LR 0.002 and the batch-64 recipe uses 0.003. These results establish a difference between the two tested recipes. Additional seeds and a common-LR comparison would be needed to isolate an effect of batch size. [Resolved settings and validation losses](results/decay-batch-16-and-64.tsv) · [Token-weighted training windows](results/decay-batch-16-and-64-training.tsv)
+
+![Training loss difference between shorter and longer first-moment memory at batch 16 and batch 64](results/first-moment-16-and-64.svg)
+
+The corresponding change in **β₂** favored the longer memory in all 24 windows at both batch sizes. The final validation improvements were **0.2653** at batch 16 and **0.1685** at batch 64. Each comparison changes only the relevant moment decay and its equivalent token half-life. At this readout 45 of the planned 1,820 terminal losses were available and all 45 were finite. [Matched comparisons](results/decay-batch-16-and-64.tsv)
