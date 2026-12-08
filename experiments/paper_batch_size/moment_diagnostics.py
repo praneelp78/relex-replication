@@ -96,7 +96,15 @@ def compare(root, seed, output):
     if not summary:
         raise ValueError(f"No completed pairs for seed {seed}")
     output.mkdir(exist_ok=True, parents=True)
-    write_table(output / "second-moment-pairs.tsv", summary)
+    endpoints = output / "second-moment-pairs.tsv"
+    write_table(endpoints, summary)
+    if all(row["excess_eval_loss"] is not None for row in summary):
+        subprocess.run(["kuva", "bar", str(endpoints), "--label-col", "batch", "--value-col", "excess_eval_loss",
+                        "--x-label", "Sequences per update", "--y-label", "Validation loss difference (nats/token)",
+                        "--title", "How much does the second-moment half-life matter?",
+                        "--subtitle", f"Fixed β₂ minus 3.16M-token half-life  |  Positive favors 3.16M  |  Seed {seed}",
+                        "--width", "790", "--height", "370", "--palette", "wong",
+                        "-o", str(output / "second-moment-endpoints.svg")], check=True)
     if single_sequence:
         path = output / "batch-one-training-loss.tsv"
         write_table(path, single_sequence)

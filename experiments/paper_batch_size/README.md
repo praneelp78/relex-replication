@@ -26,7 +26,9 @@ The reader checks each terminal artifact against its expected optimizer-step cou
 
 ## Interim second-moment calibration
 
-At **one 512-token sequence per update**, changing AdamW’s second-moment half-life from 11,442 tokens to 3.16 million reduced final validation loss from **4.844 to 3.723 nats/token**. The gain fell to 0.612 at batch size 4 and 0.002 at batch size 256. At batch size 1,024 the ranking reversed. Fixed β₂ then spans 11.72 million tokens and gave a loss of 3.943, versus 4.001 at 3.16 million tokens. Of these two settings, the one that remembers more tokens had the lower validation loss at each of the six batch sizes. Both arms within each pair used the same initialization, token order, learning-rate schedule and training horizon. Their resolved configurations differed only in the second-moment fields. This is seed 0 at the central value of each of the two published grids. The full sweep and its cross-seed estimates are pending. [Measured settings and final losses](results/seed-0/second-moment-pairs.tsv)
+The central second-moment comparison has finished at **all seven batch sizes for seed 0**. At one 512-token sequence per update, lengthening AdamW’s second-moment half-life from 11,442 tokens to 3.16 million lowered final validation loss by **1.121 nats/token**. At 4,096 sequences per update, the same fixed decay (β₂ = 0.96946) spans 46.87 million tokens. It scored **5.154**, ahead of **5.244** with the 3.16M-token setting. The longer of the two memories had the lower final loss in all seven pairs. Each pair shared the initialization, token order, LR schedule and training horizon. Only the second-moment fields differed in its resolved configurations. These comparisons cover two choices per batch size and one training seed. [Measured settings and final losses](results/seed-0/second-moment-pairs.tsv)
+
+![Final validation loss difference between the two AdamW second-moment settings at seven batch sizes](results/seed-0/second-moment-endpoints.svg)
 
 | Sequences per update | Token half-life at fixed β₂ = 0.96946 | Validation loss at fixed β₂ | Validation loss at 3.16M-token half-life | Excess loss at fixed β₂ |
 |---:|---:|---:|---:|---:|
@@ -36,18 +38,21 @@ At **one 512-token sequence per update**, changing AdamW’s second-moment half-
 | 64 | 732,300 | 3.821 | 3.758 | +0.063 |
 | 256 | 2,929,199 | 3.770 | 3.769 | +0.002 |
 | 1,024 | 11,716,795 | 3.943 | 4.001 | −0.059 |
+| 4,096 | 46,867,180 | 5.154 | 5.244 | −0.090 |
 
 At batch one, the fixed decay gives a squared-gradient observation half its original weight after about 22 updates. The 3.16M-token setting takes about 6,176 updates to halve that weight. The batch-one runs started at training losses of 8.38 and 8.34 over their first million tokens. At 166M tokens, the short-memory run reached **43.67** while the long-memory run was at **4.09** on the same tokens. By the last logged million-token window their losses were 4.84 and 3.73. Both completed all 1,168,575 updates. A finite final loss can conceal a prolonged period of instability. [All 598 matched training windows](results/seed-0/batch-one-training-loss.tsv)
 
 ![Training loss on matched text at one sequence per update under the two second-moment settings](results/seed-0/batch-one-training-loss.svg)
 
-An early loss check can also miss the effect. At batch size 16 the fixed decay produced 0.015 nats/token *lower* mean training loss over the first roughly 25M tokens. By 100M tokens its trailing-window loss was 0.186 *higher*, and the final held-out gap was 0.258. All twelve runs finished with finite losses. For the planned GRPO calibration this motivates tracking how many rollouts each moving average covers when batch size changes. These pretraining runs measure AdamW. IAM’s hidden matrices use an activation metric, and its auxiliary parameters use AdamW. [Training windows](results/seed-0/second-moment-traces.tsv)
+At batch 4,096, one update consumes 2,097,152 tokens. An observation loses half its influence after **1.51 updates** under the 3.16M-token setting and after **22.35 updates** under fixed β₂. The shorter memory had lower training loss in the windows ending at 48M through 300M tokens, including a 0.118-nat advantage near 174M. The longer memory took the lead in the next window, ending at 323M, and kept it through the final validation. All 14 seed-0 runs in this comparison finished with finite losses. For the GRPO calibration, this motivates recording how many rollouts a moving average covers at each batch size and checking whether the early ranking persists. [Matched training windows](results/seed-0/second-moment-traces.tsv)
 
-![Excess training loss at fixed second-moment decay for five batch sizes from 4 to 1,024 sequences](results/seed-0/second-moment-traces.svg)
+![Training-loss differences for batches of 4 through 4,096 sequences](results/seed-0/second-moment-traces.svg)
 
-The first 17 completed trials on one H100 took a median 31.6 minutes from resolved-config logging to final evaluation (range 30.7–38.9). Across those intervals the worker completed 1.82 trials per GPU-hour. At the six-pair readout, the first 24 trials used 15.36 H100-hours in those intervals (1.56 trials/H100-hour). Each of the four batch-one trials took about 66.6 minutes. All 24 of 1,820 trials had finite validation loss, and the worker had begun the batch-4,096 settings. [Per-trial durations](results/seed-0/runtime-first-24.tsv)
+At this readout, **30 of 1,820 trials** had completed. They cover the 28 central grid cells at seed 0 and two repeats at seed 1. At batch 64, the central LR recipe scored 3.7684 and 3.7546 at seeds 0 and 1, and the central β₁ recipe scored 3.7613 and 3.7539. Only the seed changed within each repeated recipe. Additional seeds and LR values are pending. [First 30 full-horizon results summarized by configuration](results/first-30-loss-by-configuration.csv)
 
-The curves pair each training log entry at the same token count within a batch size and take token-weighted means in approximately 25M-token windows. Each point is plotted at its last logged token. Regenerate the comparisons from the fork root with the persisted Figure 4 directory as the first argument.
+The first 30 took 18.42 H100-hours summed from configuration logging through final evaluation, or 1.63 trials/H100-hour. The two workers now run on separate H100s. Each batch-one trial took about 66.6 minutes, compared with about 31–39 minutes for the other batch sizes in the first 24 trials. [Durations, hyperparameters and final losses for all 30 trials](results/first-30-trials.tsv)
+
+The multi-batch training-loss curves pair each training log entry at the same token count within a batch size and take token-weighted means in approximately 25M-token windows. Each point is plotted at its last logged token. Regenerate the comparisons from the fork root with the persisted Figure 4 directory as the first argument.
 
 ```sh
 python -m experiments.paper_batch_size.moment_diagnostics /path/to/figure4 experiments/paper_batch_size/results/seed-0 --seed 0
