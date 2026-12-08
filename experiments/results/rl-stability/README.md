@@ -10,8 +10,13 @@ These checkpoints come directly from training Qwen2.5-Math-1.5B. Both optimizers
 | 10 updates | 46.72% | 47.02% | 27.04% | 26.66% |
 | 25 updates | 47.14% | 49.92% | 26.86% | 23.98% |
 | 40 updates | 47.32% | 51.34% | 26.50% | 21.54% |
+| 100 updates | 47.42% | 56.30% | 26.36% | 14.96% |
 
-![Greedy accuracy on the same 5,000 MATH questions at updates 0, 10, 25 and 40](held-out-accuracy.svg)
+![Greedy accuracy on the same 5,000 MATH questions at updates 0, 10, 25, 40 and 100](held-out-accuracy.svg)
+
+At step 100, Input-Aware Muon answered 2,371 questions correctly and AdamW answered 2,815. Relative to the shared base, Input-Aware Muon gained 0.28 percentage points (approximate paired 95% interval over questions −0.39 to 0.95), while AdamW gained 9.16 points (8.13 to 10.19). Between steps 40 and 100, Input-Aware Muon gained five net correct answers and AdamW gained 248. The step-100 head-to-head lead for AdamW was **8.88 points** (7.87 to 9.89). AdamW alone got 571 questions right and Input-Aware Muon alone got 127 right. All intervals describe question-level uncertainty for this single training seed and learning rate. [Accuracy trajectory](held-out-accuracy.tsv) · [Paired counts and intervals](../paired-full.tsv)
+
+AdamW corrected 594 base errors and lost 136 previously correct answers. Input-Aware Muon corrected 155 and lost 141. On the 1,238 questions where the base model repeated itself heavily, AdamW fixed 429 base errors and Input-Aware Muon fixed 51. Each lost one previously correct answer. This cohort accounts for 378 of AdamW’s 444-answer lead (85%). On the 121 questions where the base hit the output cap without heavy repetition, the gap was another 40 answers. On the remaining 3,641 questions it was 26 answers. [Repairs by base behavior](../measurements.json)
 
 At step 40, Input-Aware Muon answered 2,366 questions correctly, nine more than the base model. AdamW answered 2,567 correctly, a gain of 210. AdamW alone got 319 questions right and Input-Aware Muon alone got 118 right. The AdamW lead was 4.02 percentage points (approximate 95% paired interval over questions, 3.21–4.83). The interval measures uncertainty over questions in this trained pair. [Checkpoint scores](held-out-accuracy.tsv) · [Paired results](../paired-full.tsv)
 
@@ -27,7 +32,7 @@ The [checkpoint summary](checkpoint-summary.tsv) counts nonfinite values across 
 
 ![Five-update mean training reward for Input-Aware Muon and AdamW](training-reward.svg)
 
-The AdamW step-100 checkpoint was saved before its trainer stalled after step 104. Training resumed from that checkpoint using NCCL host transport on the same two H100s, with vLLM custom all-reduce disabled. The held-out step-40 evaluation and the first 100 updates reported here precede that change.
+AdamW encountered a distributed communication timeout after step 104 and resumed from its native step-100 checkpoint. Input-Aware Muon encountered a communication timeout after step 184 and restarted from its native step-180 checkpoint. Both recovery launches selected NCCL host transport on their original H100 pairs and disabled vLLM custom all-reduce. The evaluated step-100 weights in both arms predate these transport changes.
 
 ### Numerical checks at step 30
 
