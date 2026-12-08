@@ -86,6 +86,23 @@ During 200–350, **99.85%** of hidden master entries changed and **1.44%** of B
 
 The BF16 policy really used these weights. The master continued in its earlier direction on this diagnostic, and a different precision during training could also change the rollouts and gradients. An effect on reward requires a matched training comparison. Before seeing update 500, we specified one more checkpoint test. For 410–500, check whether pooled FP32 alignment stays positive and BF16 alignment stays negative on both the update-1 and update-401 metrics. This is a later interval in the same seed. [Training reward and elapsed time](#reward-and-elapsed-time-over-updates-301400)
 
+### Does reversal persist across a checkpoint gap?
+
+**The BF16 movement from update 350 to 410 was almost perpendicular to the earlier movement from the base to update 200.** Its cosine on the initial input ellipsoid was **−0.020**. Using base to update 350 as the earlier movement gave **−0.297**. The first comparison leaves a 150-update gap. In the second, the two differences share checkpoint 350 with opposite signs. The FP32 master stayed aligned in both comparisons (+0.299 and +0.339). The BF16 result supports a local reversal. It gives little evidence that the policy was systematically undoing its movement through update 200. Both comparisons follow the same training seed, and changing the earlier endpoint also changes the length of the earlier interval. [Disjoint and adjacent intervals on two probe draws](disjoint-directions.tsv) · [Per-matrix measurements from 200 to 410](bridge-200-410-by-layer.tsv) · [Inner-product checks](../../disjoint_directions.py)
+
+![Alignment of the 350–410 movement with earlier movement ending at 200 or 350](disjoint-directions.svg)
+
+We also held the checkpoint times fixed and varied which saved precision represented each endpoint in the measurement. Each row compares base-to-middle movement with middle-to-end movement on the same initial input ellipsoid. The base is exactly representable in both precisions.
+
+| Middle → end update | BF16 middle, BF16 end | FP32 middle, BF16 end | BF16 middle, FP32 end | FP32 middle, FP32 end |
+|---|---:|---:|---:|---:|
+| 200 → 350 | −0.306 | −0.543 | −0.496 | +0.404 |
+| 350 → 410 | −0.297 | −0.661 | −0.579 | +0.339 |
+
+Using the FP32 master at the shared middle checkpoint alone made the measured alignment **more negative**. Changing the end alone also left it negative. Positive alignment appeared with FP32 at both endpoints. A second draw of 128 probes preserved all signs. A separate direct calculation over all 196 matrices reproduced the gapped BF16 cosine and the BF16-middle / FP32-end cosine for 350–410 within 0.00000001. These substitutions are geometric measurements on saved tensors. The policy generated its answers with BF16 weights. [Endpoint comparisons](master-policy-geometry.tsv) · [Per-matrix dot products](master-policy-geometry-by-layer.tsv) · [Measurement implementation](../../master_policy_geometry.py)
+
+Before observing update 500, we specified a second gap check on the initial input ellipsoid. For movement from 410 to 500, compare its cosine with base-to-350 movement and with base-to-410 movement. Check whether BF16 alignment has smaller absolute magnitude across the gap and whether FP32 alignment remains positive across the gap.
+
 ### Which matrices account for IAM’s larger weight displacement?
 
 Between checkpoints 200 and 300, the **gate and up projections in the first MLP block accounted for 93.37% of IAM’s squared hidden-weight displacement**, compared with **2.69% for AdamW**. The numerator sums the squared changes to entries in those two matrices. Each optimizer’s denominator sums the same quantity over all 196 hidden matrices. On those two projections, IAM’s weight displacement in Frobenius norm was 15.49× AdamW’s. Across the other 194 matrices combined, it was 0.69× AdamW’s. [Per-matrix norms and shares](layer-displacement-200-300.tsv)

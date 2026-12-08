@@ -16,6 +16,7 @@ PRODUCTS = {
     'interval_master_policy_dot': (1, 3), 'master_prior_policy_interval_dot': (0, 3),
     'policy_prior_master_interval_dot': (2, 1),
 }
+BOUNDARY_PRODUCTS = ('master_boundary_interval_sq', 'master_boundary_prior_interval_dot')
 
 
 def load_state(directory):
@@ -28,7 +29,13 @@ def load_state(directory):
 
 
 def products(vectors):
-    return torch.stack([(vectors[i] * vectors[j]).sum() for i, j in PRODUCTS.values()])
+    values = [(vectors[i] * vectors[j]).sum() for i, j in PRODUCTS.values()]
+    # Keep both outer policy checkpoints fixed. Use the unrounded middle checkpoint
+    # in both adjacent differences. This also applies after a common linear projection.
+    master_prior, _, policy_prior, policy_interval = vectors
+    mixed_interval = policy_interval + (policy_prior - master_prior)
+    values.extend([mixed_interval.square().sum(), (master_prior * mixed_interval).sum()])
+    return torch.stack(values)
 
 
 def measure(base_path, start, end, metric, names, probes, seed):
@@ -51,7 +58,8 @@ def measure(base_path, start, end, metric, names, probes, seed):
                 any(w.shape != (m, n) or w.dtype != torch.float32 for w in masters)):
             raise ValueError(f'Matrix mapping or dtype differs at {name}')
         inputs = factor @ torch.randn(n, probes, generator=rng)
-        raw = torch.zeros(len(PRODUCTS), dtype=torch.float64)
+        fields = (*PRODUCTS, *BOUNDARY_PRODUCTS)
+        raw = torch.zeros(len(fields), dtype=torch.float64)
         projected = torch.zeros_like(raw)
         master_changed = policy_changed = 0
         for lo_row in range(0, m, 256):
@@ -73,7 +81,7 @@ def measure(base_path, start, end, metric, names, probes, seed):
                 raise ValueError(f'Nonfinite {geometry} products for {name}')
             yield dict(start_checkpoint=lo, end_checkpoint=hi, metric_update=collected, probes=probes, seed=seed,
                        weight=name, elements=m * n, master_changed=master_changed, policy_changed=policy_changed,
-                       geometry=geometry, **dict(zip(PRODUCTS, values.tolist(), strict=True)))
+                       geometry=geometry, **dict(zip(fields, values.tolist(), strict=True)))
 
 
 if __name__ == '__main__':

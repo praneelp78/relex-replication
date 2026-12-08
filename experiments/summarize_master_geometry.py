@@ -33,6 +33,19 @@ def summarize(layers, scope):
                   elements=sum(int(r['elements']) for r in layers),
                   master_elements_changed=sum(int(r['master_changed']) for r in layers),
                   policy_elements_changed=sum(int(r['policy_changed']) for r in layers))
+    if 'master_boundary_interval_sq' in row:
+        result['master_middle_policy_end_cosine'] = None
+        result['policy_middle_master_end_cosine'] = None
+        if row['master_boundary_interval_sq'] != '':
+            mixed_sq = total('master_boundary_interval_sq')
+            mixed_dot = total('master_boundary_prior_interval_dot')
+            result['master_middle_policy_end_cosine'] = mixed_dot / math.sqrt(ma * mixed_sq)
+            # e = policy_middle - master_middle. With the opposite substitution,
+            # the prior ends at policy_middle and the interval is master_interval - e.
+            error_sq = mixed_sq - pb - 2 * (pp - mp)
+            prior_master_by_error = mixed_dot - mp
+            interval_sq = mb - 2 * (pm - mm) + error_sq
+            result['policy_middle_master_end_cosine'] = (pm - prior_master_by_error - error_sq) / math.sqrt(pa * interval_sq)
     # Let R = policy - master. Expand <prior master + prior R, later master + later R>.
     result.update(master_dot_on_policy_scale=mm / policy_scale, prior_rounding_by_master_interval=(pm - mm) / policy_scale,
                   master_prior_by_interval_rounding=(mp - mm) / policy_scale,

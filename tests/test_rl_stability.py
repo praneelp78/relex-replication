@@ -4,8 +4,10 @@ import pytest
 import torch
 from safetensors.torch import save_file
 
+from experiments.disjoint_directions import compare
 from experiments.master_policy_geometry import measure
 from experiments.rl_stability import METRICS, audit
+from experiments.summarize_master_geometry import summarize
 
 
 @pytest.mark.parametrize('broken', [False, True])
@@ -53,6 +55,35 @@ def test_rounded_policy_and_master_can_have_opposite_direction(tmp_path):
     for row in (raw, output):
         assert row['master_changed'] == 4 and row['policy_changed'] == 1
         assert row['master_prior_interval_dot'] > 0 and row['policy_prior_interval_dot'] < 0
+    middle = initial.float() + shifts[0]
+    outer = (initial.float() + shifts[1]).bfloat16()
+    before = middle.double() - initial
+    after = outer.double() - middle
+    assert raw['master_boundary_interval_sq'] == after.square().sum().item()
+    assert raw['master_boundary_prior_interval_dot'] == (before * after).sum().item()
+    pooled = summarize([raw], 'all')
+    earlier = middle.bfloat16().double() - initial
+    later = (initial.float() + shifts[1]).double() - middle.bfloat16()
+    assert pooled['policy_middle_master_end_cosine'] == pytest.approx(
+        (earlier * later).sum().item() / (earlier.norm() * later.norm()).item())
     save_file({'weight': initial}, end / 'model.safetensors')
     with pytest.raises(ValueError, match='rounded master'):
         list(measure(*args))
+
+
+def test_shared_and_disjoint_checkpoint_directions():
+    a, b, c = torch.tensor([[2., 0.], [2., 3.], [3., 1.]])
+
+    def row(start, end):
+        delta = end - start
+        return dict(policy_prior_sq=start.dot(start), policy_interval_sq=delta.dot(delta),
+                    policy_prior_interval_dot=start.dot(delta))
+
+    ab, bc, ac = row(a, b), row(b, c), row(a, c)
+    a_bc, ab_bc, _, _, _, _, b_bc = compare(ab, bc, ac, 'policy')
+    assert a_bc == a.dot(c - b) == 2
+    assert ab_bc == (b - a).dot(c - b) == -6
+    assert b_bc == b.dot(c - b) == -4
+    ac['policy_interval_sq'] += 1
+    with pytest.raises(ValueError, match='inner-product identity'):
+        compare(ab, bc, ac, 'policy')
