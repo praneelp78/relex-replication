@@ -1,4 +1,4 @@
-"""Measure BF16 checkpoint displacements in the initial input metric of matched GRPO runs."""
+"""Measure BF16 checkpoint displacements in a retained IAM input metric of matched GRPO runs."""
 import argparse
 import json
 from pathlib import Path
@@ -14,10 +14,18 @@ def cosine(product, left_energy, right_energy):
     return product.item() / norm if norm else None
 
 
-def measure(iam, adamw, probes, iam_weights=None, adamw_weights=None, start_step=0):
-    saved = torch.load(iam / "resume/checkpoint-10/optimizer.pt", mmap=True, map_location="cpu", weights_only=True)
+def measure(iam, adamw, probes, iam_weights=None, adamw_weights=None, start_step=0,
+            metric_checkpoint=None, seed=1, identity=False):
+    checkpoint = metric_checkpoint or (iam / "resume/checkpoint-10")
+    saved = torch.load(checkpoint / "optimizer.pt", mmap=True, map_location="cpu", weights_only=True)
     groups = [g for g in saved["param_groups"] if g["iam"]]
-    if len(groups) != 1 or groups[0]["refresh"] < 10 or groups[0]["step_index"] != 10:
+    if len(groups) != 1:
+        raise ValueError("expected a single hidden-matrix parameter group")
+    step, refresh = groups[0]["step_index"], groups[0]["refresh"]
+    if step < 1 or refresh < 1 or checkpoint.name != f"checkpoint-{step}":
+        raise ValueError("checkpoint directory and serialized optimizer state disagree")
+    collected = 1 + ((step - 1) // refresh) * refresh
+    if metric_checkpoint is None and collected != 1:
         raise ValueError("expected the initial input metric in the step-10 checkpoint")
     with torch.device("meta"):
         model = AutoModelForCausalLM.from_config(AutoConfig.from_pretrained(iam / "base_model", local_files_only=True))
@@ -30,7 +38,7 @@ def measure(iam, adamw, probes, iam_weights=None, adamw_weights=None, start_step
     adamw_start = TensorStore(adamw / f"trajectory/global_step_{start_step}") if start_step else base
     if any(base.names != store.names for store in (muon, adam, iam_start, adamw_start)):
         raise ValueError("inconsistent tensors in the matched checkpoints")
-    rng = torch.Generator().manual_seed(1)
+    rng = torch.Generator().manual_seed(seed)
     energy = torch.zeros((2, probes), dtype=torch.float64)
     products = torch.zeros(probes, dtype=torch.float64)
     prior_energy = torch.zeros(2, dtype=torch.float64)
@@ -43,7 +51,8 @@ def measure(iam, adamw, probes, iam_weights=None, adamw_weights=None, start_step
         if state["factor"].shape != (n, n) or state["master"].shape != (m, n):
             raise ValueError(f"optimizer parameter mapping disagrees at {name}")
         # E||D L z||^2 = ||D L||_F^2. The same probes enter both optimizer arms.
-        inputs = state["factor"] @ torch.randn(n, probes, generator=rng)
+        white = torch.randn(n, probes, generator=rng)
+        inputs = white if identity else state["factor"] @ white
         iam_before = iam_start.read_block(name, 0, m).float()
         adamw_before = adamw_start.read_block(name, 0, m).float() if start_step else iam_before
         responses = [arm.read_block(name, 0, m).float().sub_(before) @ inputs
@@ -65,11 +74,15 @@ def measure(iam, adamw, probes, iam_weights=None, adamw_weights=None, start_step
                 row[f"{tag}_prior_cosine"] = cosine(product, squared, power[i].mean())
         rows.append(row)
     avg = energy.mean(1)
-    result = {"probes_per_matrix": probes, "seed": 1, "matrices": len(rows),
+    result = {"probes_per_matrix": probes, "seed": seed, "matrices": len(rows),
               "iam_output_rms": (avg[0] / output_dims).sqrt().item(),
               "adamw_output_rms": (avg[1] / output_dims).sqrt().item(),
               "adamw_to_iam_rms_ratio": (avg[1] / avg[0]).sqrt().item() if avg[0].item() else None,
               "metric_cosine": cosine(products.mean(), avg[0], avg[1]), "layers": rows}
+    if identity:
+        result["metric"] = "identity"
+    elif metric_checkpoint is not None:
+        result.update(metric_checkpoint_step=step, metric_collection_step=collected)
     if start_step:
         result["start_step"] = start_step
         for i, tag in enumerate(("iam", "adamw")):
@@ -85,13 +98,17 @@ def main():
     p.add_argument("--iam-weights", type=Path, help="final IAM checkpoint or materialized extrapolation")
     p.add_argument("--adamw-weights", type=Path, help="final AdamW checkpoint or materialized extrapolation")
     p.add_argument("--start-step", type=int, default=0, help="subtract each optimizer's checkpoint at this update (0 uses the shared base)")
+    p.add_argument("--metric-checkpoint", type=Path, help="native IAM checkpoint containing the activation factors (default: initial metric)")
+    p.add_argument("--seed", type=int, default=1, help="Gaussian probe seed, shared across optimizers")
+    p.add_argument("--identity", action="store_true", help="use isotropic probes to measure weight-space alignment")
     p.add_argument("--output", type=Path, required=True)
     args = p.parse_args()
     if args.probes < 1:
         p.error("probes must be positive")
     if args.start_step < 0:
         p.error("start step must be nonnegative")
-    result = measure(args.iam, args.adamw, args.probes, args.iam_weights, args.adamw_weights, args.start_step)
+    result = measure(args.iam, args.adamw, args.probes, args.iam_weights, args.adamw_weights,
+                     args.start_step, metric_checkpoint=args.metric_checkpoint, seed=args.seed, identity=args.identity)
     args.output.write_text(json.dumps(result, indent=2) + "\n")
     print({k: v for k, v in result.items() if k != "layers"})
 

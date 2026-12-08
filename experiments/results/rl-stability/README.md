@@ -56,11 +56,28 @@ From update 100 to 200 the same pattern recurred. The cosine between IAM’s new
 
 On the 5,000 held-out questions, 147 Input-Aware Muon answers changed from wrong to right between steps 40 and 100, and 142 changed from right to wrong. AdamW gained 372 and lost 124. Among errors the base had made, IAM retained 83 of the 156 repairs present at step 40 and made 72 new repairs. AdamW retained 276 of 333 and made 318 new repairs. The repair counts and alignment are observational. Attributing a particular answer change to a weight direction would require an intervention. [Answer transitions by base cohort](answer-transitions.tsv) · [Analysis code](../../rl_transitions.py)
 
+### Does the choice of activation ellipsoid explain the reversal?
+
+IAM’s partial reversal persisted when we measured the same saved weights on three different sets of policy inputs. For each optimizer, the cosine compares movement from initialization to update 100 with movement from update 100 to 200. A negative value means that some of the later movement undid earlier movement. Each comparison pools the same 196 hidden matrices. [Aggregate measurements](metric-sensitivity.tsv) · [Per-matrix measurements](metric-sensitivity-by-layer.tsv)
+
+| Geometry used for both intervals | IAM cosine | AdamW cosine | AdamW / IAM net distance, updates 100–200 | IAM matrices with negative dot product | AdamW matrices with negative dot product |
+|---|---:|---:|---:|---:|---:|
+| IAM inputs from update 1 | −0.299 | +0.860 | 4.53× | 128 | 0 |
+| IAM inputs from update 177 | −0.301 | +0.860 | 4.62× | 126 | 0 |
+| IAM inputs from update 193 | −0.301 | +0.860 | 4.60× | 130 | 0 |
+| Raw weights, exact Frobenius inner product | −0.095 | +0.819 | 0.60× | 142 | 0 |
+
+Over updates 100–200, **IAM’s net hidden-weight change was about 1.67× as large as AdamW’s**. Applied to the same layer inputs, **AdamW’s change produced 4.53–4.62× the RMS output displacement of IAM’s**. This reversal in ordering is consistent with IAM putting more of its net change into directions that these inputs express weakly.
+
+Weighting each change by the inputs that reached its layer made the pooled IAM reversal larger in magnitude. The choice among early and late inputs had little effect on that result. AdamW continued mostly in its earlier direction under all four measurements. These are measurements of one training run per optimizer at a shared learning rate. They describe the path each optimizer took and leave open what reward a deliberately extrapolated step would earn.
+
+The table uses 128 shared Gaussian probes per matrix for the activation metrics and every saved weight entry for the raw-weight calculation. Both optimizers are evaluated on IAM’s input ellipsoids. The two late metrics come from checkpoints 190 and 200, which retain factors collected at updates 177 and 193 under the 16-step refresh schedule. Across both probe seeds and all three activation snapshots, the IAM cosine ranged from −0.302 to −0.299 and the AdamW cosine from +0.860 to +0.861. [Activation metric calculation](../../first_step_metric.py) · [Exact weight-space calculation](../../weight_alignment.py)
+
 ## On-policy rewards and numerical checks
 
 Through update 100, the fraction of sampled training completions earning reward was 38.42% for Input-Aware Muon and 39.55% for AdamW. At that checkpoint, the global L2 displacement from the base divided by its weight norm was 0.00003705 and 0.00003826, respectively. The displacements differ by about 3%, whereas the held-out gains differ by 8.88 percentage points. Global parameter distance alone does not explain which questions the two updates repaired. [Input-Aware Muon audit at 100](iam-100.json) · [AdamW audit at 100](adamw-100.json)
 
-Through 200 updates, IAM earned reward on 19,551 of 51,200 training completions (38.19%) and AdamW on 20,797 (40.62%). Considering only updates 101–200, the rates were 37.95% and 41.69%. The IAM step-200 native checkpoint and AdamW step-290 native checkpoint passed the full numerical audits. All 196 IAM factors had finite, positive diagonals. The matched counts use each saved policy’s training history through 200. [IAM audit](iam-200.json) · [AdamW audit](adamw-290.json)
+Through 200 updates, IAM earned reward on 19,551 of 51,200 training completions (38.19%) and AdamW on 20,797 (40.62%). Considering only updates 101–200, the rates were 37.95% and 41.69%. The IAM step-200 native checkpoint and AdamW step-400 native checkpoint passed the full numerical audits. All 196 IAM factors had finite, positive diagonals. The matched counts use each saved policy’s training history through 200. [IAM audit](iam-200.json) · [AdamW audit at 400](adamw-400.json)
 
 Through 190 updates, Input-Aware Muon earned reward on 18,587 of 48,640 on-policy completions (38.21%). AdamW earned reward on 19,712 of 48,640 (40.53%). These totals follow the saved model histories. Earlier audits covered Input-Aware Muon at 190 and AdamW at 270. Both had finite policy weights, optimizer tensors and logged metrics. All 196 input-metric factors passed the diagonal check at 190. [Input-Aware Muon audit at 190](iam-190.json) · [AdamW audit at 270](adamw-270.json)
 
