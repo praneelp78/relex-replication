@@ -1279,6 +1279,63 @@
             }
           }
         },
+        "raw-300": {
+          "summary": {
+            "env": "math",
+            "questions": 5000,
+            "correct": 3090,
+            "accuracy": 0.618,
+            "cap_hit_rate": 0.0816,
+            "mean_output_tokens": 866.5764
+          },
+          "paired_against_base": {
+            "heavy_repetition": {
+              "questions": 1238,
+              "base_failures": 1212,
+              "repairs": 638,
+              "regressions": 2,
+              "net": 636,
+              "repairs_target_heavy_repetition": 8,
+              "repairs_target_cap_hit": 8
+            },
+            "cap_without_repetition": {
+              "questions": 121,
+              "base_failures": 118,
+              "repairs": 75,
+              "regressions": 0,
+              "net": 75,
+              "repairs_target_heavy_repetition": 0,
+              "repairs_target_cap_hit": 0
+            },
+            "neither": {
+              "questions": 3641,
+              "base_failures": 1313,
+              "repairs": 157,
+              "regressions": 135,
+              "net": 22,
+              "repairs_target_heavy_repetition": 2,
+              "repairs_target_cap_hit": 2
+            },
+            "total": {
+              "questions": 5000,
+              "base_failures": 2643,
+              "repairs": 870,
+              "regressions": 137,
+              "net": 733,
+              "repairs_target_heavy_repetition": 10,
+              "repairs_target_cap_hit": 10
+            }
+          },
+          "model": {
+            "files": {
+              "config.json": "fb7ec2b0b6baa94f3aee619ee4a7ad85968c25f096e15ce10cf1b1ad6c9a5179",
+              "generation_config.json": "0285364c6936da0b970f060bac91674c98061dbeac4b101c72546db554409f30",
+              "model.safetensors": "a65be0c0bba046e3a1ce13be4d9547d8c7d059f4a677b496057f04ddcffb5759",
+              "tokenizer.json": "3fd169731d2cbde95e10bf356d66d5997fd885dd8dbb6fb4684da3f23b2585d8",
+              "tokenizer_config.json": "cbea7bca9904d56693d2226b00fd564e3be053609d1e50f8f1885510f0f6e790"
+            }
+          }
+        },
         "raw-40": {
           "summary": {
             "env": "math",
@@ -2776,6 +2833,63 @@
               "config.json": "fb7ec2b0b6baa94f3aee619ee4a7ad85968c25f096e15ce10cf1b1ad6c9a5179",
               "generation_config.json": "0285364c6936da0b970f060bac91674c98061dbeac4b101c72546db554409f30",
               "model.safetensors": "14299285bb3e4d50eca1be655462637cca91ae012a11b7bd7aa4d35d25f9fb9f",
+              "tokenizer.json": "3fd169731d2cbde95e10bf356d66d5997fd885dd8dbb6fb4684da3f23b2585d8",
+              "tokenizer_config.json": "cbea7bca9904d56693d2226b00fd564e3be053609d1e50f8f1885510f0f6e790"
+            }
+          }
+        },
+        "raw-300": {
+          "summary": {
+            "env": "math",
+            "questions": 5000,
+            "correct": 2556,
+            "accuracy": 0.5112,
+            "cap_hit_rate": 0.2166,
+            "mean_output_tokens": 1356.7754
+          },
+          "paired_against_base": {
+            "heavy_repetition": {
+              "questions": 1238,
+              "base_failures": 1212,
+              "repairs": 191,
+              "regressions": 1,
+              "net": 190,
+              "repairs_target_heavy_repetition": 5,
+              "repairs_target_cap_hit": 5
+            },
+            "cap_without_repetition": {
+              "questions": 121,
+              "base_failures": 118,
+              "repairs": 18,
+              "regressions": 1,
+              "net": 17,
+              "repairs_target_heavy_repetition": 0,
+              "repairs_target_cap_hit": 0
+            },
+            "neither": {
+              "questions": 3641,
+              "base_failures": 1313,
+              "repairs": 110,
+              "regressions": 118,
+              "net": -8,
+              "repairs_target_heavy_repetition": 0,
+              "repairs_target_cap_hit": 0
+            },
+            "total": {
+              "questions": 5000,
+              "base_failures": 2643,
+              "repairs": 319,
+              "regressions": 120,
+              "net": 199,
+              "repairs_target_heavy_repetition": 5,
+              "repairs_target_cap_hit": 5
+            }
+          },
+          "model": {
+            "files": {
+              "config.json": "fb7ec2b0b6baa94f3aee619ee4a7ad85968c25f096e15ce10cf1b1ad6c9a5179",
+              "generation_config.json": "0285364c6936da0b970f060bac91674c98061dbeac4b101c72546db554409f30",
+              "model.safetensors": "8081aef850c63bc9b7a10804687d713f174329aa4397179cffa091f7b915bfbc",
               "tokenizer.json": "3fd169731d2cbde95e10bf356d66d5997fd885dd8dbb6fb4684da3f23b2585d8",
               "tokenizer_config.json": "cbea7bca9904d56693d2226b00fd564e3be053609d1e50f8f1885510f0f6e790"
             }

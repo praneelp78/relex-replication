@@ -12,9 +12,14 @@ These checkpoints come directly from training Qwen2.5-Math-1.5B. Both optimizers
 | 40 updates | 47.32% | 51.34% | 26.50% | 21.54% |
 | 100 updates | 47.42% | 56.30% | 26.36% | 14.96% |
 | 200 updates | 50.28% | 60.08% | 23.00% | 9.84% |
+| 300 updates | 51.12% | 61.80% | 21.66% | 8.16% |
 | 500 updates | Pending | 64.18% | Pending | 4.92% |
 
-![Available greedy evaluations on the same 5,000 MATH questions, through update 200 for IAM and 500 for AdamW](held-out-accuracy.svg)
+![Available greedy evaluations on the same 5,000 MATH questions, through update 300 for IAM and 500 for AdamW](held-out-accuracy.svg)
+
+**At update 300, Input-Aware Muon scored 51.12% (2,556/5,000) and AdamW scored 61.80% (3,090/5,000)**, from a shared 47.14% base. AdamW answered 679 questions correctly that IAM missed, and IAM answered 145 that AdamW missed. AdamW’s lead was **10.68 percentage points** (paired 95% interval over questions, 9.59–11.77). On the 1,238 questions where the base repeated heavily, AdamW gained 446 net answers over IAM. Another 58 came from the 121 questions where the base hit its output cap without heavy repetition. Together those groups accounted for **504 of the 534** additional correct answers. [Matched items and cohorts](../paired-full.tsv)
+
+Between updates 200 and 300, IAM fixed 166 previously incorrect answers and lost 124 previously correct ones, gaining **0.84 percentage points**. AdamW fixed 223 and lost 137, gaining **1.72 points**. AdamW’s lead grew by 0.88 points, with a paired interval of −0.14 to +1.90. This interval includes zero. Both policies improved, and AdamW remained substantially ahead on this seed and fixed LR. [Answer transitions](answer-transitions.tsv) · [Change in the paired lead](accuracy-gap-changes.tsv)
 
 **At step 200, Input-Aware Muon scored 50.28% (2,514/5,000), up 3.14 percentage points from the shared base. AdamW scored 60.08% (3,004/5,000), up 12.94 points.** The paired 95% intervals over questions for these improvements were 2.39–3.89 and 11.81–14.07 points, respectively. AdamW alone answered 634 questions correctly and IAM alone answered 144, giving AdamW a 9.80-point lead (8.74–10.86). These intervals describe the sampled questions for this single trained pair. [Paired head-to-head results](../paired-full.tsv) · [Base comparisons](../measurements.json)
 
@@ -91,7 +96,7 @@ The table uses 128 shared Gaussian probes per matrix for the activation metrics 
 
 At **update 300**, all 1,543,714,304 IAM model weights, its saved optimizer tensors, and all logged training metrics were finite. All 196 activation factors had positive diagonals. In updates 201–300, **10,035 of 25,600 IAM completions (39.20%)** and **11,271 of 25,600 AdamW completions (44.03%)** earned reward. Over the first, second and third 100-update blocks, AdamW’s training-reward lead was **1.13, 3.73 and 4.83 percentage points**, respectively. These rewards are sampled on-policy. Both runs use the same fixed LR, and these histories match the prefixes used in the earlier comparisons. [IAM step-300 audit](iam-300.json) · [AdamW step-300 audit](adamw-300.json)
 
-AdamW finished 500 updates. Its native checkpoint contained 1,543,714,304 finite model weights, finite optimizer state and finite metrics at every update. On-policy training reward averaged 39.55%, 41.69%, 44.03%, 45.76% and 45.97% in successive blocks of 100 updates (25,600 sampled completions per block). Its greedy accuracy rose from 60.08% at update 200 to 64.18% at update 500 on the same held-out questions, while cap hits fell from 9.84% to 4.92%. The latest matched held-out comparison is at update 200. [Step-500 training history and audit](adamw-500.json) · [Held-out scores](../measurements.json)
+AdamW finished 500 updates. Its native checkpoint contained 1,543,714,304 finite model weights, finite optimizer state and finite metrics at every update. On-policy training reward averaged 39.55%, 41.69%, 44.03%, 45.76% and 45.97% in successive blocks of 100 updates (25,600 sampled completions per block). Its greedy accuracy rose from 60.08% at update 200 to 64.18% at update 500 on the same held-out questions, while cap hits fell from 9.84% to 4.92%. The latest matched held-out comparison is at update 300. [Step-500 training history and audit](adamw-500.json) · [Held-out scores](../measurements.json)
 
 During updates **201–280**, IAM earned reward on **7,951 of 20,480 sampled completions (38.82%)** and AdamW on **8,973 of 20,480 (43.81%)**, a gap of **4.99 percentage points**. The gap was 3.73 points in updates 101–200. Each policy sampled its own answers at the same rollout budget and fixed LR. These are training rewards on one seed. The IAM prefix matches its evaluated step-200 checkpoint history, and AdamW’s rewards match its completed step-500 trajectory. [Per-update correct completion counts](training-completions-through-280.tsv)
 

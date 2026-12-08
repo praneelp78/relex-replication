@@ -23,3 +23,15 @@ adamw	100	200	cap_without_repetition	0	55	21	0	42
 adamw	100	200	cap_without_repetition	1	1	0	0	2
 adamw	100	200	neither	0	1131	59	49	74
 adamw	100	200	neither	1	73	61	62	2132
+input-aware-muon	200	300	heavy_repetition	0	999	63	22	128
+input-aware-muon	200	300	heavy_repetition	1	0	0	1	25
+input-aware-muon	200	300	cap_without_repetition	0	99	5	1	13
+input-aware-muon	200	300	cap_without_repetition	1	1	0	0	2
+input-aware-muon	200	300	neither	0	1160	55	43	55
+input-aware-muon	200	300	neither	1	61	43	57	2167
+adamw	200	300	heavy_repetition	0	543	82	31	556
+adamw	200	300	heavy_repetition	1	0	0	2	24
+adamw	200	300	cap_without_repetition	0	43	12	0	63
+adamw	200	300	cap_without_repetition	1	0	1	0	2
+adamw	200	300	neither	0	1109	71	47	86
+adamw	200	300	neither	1	78	57	57	2136
