@@ -42,7 +42,7 @@ At step 25, Input-Aware Muon corrected 157 base errors and introduced 157 errors
 
 ## How much did the hidden layers change on the original inputs?
 
-For each of the 196 hidden weight matrices, we measured the cumulative change from the shared base at updates 1, 40, 100, 200, 300 and 400. We held the input distribution fixed across optimizers and checkpoints using the regularized input second moment from the first GRPO update. For a matrix change `D` and input factor `L`, the probe measures `D L z` with 128 shared standard Gaussian draws `z`. The table pools squared responses across all hidden outputs before taking the square root. The cosine compares the directions of the two optimizers’ pooled layer responses. [Measurement code](../../first_step_metric.py) · [Per-layer measurements](hidden-output-displacement-by-layer.tsv)
+For each of the 196 hidden weight matrices, we measured the BF16 policy’s cumulative change from the shared base at updates 1, 40, 100, 200, 300 and 400. We held the input distribution fixed across optimizers and checkpoints using the regularized input second moment from the first GRPO update. For a matrix change `D` and input factor `L`, the probe measures `D L z` with 128 shared standard Gaussian draws `z`. The table pools squared responses across all hidden outputs before taking the square root. The cosine compares the directions of the two optimizers’ pooled layer responses. [Measurement code](../../first_step_metric.py) · [Per-layer measurements](hidden-output-displacement-by-layer.tsv)
 
 | Update | Input-Aware Muon output RMS | AdamW output RMS | AdamW / Input-Aware Muon | Response cosine |
 |---:|---:|---:|---:|---:|
@@ -68,6 +68,23 @@ Between checkpoints 300 and 400, IAM’s net hidden-weight displacement was **3.
 ![Distribution of cosines between earlier and later movement in the 196 hidden matrices of each optimizer](direction-persistence.svg)
 
 On the 5,000 held-out questions, 147 Input-Aware Muon answers changed from wrong to right between steps 40 and 100, and 142 changed from right to wrong. AdamW gained 372 and lost 124. Among errors the base had made, IAM retained 83 of the 156 repairs present at step 40 and made 72 new repairs. AdamW retained 276 of 333 and made 318 new repairs. The repair counts and alignment are observational. Attributing a particular answer change to a weight direction would require an intervention. [Answer transitions by base cohort](answer-transitions.tsv) · [Analysis code](../../rl_transitions.py)
+
+### Does the FP32 optimizer state also reverse direction?
+
+**Rounding IAM’s master weights to BF16 changed the sign of the measured alignment in two successive intervals.** IAM accumulates hidden-weight updates in FP32, then copies the rounded weights into the BF16 policy used to generate answers and compute gradients. We checked all 1,310,195,712 hidden entries at checkpoints 200, 350 and 410. Rounding each saved master to BF16 reproduced every corresponding policy weight exactly. This compares two representations of the same training run. [Optimizer implementation](../../../relex_replication/input_aware_muon.py) · [Measurement code](../../master_policy_geometry.py)
+
+| Checkpoint interval | Earlier vs. later movement, FP32 master | Earlier vs. later movement, BF16 policy | Master vs. policy movement within the interval | Matrices with negative alignment, master / policy |
+|---|---:|---:|---:|---:|
+| 200–350 | +0.404 | −0.306 | +0.058 | 0 / 105 |
+| 350–410 | +0.339 | −0.297 | +0.037 | 0 / 153 |
+
+The first two columns compare movement from the shared base to the start of the interval with movement during that interval. The third compares the FP32 and BF16 interval changes directly. All three are cosines of the changes in layer outputs on the same initial input ellipsoid, using 128 Gaussian probes per matrix. A second probe seed and an ellipsoid collected just before each interval (updates 193 and 337) preserved the sign in both intervals. Exact weight-space cosines also changed sign after rounding. An independent implementation reproduced the BF16 output norms and cosines for all 196 matrices for 200–350. [Pooled results and controls](master-policy-geometry.tsv) · [Per-matrix dot products](master-policy-geometry-by-layer.tsv) · [Aggregation code](../../summarize_master_geometry.py)
+
+![FP32 master and BF16 policy alignment on the same inputs in two GRPO intervals](master-policy-alignment.svg)
+
+During 200–350, **99.85%** of hidden master entries changed and **1.44%** of BF16 policy entries changed. During 350–410 those fractions were **99.76%** and **1.08%**. The first MLP’s gate and up matrices accounted for about 79–80% of squared master-weight movement and 93% of squared BF16 movement. On fixed inputs, those two matrices accounted for only **4.1% and 4.2%** of the master’s squared output movement but **63.0% and 63.7%** of the policy’s. Rounding therefore changes both the apparent direction and the share attributable to the first block.
+
+The BF16 policy really used these weights. The master continued in its earlier direction on this diagnostic, and a different precision during training could also change the rollouts and gradients. An effect on reward requires a matched training comparison. Before seeing update 500, we specified one more checkpoint test. For 410–500, check whether pooled FP32 alignment stays positive and BF16 alignment stays negative on both the update-1 and update-401 metrics. This is a later interval in the same seed. [Training reward and elapsed time](#reward-and-elapsed-time-over-updates-301400)
 
 ### Which matrices account for IAM’s larger weight displacement?
 
@@ -98,7 +115,7 @@ For each matrix change `D`, define `W = ‖D‖²_F`, input moment `C = LLᵀ`, 
 
 ### Does the choice of activation ellipsoid explain the reversal?
 
-IAM’s partial reversal persisted when we measured the same saved weights on three different sets of policy inputs. For each optimizer, the cosine compares movement from initialization to update 100 with movement from update 100 to 200. A negative value means that some of the later movement undid earlier movement. Each comparison pools the same 196 hidden matrices. [Aggregate measurements](metric-sensitivity.tsv) · [Per-matrix measurements](metric-sensitivity-by-layer.tsv)
+The BF16 policy’s partial reversal persisted when we measured the same saved weights on three different sets of policy inputs. For each optimizer, the cosine compares movement from initialization to update 100 with movement from update 100 to 200. A negative value means that some of the later movement undid earlier movement. Each comparison pools the same 196 hidden matrices. [Aggregate measurements](metric-sensitivity.tsv) · [Per-matrix measurements](metric-sensitivity-by-layer.tsv)
 
 | Geometry used for both intervals | IAM cosine | AdamW cosine | AdamW / IAM net distance, updates 100–200 | IAM matrices with negative dot product | AdamW matrices with negative dot product |
 |---|---:|---:|---:|---:|---:|
