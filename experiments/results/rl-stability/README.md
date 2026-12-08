@@ -50,6 +50,8 @@ The [checkpoint summary](checkpoint-summary.tsv) counts nonfinite values across 
 
 AdamW encountered a distributed communication timeout after step 104 and resumed from its native step-100 checkpoint. Input-Aware Muon encountered a communication timeout after step 184 and restarted from its native step-180 checkpoint. Both recovery launches selected NCCL host transport on their original H100 pairs and disabled vLLM custom all-reduce. The evaluated step-100 weights in both arms predate these transport changes.
 
+Input-Aware Muon replayed updates 181–184 after recovery. The two attempts produced different sampled training rewards at each of those four updates. For example, update 181 earned 40.23% reward on the interrupted branch and 42.19% on the continuation. Subsequent learning curves follow the history saved with the continuing model and count each update once.
+
 ### Numerical checks at step 30
 
 The step-30 checkpoints passed the full numerical audit in both runs. Every one of the 1,543,714,304 serialized policy weights was finite, as was every saved optimizer tensor. All 196 Input-Aware Muon activation factors had positive diagonals. Across updates 1–30, mean training reward was 37.86% with Input-Aware Muon and 38.16% with AdamW. Mean token entropy was 0.679 and 0.682, and mean estimated KL to the reference policy was 0.000246 and 0.000252. The originally attempted FP32-only factorization failed at update 17. The repaired optimizer used FP64 in two layers at that update with the original ridge. Its next refresh at update 33 completed in FP32. [Refresh records](refreshes.json).
