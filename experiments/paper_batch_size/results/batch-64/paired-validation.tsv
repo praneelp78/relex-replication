@@ -1,0 +1,4 @@
+parameter	seed	left_trial	right_trial	left_value	right_value	left_validation_loss	right_validation_loss	left_minus_right_loss
+second-moment half-life	0	b2-b64-v6-s0	t2-b64-v6-s0	732299.6875	3162278	3.821417808532715	3.758108615875244	0.0633091926574707
+second-moment half-life	1	b2-b64-v6-s1	t2-b64-v6-s1	732299.6875	3162278	3.8295605182647705	3.7600555419921875	0.06950497627258301
+peak learning rate	0	lr-b64-v3-s0	lr-b64-v6-s0	0.0007	0.00245	3.8356246948242188	3.768404722213745	0.06721997261047363

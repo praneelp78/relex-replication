@@ -48,7 +48,7 @@ At batch 4,096, one update consumes 2,097,152 tokens. An observation loses half 
 
 ![Training-loss differences for batches of 4 through 4,096 sequences](results/seed-0/second-moment-traces.svg)
 
-At this readout, **30 of 1,820 trials** had completed. They cover the 28 central grid cells at seed 0 and two repeats at seed 1. At batch 64, the central LR recipe scored 3.7684 and 3.7546 at seeds 0 and 1, and the central β₁ recipe scored 3.7613 and 3.7539. Only the seed changed within each repeated recipe. Additional seeds and LR values are pending. [First 30 full-horizon results summarized by configuration](results/first-30-loss-by-configuration.csv)
+At the first 30-trial readout, **30 of 1,820 trials** had completed. They cover the 28 central grid cells at seed 0 and two repeats at seed 1. At batch 64, the central LR recipe scored 3.7684 and 3.7546 at seeds 0 and 1, and the central β₁ recipe scored 3.7613 and 3.7539. Only the seed changed within each repeated recipe. [First 30 full-horizon results summarized by configuration](results/first-30-loss-by-configuration.csv)
 
 The first 30 took 18.42 H100-hours summed from configuration logging through final evaluation, or 1.63 trials/H100-hour. The two workers now run on separate H100s. Each batch-one trial took about 66.6 minutes, compared with about 31–39 minutes for the other batch sizes in the first 24 trials. [Durations, hyperparameters and final losses for all 30 trials](results/first-30-trials.tsv)
 
@@ -57,3 +57,11 @@ The multi-batch training-loss curves pair each training log entry at the same to
 ```sh
 python -m experiments.paper_batch_size.moment_diagnostics /path/to/figure4 experiments/paper_batch_size/results/seed-0 --seed 0
 ```
+
+## Batch 64 across seeds and learning rates
+
+At 64 sequences per update, extending the second-moment half-life from 0.73M to 3.16M tokens lowered final validation loss by **0.0633 nats/token on seed 0** (3.8214 to 3.7581) and **0.0695 on seed 1** (3.8296 to 3.7601). The shorter half-life had lower training loss over the first 24.4M tokens on both seeds. The longer half-life took the lead in the window ending at 49.8M tokens on seed 0 and 74.2M on seed 1, and retained it through the final validation. Within each seed, the two runs saw the same text in the same order. Across seeds, only the seed field changed for each recipe. [Paired validation losses](results/batch-64/paired-validation.tsv) · [Token-weighted training windows](results/batch-64/paired-training.tsv)
+
+![Training-loss differences for the two AdamW second-moment half-lives on two seeds](results/batch-64/half-life-by-seed.svg)
+
+The first peak-LR comparison at batch 64 also finished. Raising peak LR from 0.00070 to 0.00245 lowered seed-0 final validation loss from **3.8356 to 3.7684**. The higher LR had lower mean training loss in all 24 windows. Peak LR was the only resolved field that differed. This LR sweep holds second-moment half-life at 10M tokens, while the half-life sweep holds peak LR at 0.003. The effects were measured in separate recipes. Two tested LRs on one seed provide a direction for this slice of the grid. The full five-seed sweep is ongoing, with 33 of 1,820 trials complete and all 33 final losses finite at this readout. [Matched LR settings and validation losses](results/batch-64/paired-validation.tsv)
