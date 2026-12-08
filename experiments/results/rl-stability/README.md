@@ -11,8 +11,15 @@ These checkpoints come directly from training Qwen2.5-Math-1.5B. Both optimizers
 | 25 updates | 47.14% | 49.92% | 26.86% | 23.98% |
 | 40 updates | 47.32% | 51.34% | 26.50% | 21.54% |
 | 100 updates | 47.42% | 56.30% | 26.36% | 14.96% |
+| 200 updates | 50.28% | 60.08% | 23.00% | 9.84% |
 
-![Greedy accuracy on the same 5,000 MATH questions at updates 0, 10, 25, 40 and 100](held-out-accuracy.svg)
+![Greedy accuracy on the same 5,000 MATH questions through update 200](held-out-accuracy.svg)
+
+**At step 200, Input-Aware Muon scored 50.28% (2,514/5,000), up 3.14 percentage points from the shared base. AdamW scored 60.08% (3,004/5,000), up 12.94 points.** The paired 95% intervals over questions for these improvements were 2.39–3.89 and 11.81–14.07 points, respectively. AdamW alone answered 634 questions correctly and IAM alone answered 144, giving AdamW a 9.80-point lead (8.74–10.86). These intervals describe the sampled questions for this single trained pair. [Paired head-to-head results](../paired-full.tsv) · [Base comparisons](../measurements.json)
+
+Most of IAM’s improvement arrived in the second hundred updates. Compared with step 100, it gained 261 previously wrong answers and lost 118 previously correct answers, for a net gain of 143 (+2.86 points). AdamW gained 317 and lost 128, for a net gain of 189 (+3.78). The point estimate for growth in AdamW’s lead was 0.92 points. The paired interval for that growth was −0.21 to 2.05, so these questions are consistent with an unchanged lead over the second hundred updates. [Per-question transitions by cohort](answer-transitions.tsv) · [Paired changes in the lead](accuracy-gap-changes.tsv)
+
+The base had repeated heavily on 1,238 questions. By step 200 IAM had fixed 150 base errors in this group and AdamW had fixed 587, with zero regressions in either arm. This accounts for 437 of the 490 additional correct answers from AdamW. Another 49 came from the 121 questions where the base hit the token cap without heavy repetition. On the remaining 3,641 questions, the base answered 2,328 correctly, IAM answered 2,322, and AdamW answered 2,326. [Paired counts by base behavior](../paired-full.tsv)
 
 At step 100, Input-Aware Muon answered 2,371 questions correctly and AdamW answered 2,815. Relative to the shared base, Input-Aware Muon gained 0.28 percentage points (approximate paired 95% interval over questions −0.39 to 0.95), while AdamW gained 9.16 points (8.13 to 10.19). Between steps 40 and 100, Input-Aware Muon gained five net correct answers and AdamW gained 248. The step-100 head-to-head lead for AdamW was **8.88 points** (7.87 to 9.89). AdamW alone got 571 questions right and Input-Aware Muon alone got 127 right. All intervals describe question-level uncertainty for this single training seed and learning rate. [Accuracy trajectory](held-out-accuracy.tsv) · [Paired counts and intervals](../paired-full.tsv)
 
@@ -28,19 +35,24 @@ At step 25, Input-Aware Muon corrected 157 base errors and introduced 157 errors
 
 ## How much did the hidden layers change on the original inputs?
 
-For each of the 196 hidden weight matrices, we measured the cumulative change from the shared base at updates 1, 40 and 100. We held the input distribution fixed across optimizers and checkpoints using the regularized input second moment from the first GRPO update. For a matrix change `D` and input factor `L`, the probe measures `D L z` with 128 shared standard Gaussian draws `z`. The table pools squared responses across all hidden outputs before taking the square root. The cosine compares the directions of the two optimizers’ pooled layer responses. [Measurement code](../../first_step_metric.py) · [Per-layer measurements](hidden-output-displacement-by-layer.tsv)
+For each of the 196 hidden weight matrices, we measured the cumulative change from the shared base at updates 1, 40, 100 and 200. We held the input distribution fixed across optimizers and checkpoints using the regularized input second moment from the first GRPO update. For a matrix change `D` and input factor `L`, the probe measures `D L z` with 128 shared standard Gaussian draws `z`. The table pools squared responses across all hidden outputs before taking the square root. The cosine compares the directions of the two optimizers’ pooled layer responses. [Measurement code](../../first_step_metric.py) · [Per-layer measurements](hidden-output-displacement-by-layer.tsv)
 
 | Update | Input-Aware Muon output RMS | AdamW output RMS | AdamW / Input-Aware Muon | Response cosine |
 |---:|---:|---:|---:|---:|
 | 1 | 0.000000923 | 0.00000659 | 7.14× | 0.0125 |
 | 40 | 0.00000710 | 0.0000496 | 6.98× | 0.0090 |
 | 100 | 0.0000121 | 0.000106 | 8.70× | 0.0088 |
+| 200 | 0.0000192 | 0.000185 | 9.62× | 0.0114 |
 
-At update 100, AdamW changed outputs more in 193 of 196 matrices on these probes. The responses were nearly orthogonal. The learning-rate sweep can test whether larger steps produce both larger layer responses and better held-out answers. The probes measure individual linear maps on the initial ellipsoid. They exclude changes in the activations reaching later layers and in the model’s final logits. [Aggregate measurements](hidden-output-displacement.tsv)
+At both updates 100 and 200, AdamW changed outputs more in 193 of 196 matrices on these probes. The responses were nearly orthogonal. The learning-rate sweep can test whether larger steps produce both larger layer responses and better held-out answers. The probes measure individual linear maps on the initial ellipsoid. They exclude changes in the activations reaching later layers and in the model’s final logits. [Aggregate measurements](hidden-output-displacement.tsv)
 
 ### Did later updates continue in the earlier direction?
 
 We compared each optimizer’s cumulative displacement from the base through update 40 with its subsequent displacement from update 40 to update 100. Both displacements act on the same 128 probes for each of 196 matrices. Input-Aware Muon’s pooled cosine was **−0.280**, and the later displacement had a negative dot product with the earlier displacement in 155 of 196 matrices. AdamW’s pooled cosine was **+0.821** and all 196 matrix dot products were positive. The negative IAM cosine means its later movement partly reversed its earlier movement in this metric. It describes the net change over two intervals on one training trajectory. [Interval measurements](interval-output-displacement.tsv) · [Per-matrix measurements](interval-output-displacement-by-layer.tsv)
+
+From update 100 to 200 the same pattern recurred. The cosine between IAM’s new movement and its movement from the base through step 100 was **−0.299** (128 of 196 matrices negative). AdamW’s cosine was **+0.860** (all 196 positive). During these 100 updates AdamW moved hidden outputs 4.53× farther than IAM, and their interval displacements had a cosine of 0.0055. We checked the within-optimizer dot products against the three measured distances (base to interval start, base to interval end, and start to end) for every matrix. [Interval measurements](interval-output-displacement.tsv)
+
+![Distribution of cosines between earlier and later movement in the 196 hidden matrices of each optimizer](direction-persistence.svg)
 
 On the 5,000 held-out questions, 147 Input-Aware Muon answers changed from wrong to right between steps 40 and 100, and 142 changed from right to wrong. AdamW gained 372 and lost 124. Among errors the base had made, IAM retained 83 of the 156 repairs present at step 40 and made 72 new repairs. AdamW retained 276 of 333 and made 318 new repairs. The repair counts and alignment are observational. Attributing a particular answer change to a weight direction would require an intervention. [Answer transitions by base cohort](answer-transitions.tsv) · [Analysis code](../../rl_transitions.py)
 
@@ -48,7 +60,9 @@ On the 5,000 held-out questions, 147 Input-Aware Muon answers changed from wrong
 
 Through update 100, the fraction of sampled training completions earning reward was 38.42% for Input-Aware Muon and 39.55% for AdamW. At that checkpoint, the global L2 displacement from the base divided by its weight norm was 0.00003705 and 0.00003826, respectively. The displacements differ by about 3%, whereas the held-out gains differ by 8.88 percentage points. Global parameter distance alone does not explain which questions the two updates repaired. [Input-Aware Muon audit at 100](iam-100.json) · [AdamW audit at 100](adamw-100.json)
 
-Through 190 updates, Input-Aware Muon earned reward on 18,587 of 48,640 on-policy completions (38.21%). AdamW earned reward on 19,712 of 48,640 (40.53%). These totals follow the saved model histories. The latest available audits cover Input-Aware Muon at 190 and AdamW at 270. Both had finite policy weights, optimizer tensors and logged metrics. All 196 input-metric factors passed the diagonal check at 190. [Input-Aware Muon audit at 190](iam-190.json) · [AdamW audit at 270](adamw-270.json)
+Through 200 updates, IAM earned reward on 19,551 of 51,200 training completions (38.19%) and AdamW on 20,797 (40.62%). Considering only updates 101–200, the rates were 37.95% and 41.69%. The IAM step-200 native checkpoint and AdamW step-290 native checkpoint passed the full numerical audits. All 196 IAM factors had finite, positive diagonals. The matched counts use each saved policy’s training history through 200. [IAM audit](iam-200.json) · [AdamW audit](adamw-290.json)
+
+Through 190 updates, Input-Aware Muon earned reward on 18,587 of 48,640 on-policy completions (38.21%). AdamW earned reward on 19,712 of 48,640 (40.53%). These totals follow the saved model histories. Earlier audits covered Input-Aware Muon at 190 and AdamW at 270. Both had finite policy weights, optimizer tensors and logged metrics. All 196 input-metric factors passed the diagonal check at 190. [Input-Aware Muon audit at 190](iam-190.json) · [AdamW audit at 270](adamw-270.json)
 
 Across the first 180 updates, Input-Aware Muon earned reward on 17,619 of 46,080 sampled completions (38.24%) and AdamW on 18,666 (40.51%). Through step 150, the corresponding totals were 14,765 and 15,497 out of 38,400 (38.45% and 40.36%). Each policy generated its own training completions. Both step-180 checkpoints had finite policy weights, optimizer entries and logged metrics. All 196 Input-Aware Muon factors had positive diagonals. The global L2 weight displacement from the base, divided by the base weight norm, was 0.00005598 for Input-Aware Muon and 0.00005867 for AdamW. [Input-Aware Muon audit](iam-180.json) · [AdamW audit](adamw-180.json) · [Matched rewards through step 40](paired-40/README.md)
 
@@ -58,7 +72,7 @@ The [checkpoint summary](checkpoint-summary.tsv) counts nonfinite values across 
 
 AdamW encountered a distributed communication timeout after step 104 and resumed from its native step-100 checkpoint. Input-Aware Muon encountered a communication timeout after step 184 and restarted from its native step-180 checkpoint. Both recovery launches selected NCCL host transport on their original H100 pairs and disabled vLLM custom all-reduce. The evaluated step-100 weights in both arms predate these transport changes.
 
-Input-Aware Muon replayed updates 181–184 after recovery. The two attempts produced different sampled training rewards at each of those four updates. For example, update 181 earned 40.23% reward on the interrupted branch and 42.19% on the continuation. Subsequent learning curves follow the history saved with the continuing model and count each update once. This trainer reached update 195 before its Slurm allocation ended. The step-190 native checkpoint, including optimizer state and both ranks’ random-number states, was copied to shared storage and verified by SHA-256. The reward curve ends at that checkpoint.
+Input-Aware Muon replayed updates 181–184 after recovery. The two attempts produced different sampled training rewards at each of those four updates. For example, update 181 earned 40.23% reward on the interrupted branch and 42.19% on the continuation. Subsequent learning curves follow the history saved with the continuing model and count each update once. This trainer reached update 195 before its Slurm allocation ended. The step-190 native checkpoint, including optimizer state and both ranks’ random-number states, was copied to shared storage and verified by SHA-256. IAM then resumed from 190 on another H100 pair and saved native and inference checkpoints at 200. Updates 191–195 were replayed. The reward curve includes only the branch that produced the evaluated checkpoint. AdamW’s step-200 model predates a later timeout while gathering training rewards after update 296.
 
 ### Numerical checks at step 30
 

@@ -7,7 +7,7 @@ hidden update's activation-space RMS gave 34.86% with Input-Aware Muon.
 At 1,000×, 83 AdamW answers and 1,266 Input-Aware Muon answers showed heavy
 repetition. RMS matching raised the latter count to 2,166.
 
-After 100 ordinary GRPO updates, Input-Aware Muon scored 47.42% on MATH and AdamW scored 56.30%, from a shared 47.14% base. AdamW’s lead grew from 4.02 percentage points at step 40 to 8.88 at step 100. Of the 444 additional questions AdamW answered correctly at step 100, 378 came from the group where the base model repeated itself heavily. This comparison uses one training seed and a shared learning rate of 0.000001. Both runs target 500 updates. [Ordinary GRPO comparison](rl-stability/README.md#greedy-held-out-accuracy)
+After 200 ordinary GRPO updates, Input-Aware Muon scored 50.28% on MATH and AdamW scored 60.08%, from a shared 47.14% base. IAM gained 2.86 points during updates 101–200 after gaining 0.28 through update 100. AdamW led by 9.80 points at step 200 (paired 95% interval over questions 8.74–10.86). Of its 490 additional correct answers, 486 came from questions where the base repeated heavily or hit its output cap. The two policies used one training seed and a shared learning rate of 0.000001. [Ordinary GRPO comparison](rl-stability/README.md#greedy-held-out-accuracy)
 
 These measurements cover GRPO post-training on Qwen2.5-Math-1.5B. Two H100 PCIe GPUs produced each prefix with 256 completions per update. One H100 evaluated each checkpoint on the full 5,000-question MATH test set. The first update of both optimizer runs had a reported gradient norm of 5.906 and a mean reward of 0.457. The two-update AdamW control kept the 500-update training and learning-rate horizon.
 
