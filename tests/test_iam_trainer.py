@@ -1,4 +1,5 @@
 """Two real TRL updates with a deterministic offline rollout fixture and tiny Qwen2."""
+import json
 import pytest
 import torch
 from datasets import Dataset
@@ -33,7 +34,7 @@ def test_trl_checkpointed_updates(tmp_path, checkpointing):
                      logging_steps=1, disable_tqdm=True)
     cls, callback = build_trainer_class({1, 2}, tmp_path / "trajectory", {}, {"refresh": 1, "damping": 1e-3,
                                                                   "cpu_state": checkpointing}, stop_after=2,
-                                        extra_resume_steps=frozenset({2}))
+                                        extra_resume_steps=frozenset({2}), record_checkpoint_time=True)
     trainer = cls(model=model, processing_class=tok, args=cfg, reward_funcs=reward, rollout_func=rollout,
                   train_dataset=Dataset.from_dict({"prompt": ["q"] * 4}), callbacks=[callback()])
     result = trainer.train()
@@ -44,7 +45,9 @@ def test_trl_checkpointed_updates(tmp_path, checkpointing):
     assert (tmp_path / "trajectory/global_step_2/model.safetensors").is_file()
     assert (tmp_path / "resume/checkpoint-2/optimizer.pt").is_file()
     resumed = cls(model=Qwen2ForCausalLM(model.config), processing_class=tok, args=cfg,
-                  reward_funcs=reward, rollout_func=rollout, train_dataset=trainer.train_dataset)
+                  reward_funcs=reward, rollout_func=rollout, train_dataset=trainer.train_dataset, callbacks=[callback()])
     resumed.train(resume_from_checkpoint=str(tmp_path / "resume/checkpoint-2"))
     assert resumed.state.global_step == 3
     assert all(g["step_index"] == 3 for g in resumed.iam.param_groups)
+    clock = tmp_path / "checkpoint-times"
+    assert 0 < json.loads((clock / "2.json").read_text()) < json.loads((clock / "3.json").read_text())

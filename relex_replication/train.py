@@ -15,6 +15,7 @@ import argparse
 import json
 import multiprocessing
 import os
+import time
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from pathlib import Path
@@ -157,7 +158,8 @@ def install_completion_caps(trainer, requested: int, context: int, prompt_limit:
 
 
 def build_trainer_class(snapshot_steps: set[int], trajectory: Path, data: Mapping, iam: dict | None = None,
-                        stop_after: int | None = None, extra_resume_steps: frozenset[int] = frozenset()):
+                        stop_after: int | None = None, extra_resume_steps: frozenset[int] = frozenset(),
+                        record_checkpoint_time: bool = False):
     from transformers import TrainerCallback
     from trl import GRPOTrainer
 
@@ -221,6 +223,26 @@ def build_trainer_class(snapshot_steps: set[int], trajectory: Path, data: Mappin
                 super()._save_checkpoint(model, trial)
 
     class SaveAtSnapshots(TrainerCallback):
+        def on_train_begin(self, args, state, control, **_):
+            if record_checkpoint_time and state.is_world_process_zero:
+                self.clock_dir = trajectory.parent / "checkpoint-times"
+                self.clock_dir.mkdir(parents=True, exist_ok=True)
+                previous = self.clock_dir / f"{state.global_step}.json"
+                self.elapsed = json.loads(previous.read_text()) if state.global_step else 0.
+                self.started = time.monotonic()
+
+        def on_save(self, args, state, control, **_):
+            if not record_checkpoint_time:
+                return
+            if torch.distributed.is_initialized():
+                torch.distributed.barrier()
+            if state.is_world_process_zero:
+                elapsed = self.elapsed + time.monotonic() - self.started
+                path = self.clock_dir / f"{state.global_step}.json"
+                tmp = path.with_suffix(".tmp")
+                tmp.write_text(json.dumps(elapsed) + "\n")
+                tmp.replace(path)
+
         def on_step_end(self, args, state, control, **_):
             if state.global_step in snapshot_steps or state.global_step in extra_resume_steps:
                 control.should_save = True
@@ -293,7 +315,7 @@ def main(argv: list[str] | None = None) -> None:
     )
     trainer_class, callback_class = build_trainer_class(
         parse_steps(training["snapshot_steps"]), args.output / "trajectory", data, iam, args.stop_after,
-        frozenset(args.extra_resume_step))
+        frozenset(args.extra_resume_step), record_checkpoint_time=training.get("record_checkpoint_time", False))
     with without_fused_allreduce_rms():
         trainer = trainer_class(
             model=str(base_path),

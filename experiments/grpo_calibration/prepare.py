@@ -69,7 +69,7 @@ def recipe(base, fit, eval_set, prompts, rate, seed, budget):
     if any(n % per_step for n in milestones):
         raise ValueError("Milestones must align across batch sizes")
     c["data"].update(train=fit, test=eval_set)
-    c["training"].update(world_size=2, completions_per_update=per_step,
+    c["training"].update(world_size=2, completions_per_update=per_step, record_checkpoint_time=True,
                          snapshot_steps=",".join(str(n // per_step) for n in milestones))
     c["training"]["grpo"].update(max_steps=steps, generation_batch_size=per_step, num_generations=GENERATIONS,
                                  learning_rate=rate, seed=seed, data_seed=seed, save_total_limit=2,
@@ -77,14 +77,14 @@ def recipe(base, fit, eval_set, prompts, rate, seed, budget):
     return c
 
 
-def prepare(out):
+def prepare(out, rates=RATES):
     out.mkdir(parents=True, exist_ok=True)
     base = load_config(DEFAULT_CONFIG)
     splits = split_rows(base, out)
     cells = []
     for arm in ARMS:
         for prompts in PROMPTS:
-            for rate in RATES:
+            for rate in rates:
                 name = f"{arm}-p{prompts}-lr{rate:g}"
                 cfg = recipe(base, splits["fit"], splits["dev"], prompts, rate, 1, PILOT_COMPLETIONS)
                 (out / f"{name}.json").write_text(json.dumps(cfg, indent=2) + "\n")
@@ -100,5 +100,10 @@ def prepare(out):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    manifest = prepare(parser.parse_args().output.resolve())
+    parser.add_argument("--add-lr", type=float, action="append", default=[], help="add the same rate for both optimizers")
+    args = parser.parse_args()
+    rates = sorted(set(RATES).union(args.add_lr))
+    if any(not 0 < rate < float("inf") for rate in rates):
+        parser.error("Learning rates must be positive and finite")
+    manifest = prepare(args.output.resolve(), rates)
     print({name: spec["rows"] for name, spec in manifest["data"].items()}, len(manifest["cells"]), "pilot recipes")

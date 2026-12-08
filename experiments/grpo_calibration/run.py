@@ -4,6 +4,7 @@ import csv
 import json
 import math
 import subprocess
+import tempfile
 import sys
 from pathlib import Path
 
@@ -35,7 +36,9 @@ def select(plan, evidence):
         if evaluated["config"] != cfg:
             raise ValueError(f"Evaluation belongs to another pilot: {path}")
         ranking.append(dict(cell, correct=score))
-    if len(ranking) != 16 or len({c["name"] for c in ranking}) != len(ranking):
+    rates = {c["lr"] for c in ranking}
+    expected_cells = len(ARMS) * len(PROMPTS) * len(rates)
+    if len(rates) < 4 or len(ranking) != expected_cells or len({c["name"] for c in ranking}) != expected_cells:
         raise ValueError("Incomplete pilot grid")
     winners = []
     base = load_config(DEFAULT_CONFIG)
@@ -43,7 +46,7 @@ def select(plan, evidence):
     for arm in ARMS:
         for prompts in PROMPTS:
             candidates = [c for c in ranking if (c["arm"], c["prompts"]) == (arm, prompts)]
-            if len(candidates) != 4:
+            if {c["lr"] for c in candidates} != rates:
                 raise ValueError(f"Incomplete LR search for {arm}, {prompts} prompts")
             best = max(candidates, key=lambda c: (c["correct"], -c["lr"]))
             winners.append(best)
@@ -71,10 +74,20 @@ def run(plan, evidence, scratch, phase, name):
     final = saved / f"checkpoint-{steps}" / "trainer_state.json"
     out = evidence / name
     out.mkdir(parents=True, exist_ok=True)
+    clock = run_dir / "checkpoint-times"
     checkpoints = sorted((p for p in saved.glob("checkpoint-*") if (p / "trainer_state.json").is_file()
-                          and (p / "optimizer.pt").is_file() and (p / "scheduler.pt").is_file()),
+                          and (p / "optimizer.pt").is_file() and (p / "scheduler.pt").is_file()
+                          and (clock / (p.name.split("-")[1] + ".json")).is_file()),
                          key=lambda p: int(p.name.split("-")[1]))
-    if not final.is_file():
+    if not (final.is_file() and (clock / f"{steps}.json").is_file()):
+        if not checkpoints and (run_dir / "run.json").is_file():
+            # An interruption before the first complete save can leave a trajectory.
+            # Preserve that attempt before letting the trainer initialize a fresh path.
+            attempts = scratch / "interrupted"
+            attempts.mkdir(exist_ok=True)
+            dest = Path(tempfile.mkdtemp(prefix=f"{name}-", dir=attempts))
+            run_dir.rename(dest / "run")
+
         cmd = ["accelerate", "launch", "--multi_gpu", "--num_processes", "2", "--num_machines", "1",
                "--main_process_port", "0", "--mixed_precision", "bf16", "--dynamo_backend", "no",
                "-m", "relex_replication.train", "--config", str(path), "--optimizer", cell["arm"],
@@ -89,7 +102,6 @@ def run(plan, evidence, scratch, phase, name):
     (out / "history.json").write_text(json.dumps(train, allow_nan=False) + "\n")
     per_step = cfg["training"]["completions_per_update"]
     sample_tokens = 0
-    seconds = 0.
     milestones = []
     snapshot_steps = parse_steps(cfg["training"]["snapshot_steps"])
     for row in train:
@@ -98,10 +110,12 @@ def run(plan, evidence, scratch, phase, name):
         if not math.isclose(length, round(length), rel_tol=0., abs_tol=1e-3):
             raise ValueError(f"Completion token count is inconsistent at update {row['step']}")
         sample_tokens += round(length)
-        seconds += row["step_time"]
         step = row["step"]
         if step not in snapshot_steps:
             continue
+        seconds = json.loads((run_dir / "checkpoint-times" / f"{step}.json").read_text())
+        if not math.isfinite(seconds) or seconds <= 0:
+            raise ValueError(f"Invalid training duration at update {step}")
         target = out / f"step-{step}"
         subprocess.run([sys.executable, "-m", "relex_replication.evaluate", "--config", str(path),
                         "--model", str(run_dir / "trajectory" / f"global_step_{step}"), "--output", str(target)],
@@ -110,7 +124,7 @@ def run(plan, evidence, scratch, phase, name):
         milestones.append([step, step * per_step, sample_tokens, 2 * seconds / 3600, correct, expected, correct / expected])
     with (out / "curve.tmp").open("w", newline="") as stream:
         w = csv.writer(stream, delimiter="\t", lineterminator="\n")
-        w.writerow(["steps", "completions", "generated_tokens", "training_step_gpu_hours", "correct", "questions", "accuracy"])
+        w.writerow(["steps", "completions", "generated_tokens", "training_gpu_hours", "correct", "questions", "accuracy"])
         w.writerows(milestones)
     (out / "curve.tmp").replace(out / "curve.tsv")
 

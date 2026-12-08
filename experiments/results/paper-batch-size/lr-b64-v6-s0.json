@@ -1,0 +1,16 @@
+{
+  "trial": "lr-b64-v6-s0",
+  "axis": "lr",
+  "seed": 0,
+  "batch_size": 64,
+  "peak_learning_rate": 0.00245,
+  "beta1": 0.8926459635888507,
+  "beta2": 0.99773127277945,
+  "second_moment_half_life_tokens": 10000000,
+  "sequence_length": 512,
+  "train_tokens_seen": 598278144,
+  "steps": 18258,
+  "eval_loss": 3.768404722213745,
+  "status": "complete",
+  "upstream": "3558304a0a3e97c616ec3dfedae155fb6b937ba7"
+}
