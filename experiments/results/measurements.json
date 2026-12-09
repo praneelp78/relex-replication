@@ -3596,6 +3596,460 @@
         }
       }
     },
+    "4b-kk": {
+      "input-aware-muon": {
+        "alpha-1": {
+          "summary": {
+            "env": "kk",
+            "questions": 498,
+            "correct": 34,
+            "accuracy": 0.06827309236947791,
+            "cap_hit_rate": 0.09236947791164658,
+            "mean_output_tokens": 719.35140562249,
+            "format_failures": 319
+          },
+          "paired_against_base": {
+            "heavy_repetition": {
+              "questions": 51,
+              "base_failures": 51,
+              "repairs": 3,
+              "regressions": 0,
+              "net": 3,
+              "repairs_target_heavy_repetition": 0,
+              "repairs_target_cap_hit": 0
+            },
+            "cap_without_repetition": {
+              "questions": 2,
+              "base_failures": 2,
+              "repairs": 0,
+              "regressions": 0,
+              "net": 0,
+              "repairs_target_heavy_repetition": 0,
+              "repairs_target_cap_hit": 0
+            },
+            "neither": {
+              "questions": 445,
+              "base_failures": 418,
+              "repairs": 13,
+              "regressions": 9,
+              "net": 4,
+              "repairs_target_heavy_repetition": 0,
+              "repairs_target_cap_hit": 0
+            },
+            "total": {
+              "questions": 498,
+              "base_failures": 471,
+              "repairs": 16,
+              "regressions": 9,
+              "net": 7,
+              "repairs_target_heavy_repetition": 0,
+              "repairs_target_cap_hit": 0
+            }
+          },
+          "model": {
+            "files": {
+              "config.json": "304b2545a258d35620f1d4bf46940c0471d9baa00715ff8e77f84c2fca5057c1",
+              "generation_config.json": "8c970692323e3ea0e9b8b0a4dca79388d31226e41f83c9fd6014804280ebf6e8",
+              "model-00001-of-00003.safetensors": "97a0276344b71bbc50872742f3f4dbe1ae85559c021ddafd7d32cf838732af86",
+              "model-00002-of-00003.safetensors": "271c41ee66472e12788fa9555975971055a7d8bc38c170265cd7376a3ff97f04",
+              "model-00003-of-00003.safetensors": "bfc0c52f3eeb4c2bba2e6f5c2c2e1876890a079498f8741de34fa2d2cf9bab61",
+              "model.safetensors.index.json": "d6c42883a895dfef5b0080ed2116a1bcd764f558406b98923d675978a1abf29c",
+              "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+              "tokenizer_config.json": "3c04ed3ca964ea2f6b2b5faf0dc4d31aec1cb1e8b4bcf63f402d295046b422b5",
+              "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+            }
+          }
+        },
+        "alpha-10": {
+          "summary": {
+            "env": "kk",
+            "questions": 498,
+            "correct": 25,
+            "accuracy": 0.050200803212851405,
+            "cap_hit_rate": 0.08433734939759036,
+            "mean_output_tokens": 704.4116465863453,
+            "format_failures": 308
+          },
+          "paired_against_base": {
+            "heavy_repetition": {
+              "questions": 51,
+              "base_failures": 51,
+              "repairs": 1,
+              "regressions": 0,
+              "net": 1,
+              "repairs_target_heavy_repetition": 0,
+              "repairs_target_cap_hit": 0
+            },
+            "cap_without_repetition": {
+              "questions": 2,
+              "base_failures": 2,
+              "repairs": 0,
+              "regressions": 0,
+              "net": 0,
+              "repairs_target_heavy_repetition": 0,
+              "repairs_target_cap_hit": 0
+            },
+            "neither": {
+              "questions": 445,
+              "base_failures": 418,
+              "repairs": 10,
+              "regressions": 13,
+              "net": -3,
+              "repairs_target_heavy_repetition": 0,
+              "repairs_target_cap_hit": 0
+            },
+            "total": {
+              "questions": 498,
+              "base_failures": 471,
+              "repairs": 11,
+              "regressions": 13,
+              "net": -2,
+              "repairs_target_heavy_repetition": 0,
+              "repairs_target_cap_hit": 0
+            }
+          },
+          "model": {
+            "files": {
+              "config.json": "304b2545a258d35620f1d4bf46940c0471d9baa00715ff8e77f84c2fca5057c1",
+              "generation_config.json": "8c970692323e3ea0e9b8b0a4dca79388d31226e41f83c9fd6014804280ebf6e8",
+              "model-00001-of-00003.safetensors": "9246df17639ec13bc02c3872a4cc9028816c99f1d671e45f2fff106d14585aa1",
+              "model-00002-of-00003.safetensors": "f31909fa38c81aa223585f2780814ee87ed35eba69b1e33821f9ce24a4ad00df",
+              "model-00003-of-00003.safetensors": "3a9b359feee392a58b114854543a50d2edb5e3f28166547b8022b26679038c4b",
+              "model.safetensors.index.json": "d6c42883a895dfef5b0080ed2116a1bcd764f558406b98923d675978a1abf29c",
+              "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+              "tokenizer_config.json": "3c04ed3ca964ea2f6b2b5faf0dc4d31aec1cb1e8b4bcf63f402d295046b422b5",
+              "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+            }
+          }
+        },
+        "alpha-3": {
+          "summary": {
+            "env": "kk",
+            "questions": 498,
+            "correct": 23,
+            "accuracy": 0.04618473895582329,
+            "cap_hit_rate": 0.11646586345381527,
+            "mean_output_tokens": 747.4277108433735,
+            "format_failures": 316
+          },
+          "paired_against_base": {
+            "heavy_repetition": {
+              "questions": 51,
+              "base_failures": 51,
+              "repairs": 4,
+              "regressions": 0,
+              "net": 4,
+              "repairs_target_heavy_repetition": 0,
+              "repairs_target_cap_hit": 0
+            },
+            "cap_without_repetition": {
+              "questions": 2,
+              "base_failures": 2,
+              "repairs": 0,
+              "regressions": 0,
+              "net": 0,
+              "repairs_target_heavy_repetition": 0,
+              "repairs_target_cap_hit": 0
+            },
+            "neither": {
+              "questions": 445,
+              "base_failures": 418,
+              "repairs": 6,
+              "regressions": 14,
+              "net": -8,
+              "repairs_target_heavy_repetition": 0,
+              "repairs_target_cap_hit": 0
+            },
+            "total": {
+              "questions": 498,
+              "base_failures": 471,
+              "repairs": 10,
+              "regressions": 14,
+              "net": -4,
+              "repairs_target_heavy_repetition": 0,
+              "repairs_target_cap_hit": 0
+            }
+          },
+          "model": {
+            "files": {
+              "config.json": "304b2545a258d35620f1d4bf46940c0471d9baa00715ff8e77f84c2fca5057c1",
+              "generation_config.json": "8c970692323e3ea0e9b8b0a4dca79388d31226e41f83c9fd6014804280ebf6e8",
+              "model-00001-of-00003.safetensors": "9a97db237a3abf805fa19454e59f14beb65aacfd522c18a663337a77f004e862",
+              "model-00002-of-00003.safetensors": "0301b0f450d74882796050cd57636f1a3a4dfbcd94f2d81e9699f8de1a6a9be6",
+              "model-00003-of-00003.safetensors": "1458da7a6fc3714cd48df1fc6cfdf32f06ce3e459268462437a91566f836aaf2",
+              "model.safetensors.index.json": "d6c42883a895dfef5b0080ed2116a1bcd764f558406b98923d675978a1abf29c",
+              "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+              "tokenizer_config.json": "3c04ed3ca964ea2f6b2b5faf0dc4d31aec1cb1e8b4bcf63f402d295046b422b5",
+              "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+            }
+          }
+        },
+        "alpha-30": {
+          "summary": {
+            "env": "kk",
+            "questions": 498,
+            "correct": 30,
+            "accuracy": 0.060240963855421686,
+            "cap_hit_rate": 0.08634538152610442,
+            "mean_output_tokens": 723.5763052208836,
+            "format_failures": 303
+          },
+          "paired_against_base": {
+            "heavy_repetition": {
+              "questions": 51,
+              "base_failures": 51,
+              "repairs": 4,
+              "regressions": 0,
+              "net": 4,
+              "repairs_target_heavy_repetition": 0,
+              "repairs_target_cap_hit": 0
+            },
+            "cap_without_repetition": {
+              "questions": 2,
+              "base_failures": 2,
+              "repairs": 0,
+              "regressions": 0,
+              "net": 0,
+              "repairs_target_heavy_repetition": 0,
+              "repairs_target_cap_hit": 0
+            },
+            "neither": {
+              "questions": 445,
+              "base_failures": 418,
+              "repairs": 8,
+              "regressions": 9,
+              "net": -1,
+              "repairs_target_heavy_repetition": 0,
+              "repairs_target_cap_hit": 0
+            },
+            "total": {
+              "questions": 498,
+              "base_failures": 471,
+              "repairs": 12,
+              "regressions": 9,
+              "net": 3,
+              "repairs_target_heavy_repetition": 0,
+              "repairs_target_cap_hit": 0
+            }
+          },
+          "model": {
+            "files": {
+              "config.json": "304b2545a258d35620f1d4bf46940c0471d9baa00715ff8e77f84c2fca5057c1",
+              "generation_config.json": "8c970692323e3ea0e9b8b0a4dca79388d31226e41f83c9fd6014804280ebf6e8",
+              "model-00001-of-00003.safetensors": "63354ebc5e0cb59621c291aac78816cb65438e2d43eff54710ae082542d38bd6",
+              "model-00002-of-00003.safetensors": "f80e63e93969bfbf252e14a2703936a50b4b7595345d4a6cd6005445b7146d24",
+              "model-00003-of-00003.safetensors": "b117d76955f01db957c80a298940752b1252e27195e92d2ca3a874daefa1934c",
+              "model.safetensors.index.json": "d6c42883a895dfef5b0080ed2116a1bcd764f558406b98923d675978a1abf29c",
+              "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+              "tokenizer_config.json": "3c04ed3ca964ea2f6b2b5faf0dc4d31aec1cb1e8b4bcf63f402d295046b422b5",
+              "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+            }
+          }
+        },
+        "alpha-300": {
+          "summary": {
+            "env": "kk",
+            "questions": 498,
+            "correct": 26,
+            "accuracy": 0.05220883534136546,
+            "cap_hit_rate": 0.0783132530120482,
+            "mean_output_tokens": 666.0301204819277,
+            "format_failures": 304
+          },
+          "paired_against_base": {
+            "heavy_repetition": {
+              "questions": 51,
+              "base_failures": 51,
+              "repairs": 4,
+              "regressions": 0,
+              "net": 4,
+              "repairs_target_heavy_repetition": 0,
+              "repairs_target_cap_hit": 0
+            },
+            "cap_without_repetition": {
+              "questions": 2,
+              "base_failures": 2,
+              "repairs": 0,
+              "regressions": 0,
+              "net": 0,
+              "repairs_target_heavy_repetition": 0,
+              "repairs_target_cap_hit": 0
+            },
+            "neither": {
+              "questions": 445,
+              "base_failures": 418,
+              "repairs": 9,
+              "regressions": 14,
+              "net": -5,
+              "repairs_target_heavy_repetition": 0,
+              "repairs_target_cap_hit": 0
+            },
+            "total": {
+              "questions": 498,
+              "base_failures": 471,
+              "repairs": 13,
+              "regressions": 14,
+              "net": -1,
+              "repairs_target_heavy_repetition": 0,
+              "repairs_target_cap_hit": 0
+            }
+          },
+          "model": {
+            "files": {
+              "config.json": "304b2545a258d35620f1d4bf46940c0471d9baa00715ff8e77f84c2fca5057c1",
+              "generation_config.json": "8c970692323e3ea0e9b8b0a4dca79388d31226e41f83c9fd6014804280ebf6e8",
+              "model-00001-of-00003.safetensors": "1fe9233e98cc5931ea5398c63542e8da77eb6257d4f78b3389b965fb7401b845",
+              "model-00002-of-00003.safetensors": "27c7dac9e05edd81df70651bdeb4928322740544fbe8fa65a3087d6eb53d3e40",
+              "model-00003-of-00003.safetensors": "d405b300b0f228aedf8c3c2a5985e7d19b8111f1a840757775ed2264c88ee593",
+              "model.safetensors.index.json": "d6c42883a895dfef5b0080ed2116a1bcd764f558406b98923d675978a1abf29c",
+              "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+              "tokenizer_config.json": "3c04ed3ca964ea2f6b2b5faf0dc4d31aec1cb1e8b4bcf63f402d295046b422b5",
+              "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+            }
+          }
+        },
+        "base": {
+          "summary": {
+            "env": "kk",
+            "questions": 498,
+            "correct": 27,
+            "accuracy": 0.05421686746987952,
+            "cap_hit_rate": 0.10642570281124498,
+            "mean_output_tokens": 754.4638554216867,
+            "format_failures": 311
+          },
+          "model": {
+            "files": {
+              "config.json": "304b2545a258d35620f1d4bf46940c0471d9baa00715ff8e77f84c2fca5057c1",
+              "generation_config.json": "8c970692323e3ea0e9b8b0a4dca79388d31226e41f83c9fd6014804280ebf6e8",
+              "model-00001-of-00003.safetensors": "4c807e2503d68ae373d508689d00a41f4b33f33c2536da97ab81a20caddc1241",
+              "model-00002-of-00003.safetensors": "f4707585548b2fc75a6b1d732e8465c62040a8699903c32850781beeb9b27826",
+              "model-00003-of-00003.safetensors": "c7b1aa8fb672de2e00423c99876926022e50b18d4f0d140670788510a27f9965",
+              "model.safetensors.index.json": "d6c42883a895dfef5b0080ed2116a1bcd764f558406b98923d675978a1abf29c",
+              "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+              "tokenizer_config.json": "3c04ed3ca964ea2f6b2b5faf0dc4d31aec1cb1e8b4bcf63f402d295046b422b5",
+              "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+            }
+          }
+        },
+        "raw-500": {
+          "summary": {
+            "env": "kk",
+            "questions": 498,
+            "correct": 74,
+            "accuracy": 0.14859437751004015,
+            "cap_hit_rate": 0.002008032128514056,
+            "mean_output_tokens": 58.16064257028113,
+            "format_failures": 1
+          },
+          "paired_against_base": {
+            "heavy_repetition": {
+              "questions": 51,
+              "base_failures": 51,
+              "repairs": 5,
+              "regressions": 0,
+              "net": 5,
+              "repairs_target_heavy_repetition": 0,
+              "repairs_target_cap_hit": 0
+            },
+            "cap_without_repetition": {
+              "questions": 2,
+              "base_failures": 2,
+              "repairs": 0,
+              "regressions": 0,
+              "net": 0,
+              "repairs_target_heavy_repetition": 0,
+              "repairs_target_cap_hit": 0
+            },
+            "neither": {
+              "questions": 445,
+              "base_failures": 418,
+              "repairs": 56,
+              "regressions": 14,
+              "net": 42,
+              "repairs_target_heavy_repetition": 0,
+              "repairs_target_cap_hit": 0
+            },
+            "total": {
+              "questions": 498,
+              "base_failures": 471,
+              "repairs": 61,
+              "regressions": 14,
+              "net": 47,
+              "repairs_target_heavy_repetition": 0,
+              "repairs_target_cap_hit": 0
+            }
+          },
+          "model": {
+            "files": {
+              "config.json": "9ad311b19bc4dff5f7875725f7612987142b5c1a32ec80ee35732032f4034ded",
+              "generation_config.json": "0285364c6936da0b970f060bac91674c98061dbeac4b101c72546db554409f30",
+              "model.safetensors": "bb1854e103e7ed176513bc9206282cd9879914319c64ff414faf7c05b9df5d46",
+              "tokenizer.json": "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506",
+              "tokenizer_config.json": "cbea7bca9904d56693d2226b00fd564e3be053609d1e50f8f1885510f0f6e790"
+            }
+          }
+        },
+        "raw-75": {
+          "summary": {
+            "env": "kk",
+            "questions": 498,
+            "correct": 23,
+            "accuracy": 0.04618473895582329,
+            "cap_hit_rate": 0.08032128514056225,
+            "mean_output_tokens": 693.5020080321285,
+            "format_failures": 308
+          },
+          "paired_against_base": {
+            "heavy_repetition": {
+              "questions": 51,
+              "base_failures": 51,
+              "repairs": 3,
+              "regressions": 0,
+              "net": 3,
+              "repairs_target_heavy_repetition": 0,
+              "repairs_target_cap_hit": 0
+            },
+            "cap_without_repetition": {
+              "questions": 2,
+              "base_failures": 2,
+              "repairs": 0,
+              "regressions": 0,
+              "net": 0,
+              "repairs_target_heavy_repetition": 0,
+              "repairs_target_cap_hit": 0
+            },
+            "neither": {
+              "questions": 445,
+              "base_failures": 418,
+              "repairs": 7,
+              "regressions": 14,
+              "net": -7,
+              "repairs_target_heavy_repetition": 0,
+              "repairs_target_cap_hit": 0
+            },
+            "total": {
+              "questions": 498,
+              "base_failures": 471,
+              "repairs": 10,
+              "regressions": 14,
+              "net": -4,
+              "repairs_target_heavy_repetition": 0,
+              "repairs_target_cap_hit": 0
+            }
+          },
+          "model": {
+            "files": {
+              "config.json": "9ad311b19bc4dff5f7875725f7612987142b5c1a32ec80ee35732032f4034ded",
+              "generation_config.json": "0285364c6936da0b970f060bac91674c98061dbeac4b101c72546db554409f30",
+              "model.safetensors": "158b2189bdfb43a570333892f16fc2ceb73129bdae406ab92137f4f00dcebf3f",
+              "tokenizer.json": "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506",
+              "tokenizer_config.json": "cbea7bca9904d56693d2226b00fd564e3be053609d1e50f8f1885510f0f6e790"
+            }
+          }
+        }
+      }
+    },
     "4b-fc": {
       "shared": {
         "base": {

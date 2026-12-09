@@ -23,7 +23,14 @@ def count_nonfinite(tensor):
 def audit(run, step):
     checkpoint = run / 'resume' / f'checkpoint-{step}'
     trainer = json.loads((checkpoint / 'trainer_state.json').read_text())
-    history = [{k: row[k] for k in ('step', *METRICS)} for row in trainer['log_history'] if 'grad_norm' in row]
+    steps = [row for row in trainer['log_history'] if 'grad_norm' in row]
+    metrics = METRICS
+    if steps and all('kl' not in row for row in steps):
+        config = json.loads((run / 'run.json').read_text())['config']['training']['grpo']
+        if config['beta'] != 0:
+            raise ValueError('Expected KL metrics when the KL penalty is active')
+        metrics = tuple(key for key in METRICS if key != 'kl')
+    history = [{k: row[k] for k in ('step', *metrics)} for row in steps]
     if trainer['global_step'] != step or [row['step'] for row in history] != list(range(1, step + 1)):
         raise ValueError('Expected a complete per-update training history through the requested checkpoint')
     base, trained = TensorStore(run / 'base_model'), TensorStore(checkpoint)
@@ -57,7 +64,7 @@ def audit(run, step):
                         invalid_diagonals += 1
                     else:
                         min_diagonal = value if min_diagonal is None else min(min_diagonal, value)
-    bad_metrics = [[row['step'], key] for row in history for key in METRICS if not math.isfinite(row[key])]
+    bad_metrics = [[row['step'], key] for row in history for key in metrics if not math.isfinite(row[key])]
     for bad_step, key in bad_metrics:
         history[bad_step - 1][key] = None
     return {'step': step, 'model_tensors': len(trained.names), 'model_elements': elements,

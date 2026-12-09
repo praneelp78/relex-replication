@@ -34,6 +34,24 @@ def test_rl_audit_reports_checkpoint_and_training_failures(tmp_path, broken):
     assert result['relative_weight_displacement'] == expected
 
 
+def test_kl_metric_is_optional_only_with_zero_kl_penalty(tmp_path):
+    ckpt = tmp_path / 'resume/checkpoint-1'
+    ckpt.mkdir(parents=True)
+    base = tmp_path / 'base_model'
+    base.mkdir()
+    for folder in (base, ckpt):
+        save_file({'weight': torch.ones(1)}, folder / 'model.safetensors')
+    torch.save({'state': {}}, ckpt / 'optimizer.pt')
+    metric = {key: 1.0 for key in METRICS if key != 'kl'}
+    (ckpt / 'trainer_state.json').write_text(json.dumps({'global_step': 1, 'log_history': [dict(step=1, **metric)]}))
+    config = tmp_path / 'run.json'
+    config.write_text(json.dumps({'config': {'training': {'grpo': {'beta': 0.0}}}}))
+    assert 'kl' not in audit(tmp_path, 1)['history'][0]
+    config.write_text(json.dumps({'config': {'training': {'grpo': {'beta': 0.1}}}}))
+    with pytest.raises(ValueError, match='Expected KL'):
+        audit(tmp_path, 1)
+
+
 def test_rounded_policy_and_master_can_have_opposite_direction(tmp_path):
     base = tmp_path / 'base'
     base.mkdir()
