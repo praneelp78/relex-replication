@@ -120,7 +120,7 @@ class RestartStableRepeatSampler(Sampler[int]):
 
 
 @contextmanager
-def without_fused_allreduce_rms():
+def without_fused_allreduce_rms(*, disable_custom_all_reduce: bool = False):
     """vLLM 0.19 auto-enables a FlashInfer all-reduce/RMSNorm fusion that, under
     TRL's offset tensor-parallel groups, uses the TP-relative rank as the CUDA
     device. TRL exposes no vLLM kwargs, so inject the opt-out at construction."""
@@ -129,6 +129,8 @@ def without_fused_allreduce_rms():
     original = vllm_generation.LLM
 
     def llm(*args, **kwargs):
+        if disable_custom_all_reduce:
+            kwargs["disable_custom_all_reduce"] = True
         return original(*args, compilation_config={"pass_config": {"fuse_allreduce_rms": False}}, **kwargs)
 
     vllm_generation.LLM = llm
@@ -263,6 +265,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--iam-damping", type=float, default=1e-3)
     parser.add_argument("--iam-refresh", type=int, default=16)
     parser.add_argument("--iam-cpu-state", action="store_true", help="stage dense matrix state in host RAM")
+    parser.add_argument("--disable-vllm-custom-all-reduce", action="store_true",
+                        help="use NCCL for colocated vLLM tensor-parallel reductions")
     parser.add_argument("--stop-after", type=int, help="end after this update with the original scheduler horizon")
     parser.add_argument("--extra-resume-step", type=int, action="append", default=[],
                         help="also write full recovery state at this step")
@@ -316,7 +320,7 @@ def main(argv: list[str] | None = None) -> None:
     trainer_class, callback_class = build_trainer_class(
         parse_steps(training["snapshot_steps"]), args.output / "trajectory", data, iam, args.stop_after,
         frozenset(args.extra_resume_step), record_checkpoint_time=training.get("record_checkpoint_time", False))
-    with without_fused_allreduce_rms():
+    with without_fused_allreduce_rms(disable_custom_all_reduce=args.disable_vllm_custom_all_reduce):
         trainer = trainer_class(
             model=str(base_path),
             reward_funcs=env.reward,

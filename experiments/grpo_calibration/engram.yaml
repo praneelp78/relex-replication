@@ -25,6 +25,7 @@ run: |
   export PATH="$cache/env/bin:$share/toolchain/env/bin:$PATH"
   export CC="$share/toolchain/env/bin/gcc" CXX="$share/toolchain/env/bin/g++"
   export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VLLM_USE_FLASHINFER_SAMPLER=0
+  export NCCL_P2P_DISABLE=1 NCCL_IB_DISABLE=1
   export PYTHONHASHSEED=1 VLLM_WORKER_MULTIPROC_METHOD=spawn TOKENIZERS_PARALLELISM=false
   if [ ! -x "$cache/env/bin/accelerate" ]; then
     "$share/bin/uv" venv --allow-existing --python /shared/uvpy/cpython-3.12-linux-x86_64-gnu/bin/python3 "$cache/env"

@@ -12,6 +12,23 @@ from relex_replication.analyze import compare
 from relex_replication.envs import get_env
 
 
+@pytest.mark.parametrize("disable_custom", [False, True])
+def test_colocated_vllm_transport_override(monkeypatch, disable_custom):
+    from trl.generation import vllm_generation
+
+    def constructor(**kwargs):
+        return kwargs
+
+    monkeypatch.setattr(vllm_generation, "LLM", constructor, raising=False)
+    with train.without_fused_allreduce_rms(disable_custom_all_reduce=disable_custom):
+        settings = vllm_generation.LLM(tensor_parallel_size=2)
+    assert vllm_generation.LLM is constructor
+    expected = {"tensor_parallel_size": 2, "compilation_config": {"pass_config": {"fuse_allreduce_rms": False}}}
+    if disable_custom:
+        expected["disable_custom_all_reduce"] = True
+    assert settings == expected
+
+
 def test_jsonl_preserves_unicode_line_separators(tmp_path):
     rows = [{"question_id": 1, "response": "first\u2028second\u2029third\x85fourth"}]
     path = tmp_path / "batch_0.jsonl"

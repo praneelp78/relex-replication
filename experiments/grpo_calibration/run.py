@@ -91,7 +91,7 @@ def run(plan, evidence, scratch, phase, name):
         cmd = ["accelerate", "launch", "--multi_gpu", "--num_processes", "2", "--num_machines", "1",
                "--main_process_port", "0", "--mixed_precision", "bf16", "--dynamo_backend", "no",
                "-m", "relex_replication.train", "--config", str(path), "--optimizer", cell["arm"],
-               "--output", str(run_dir)]
+               "--disable-vllm-custom-all-reduce", "--output", str(run_dir)]
         if checkpoints:
             cmd.extend(["--resume", str(checkpoints[-1])])
         subprocess.run(cmd, check=True)

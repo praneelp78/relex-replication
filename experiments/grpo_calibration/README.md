@@ -10,7 +10,7 @@ Confirmation uses the selected rates, eight generations per prompt, seeds 2 and 
 
 The planned batch-size comparison also changes how much experience each optimizer remembers. At the recipe’s β₂ of 0.999, AdamW’s squared-gradient half-life is about 693 updates, or 5,542 prompt draws at batch 8 and 22,170 at batch 32. This applies to IAM’s auxiliary AdamW weights as well. IAM refreshes its hidden-layer input statistic every 16 updates, corresponding to 128 or 512 prompt draws between refreshes. The fixed-rollout pilot runs for 100 or 25 updates, respectively. These counts describe the trial design. The comparable unit in pretraining was tokens, and its measured batch-one result came from a different model and objective. [Figure 4 loss dynamics](../paper_batch_size/README.md#interim-second-moment-calibration)
 
-Submit each phase from the fork root. The worker resumes from complete native checkpoints on node B. Its per-cell records under `/shared/sky/praneel/relex-grpo-calibration-20261207/results` include generations, per-item scores and the training history.
+Submit each phase from the fork root. Both arms use the host NCCL transport and the vLLM reduction settings used to finish the fixed-rate GRPO runs on node B. The worker resumes from complete native checkpoints on that node. Its per-cell records under `/shared/sky/praneel/relex-grpo-calibration-20261207/results` include generations, per-item scores and the training history.
 
 ```sh
 sky launch -y --async -i 5 --down -c relex-grpo-pilot experiments/grpo_calibration/engram.yaml
