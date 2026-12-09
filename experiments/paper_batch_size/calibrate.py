@@ -4,6 +4,8 @@ import fcntl
 import itertools
 import json
 import math
+import os
+import socket
 import subprocess
 import sys
 import tempfile
@@ -155,12 +157,18 @@ def main():
         run_cell(source, cell, dataset, root, skip_busy=opt.skip_busy)
         return
     check_manifest(root, cells)
+    retire = root / f".retire-{socket.gethostname()}-{os.getpid()}"
+    print(f"To finish after the current trial, create {retire}", flush=True)
     if opt.first_seed is not None:
         cells = sorted(cells, key=lambda cell: cell["seed"] != opt.first_seed)
     for cell in cells:
         dest = root / "trials" / cell["id"]
         if (dest / "result.json").is_file():
             continue
+        if retire.exists():
+            retire.unlink()
+            print("Worker retired at a trial boundary", flush=True)
+            return
         dest.mkdir(parents=True, exist_ok=True)
         print(f"Training {cell['id']}", flush=True)
         with (dest / "process.log").open("a") as log:

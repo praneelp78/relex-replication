@@ -51,3 +51,25 @@ def test_workers_require_identical_manifests(tmp_path):
     calibrate.check_manifest(tmp_path, cells)
     with pytest.raises(ValueError, match="Existing sweep differs"):
         calibrate.check_manifest(tmp_path, list(reversed(cells)))
+
+
+def test_worker_retires_between_full_trials(tmp_path, monkeypatch):
+    cells = [{"id": f"cell-{i}", "seed": 0} for i in range(1820)]
+    root = tmp_path / "grid"
+    data = tmp_path / "data"
+    data.touch()
+    monkeypatch.setattr(calibrate, "trials", lambda _: cells)
+    monkeypatch.setattr(sys, "argv", ["calibrate.py", "worker", "--upstream", str(tmp_path),
+                                      "--dataset", str(data), "--output", str(root)])
+    retire = root / f".retire-{calibrate.socket.gethostname()}-{calibrate.os.getpid()}"
+
+    def finish_trial(args, **kwargs):
+        assert args[args.index("--trial") + 1] == "cell-0"
+        retire.touch()
+        calibrate.write_json(root / "trials/cell-0/result.json", {"steps": 10})
+
+    monkeypatch.setattr(subprocess, "run", finish_trial)
+    calibrate.main()
+    assert (root / "trials/cell-0/result.json").is_file()
+    assert not (root / "trials/cell-1").exists()
+    assert not retire.exists()
