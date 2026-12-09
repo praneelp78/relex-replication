@@ -149,6 +149,17 @@ The table uses 128 shared Gaussian probes per matrix for the activation metrics 
 
 ## On-policy rewards and numerical checks
 
+### Reward through 500 updates
+
+Both optimizers finished 500 ordinary GRPO updates. Over **128,000 sampled completions per optimizer**, IAM earned reward on **50,161 (39.19%)** and AdamW on **55,551 (43.40%)**. They generated almost the same number of output tokens across training, **109.69M** and **109.67M**, respectively. The gap in sampled reward widened from 1.13 points in the first 100 updates to 5.77 in the final 100. These are the on-policy training samples from the branches that produced the final checkpoints. [Counts and tokens in each 100-update block](grpo-reward-blocks-500.tsv)
+
+| Optimizer | Rewarded completions, updates 401–500 | Generated tokens | Elapsed on two H100s | H100-hours |
+|---|---:|---:|---:|---:|
+| Input-Aware Muon | 10,293 / 25,600 (40.21%) | 21,912,192 | 3 h 00 m 45 s | 6.03 |
+| AdamW | 11,769 / 25,600 (45.97%) | 21,925,512 | 2 h 47 m 27 s | 5.58 |
+
+Over the final 100 updates, IAM took **13 minutes 18 seconds longer** and received reward on **1,476 fewer completions**. Its reward rate changed by +0.04 points from the previous 100 updates. Both final numerical audits found finite policy weights, optimizer state and logged training metrics. All 196 IAM input factors had positive diagonals. The held-out 500 comparison requires a separate evaluation of the final policy on the 5,000 MATH questions. [IAM audit](iam-500.json) · [AdamW audit](adamw-500.json) · [Final interval timings](grpo-timing-summary-400-500.tsv) · [Per-update measurements](grpo-timing-400-500.tsv)
+
 ### Reward and elapsed time over updates 301–400
 
 Both policies generated about **21.85 million output tokens** over 25,600 sampled completions. IAM took **14 minutes 30 seconds longer** to complete these 100 updates and earned reward on **1,432 fewer completions**. Both native step-400 checkpoints had finite weights, optimizer state and logged metrics. IAM’s 196 input factors had positive diagonals. The held-out step-400 comparison is queued. [IAM audit](iam-400.json) · [AdamW audit](adamw-400.json) · [Interval totals](grpo-timing-summary-300-400.tsv)

@@ -1,0 +1,3 @@
+optimizer	first_update	last_update	elapsed_seconds	trainer_step_seconds	h100_hours	generated_tokens	sampled_completions	correct_completions	reward_percent	generated_tokens_per_second
+iam	401	500	10845	10300.422985692741	6.025	21912192	25600	10293	40.20703125	2020.4879668049794
+adamw	401	500	10047	9952.779851413332	5.581666666666667	21925512	25600	11769	45.97265625	2182.2944162436547
