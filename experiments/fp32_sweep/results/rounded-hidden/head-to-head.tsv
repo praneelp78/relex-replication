@@ -1,0 +1,2 @@
+radius	questions	muon_rms	input_aware_rms	muon_accuracy	input_aware_accuracy	difference_pp	muon_only	input_aware_only	paired_ci95_low_pp	paired_ci95_high_pp
+1.0	5000	0.0066016448803644144	0.00659249548628282	0.6622	0.6582	-0.4	244	224	-1.2480379841047786	0.4480379841047787

@@ -1,0 +1,12 @@
+[
+  {
+    "arm": "input_aware_muon",
+    "radius_multiple": 1.0,
+    "target_rms": 0.00659247814598717,
+    "hidden_multiplier": 7091.293368560725,
+    "fp32_rms_before_cast": 0.00659247814598717,
+    "served_rms": 0.00659249548628282,
+    "shared_aux_multiplier": 1000.0,
+    "hidden_step_rounded_before_scaling": true
+  }
+]

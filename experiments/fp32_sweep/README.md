@@ -32,4 +32,15 @@ The 0.25× IAM checkpoint exceeded the ordinary 500-update IAM and AdamW models 
 
 After seeing the FP32 scores at the two smaller radii, we specified a paired control at the original reference distance, 0.00659248. For each optimizer we replace its hidden direction `D` with `BF16(W + D) − W` before multiplying it. We recalibrate that multiplier to the same served activation distance. The base, captured gradient, input factors, auxiliary updates and greedy evaluation are shared with the FP32 pair. This isolates the effect of early hidden-weight rounding when the final step length is controlled.
 
-Our prediction is that rounding the hidden step first reduces IAM accuracy from its central-radius FP32 result. The second comparison measures whether that reduction is larger for IAM than for plain Muon on the same questions. The control uses one H100, evaluates two checkpoints, and writes to the separate `rounded-hidden` directory. Run `sky launch -y --async --retry-until-up -i 5 --down -c relex-rounded-hidden experiments/fp32_sweep/rounded_hidden.yaml` from the repository root.
+**Our prediction failed.** Rounding the hidden unit step before scaling increased IAM accuracy by **1.34 percentage points**, from 64.48% to 65.82%. It gained 464 correct answers and lost 397 on the same 5,000 questions. Plain Muon gained 522 and lost 353. Its net improvement was **3.38 points**, or 2.04 points greater than IAM’s (paired 95% interval for the difference in gains, 0.70–3.38). We verified the gradient fingerprint, served distances, scored checkpoint hashes and bitwise equality of all 142 auxiliary tensors in all four checkpoints. [Paired counts and intervals](results/rounded-hidden/effects.tsv) · [Four-checkpoint audit](results/rounded-hidden/checkpoint-audit.json)
+
+| Hidden unit step | Plain Muon accuracy | IAM accuracy | Plain Muon at output cap | IAM at output cap |
+|---|---:|---:|---:|---:|
+| Keep in FP32 until scaling | 62.84% | 64.48% | 3.40% | 4.48% |
+| Round to BF16 before scaling | 66.22% | 65.82% | 3.58% | 3.72% |
+
+![Paired changes from rounding for both optimizers and the difference between them](results/rounded-hidden/effects.svg)
+
+At this distance IAM’s 1.64-point lead with the FP32 direction became a 0.40-point deficit with early rounding (paired 95% interval for IAM minus Muon after rounding, −1.25 to +0.45). On the 3,641 prompts where the base neither repeated heavily nor reached its cap, early rounding gained 43 net correct answers for IAM and 130 for plain Muon. The intervals describe question-level uncertainty for this single captured gradient. [Base-behavior counts](results/rounded-hidden/base-behavior.tsv) · [Item outcomes](results/rounded-hidden/item-outcomes.tsv)
+
+The earlier archived IAM extrapolation scored 34.86%. This experiment rules out early rounding of the hidden update **by itself** as an explanation in this matched reconstruction. The unsuccessful archived and successful reconstructed checkpoints also differ in training or construction history. Two crossed checkpoints will locate how much of the 30.96-point gap each parameter group carries at inference. [Archived comparison and crossed-checkpoint design](https://github.com/praneelp78/relex-replication/blob/37ddf0c6b5055c94dd378624e12b3df843a6a41e/experiments/results/README.md)

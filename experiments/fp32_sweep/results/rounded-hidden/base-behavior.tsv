@@ -1,0 +1,7 @@
+radius	optimizer	base_behavior	questions	repairs	regressions	correct	heavy_repetition	cap_hits
+1.0	muon	heavy_repetition	1238	798	1	823	58	62
+1.0	muon	cap_without_repetition	121	86	0	89	0	6
+1.0	muon	neither	3641	379	308	2399	96	111
+1.0	input_aware_muon	heavy_repetition	1238	798	2	822	60	66
+1.0	input_aware_muon	cap_without_repetition	121	86	0	89	4	8
+1.0	input_aware_muon	neither	3641	364	312	2380	94	112

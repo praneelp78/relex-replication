@@ -1,0 +1,46 @@
+[
+  {
+    "radius": 1.0,
+    "optimizer": "muon",
+    "model": {
+      "config.json": "81d1dc3c9d4797466a24bfc140776894d15ac4ccce58a0220462b2106f2f4831",
+      "generation_config.json": "8c970692323e3ea0e9b8b0a4dca79388d31226e41f83c9fd6014804280ebf6e8",
+      "model.safetensors": "38fe83d303bb137fa4380e8dd2eb6494b73888feb33fabf5316a9dc89264c379",
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "tokenizer_config.json": "a668be4b083078aca7c38853dd929184e81534d72525a9c1ddb84ea6fd1de6f8",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    },
+    "summary": {
+      "env": "math",
+      "questions": 5000,
+      "correct": 3311,
+      "accuracy": 0.6622,
+      "cap_hit_rate": 0.0358,
+      "mean_output_tokens": 717.2814
+    },
+    "scores_sha256": "7655d969d18cb9a98b2b2e06731256de3c74b47424baf65ec76407c56dcb7363",
+    "generations_sha256": "b823695b4b0885a8dd006c33c0c39831ca8f61c74923a06b3e5a7f7b26b9f6fa"
+  },
+  {
+    "radius": 1.0,
+    "optimizer": "input_aware_muon",
+    "model": {
+      "config.json": "81d1dc3c9d4797466a24bfc140776894d15ac4ccce58a0220462b2106f2f4831",
+      "generation_config.json": "8c970692323e3ea0e9b8b0a4dca79388d31226e41f83c9fd6014804280ebf6e8",
+      "model.safetensors": "00802750bd856ea1516fab5a1ca02fec3e4d99a54052e917300d7e434c654706",
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "tokenizer_config.json": "a668be4b083078aca7c38853dd929184e81534d72525a9c1ddb84ea6fd1de6f8",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    },
+    "summary": {
+      "env": "math",
+      "questions": 5000,
+      "correct": 3291,
+      "accuracy": 0.6582,
+      "cap_hit_rate": 0.0372,
+      "mean_output_tokens": 720.237
+    },
+    "scores_sha256": "bd6653c0493354f0760efb50f6968615cf71637aa29d02b3c7817082a14c7401",
+    "generations_sha256": "9622e55077e5075570c282510ee43f53cb1a250f21039707c9e748813c0104db"
+  }
+]

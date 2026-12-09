@@ -1,0 +1,4 @@
+effect	questions	rounded_minus_fp32_pp	paired_ci95_low_pp	paired_ci95_high_pp	items_delta_-2	items_delta_-1	items_delta_0	items_delta_1	items_delta_2
+muon	5000	3.38	2.2241238756185924	4.535876124381407	0	353	4125	522	0
+input_aware_muon	5000	1.34	0.19024705654901908	2.489752943450981	0	397	4139	464	0
+input_aware_minus_muon	5000	-2.04	-3.3797874329762583	-0.7002125670237418	29	518	4010	412	31

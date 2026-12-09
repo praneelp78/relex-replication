@@ -16,7 +16,7 @@ def write_tsv(path, rows):
         writer.writerows(rows)
 
 
-def summarize(base, results, output):
+def summarize(base, results, output, radii=RADII):
     base_gens, base_scores = load(base)
     base_config = json.loads((base / 'evaluation.json').read_text())['config']
     ids = [s['question_id'] for s in base_scores]
@@ -26,7 +26,7 @@ def summarize(base, results, output):
     items = [dict(question_id=i, base_correct=int(s['correct']), base_behavior=cohort(g))
              for i, s, g in zip(ids, base_scores, base_gens, strict=True)]
     summaries, sources = [], []
-    for radius in RADII:
+    for radius in radii:
         for arm in ARMS:
             folder = results / arm / str(radius)
             gens, scores = load(folder)
@@ -66,5 +66,6 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     for key in ('base', 'results', 'output'):
         p.add_argument('--' + key, type=Path, required=True)
+    p.add_argument('--radii', nargs='+', type=float, choices=RADII, default=RADII)
     args = p.parse_args()
-    summarize(args.base, args.results, args.output)
+    summarize(args.base, args.results, args.output, args.radii)

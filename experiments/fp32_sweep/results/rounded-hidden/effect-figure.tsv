@@ -1,0 +1,4 @@
+label	rounded_minus_fp32_pp	paired_ci95_low_pp	paired_ci95_high_pp
+Plain Muon	3.38	2.2241238756185924	4.535876124381407
+Input-Aware Muon	1.34	0.19024705654901908	2.489752943450981
+Difference in effects	-2.04	-3.3797874329762583	-0.7002125670237418
