@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 import torch
 from conftest import write_model
-from safetensors.torch import load_file
+from safetensors.torch import load_file, save_file
 
 from relex_replication import extrapolate as ex
 
@@ -68,3 +68,40 @@ def test_blocking_matches_single_pass(tmp_path):
     expected, expected_coefficients = ex.canonicalize_sign(expected, history @ expected)
     np.testing.assert_allclose(direction, expected, rtol=1e-4, atol=1e-7)
     np.testing.assert_allclose(coefficients, expected_coefficients, rtol=1e-4)
+
+
+def test_shared_prefix_factors_match_independent_checkpoints_and_invalidate_on_change(run, tmp_path, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+
+    cache = tmp_path / 'cache'
+    direct = ex.stream_rank1
+    calls = []
+
+    def counted(*args):
+        calls.append(args[-1])
+        return direct(*args)
+
+    def build(scale, horizon, path, factors=None):
+        ex.build(run, path, prefix=3, target_step=horizon, lam=scale, factor_cache=factors)
+        return load_file(path / 'model.safetensors')
+
+    settings = [(0.3, 500), (1.5, 250)]
+    expected = [build(s, h, tmp_path / f'direct-{s}') for s, h in settings]
+    monkeypatch.setattr(ex, 'stream_rank1', counted)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        cached = list(pool.map(lambda v: build(*v, tmp_path / f'cached-{v[0]}', cache), settings))
+    assert sorted(calls) == sorted(expected[0])
+    for actual, ref in zip(cached, expected, strict=True):
+        assert actual.keys() == ref.keys()
+        assert all(torch.equal(actual[k], ref[k]) for k in ref)
+
+    step = run / 'trajectory/global_step_2'
+    weights = load_file(step / 'model.safetensors')
+    replacement = step / 'replacement.safetensors'
+    save_file({name: value + 1 for name, value in weights.items()}, replacement)
+    replacement.replace(step / 'model.safetensors')
+    calls.clear()
+    changed = build(0.3, 500, tmp_path / 'changed', cache)
+    assert sorted(calls) == sorted(expected[0])
+    reference = build(0.3, 500, tmp_path / 'changed-direct')
+    assert all(torch.equal(changed[k], reference[k]) for k in reference)

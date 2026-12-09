@@ -4,6 +4,7 @@ import argparse
 import os
 import subprocess
 import sys
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -41,6 +42,12 @@ def main():
         evaluate(groups[0], ["base"])
     pending = [name for name, _, _ in variants(args.size, args.env)
                if name != "base" and not (args.output / name / "repairs.json").exists()]
+    # Reuse the same FP32 direction and coefficient history across scales and horizons.
+    prefixes = Counter(flags[flags.index("--prefix") + 1] for name, _, flags in variants(args.size, args.env)
+                       if name in pending and "--prefix" in flags)
+    for prefix, uses in prefixes.items():
+        if uses > 1:
+            (args.run / "grid-models" / "prefix-factors" / prefix).mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(max_workers=len(groups)) as pool:
         futures = [pool.submit(evaluate, group, pending[index::len(groups)]) for index, group in enumerate(groups)]
         for future in futures:

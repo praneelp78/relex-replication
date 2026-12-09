@@ -13,11 +13,15 @@ Qwen3 runs: BF16(FP32(W0) + alpha * FP32(FP16(W1) - FP16(W0))).
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
+import os
+import platform
 import shutil
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 import numpy as np
 import torch
@@ -127,6 +131,49 @@ def stream_rank1(base: TensorStore, snapshots: list[TensorStore], name: str) -> 
     return direction, coefficients
 
 
+def factor_namespace(cache: Path, base: TensorStore, snapshots: list[TensorStore]) -> Path:
+    # Local immutable checkpoints. A restored or rewritten shard starts a new namespace.
+    stamps = []
+    for store in (base, *snapshots):
+        files = sorted(set(store.files.values()))
+        index = store.root / "model.safetensors.index.json"
+        if index.exists():
+            files.append(index)
+        for path in files:
+            stat = path.stat()
+            stamps.append((str(path.resolve()), stat.st_dev, stat.st_ino, stat.st_size,
+                           stat.st_mtime_ns, stat.st_ctime_ns))
+    numerical_context = (platform.node(), np.__version__, torch.__version__, torch.get_num_threads(),
+                         os.environ.get("OPENBLAS_NUM_THREADS"), os.environ.get("MKL_NUM_THREADS"))
+    key = hashlib.sha256(Path(__file__).read_bytes())
+    key.update(json.dumps((stamps, numerical_context, CHUNK_ELEMENTS)).encode())
+    folder = cache / key.hexdigest()
+    folder.mkdir(exist_ok=True, parents=True)
+    return folder
+
+
+def cached_rank1(folder: Path, base: TensorStore, snapshots: list[TensorStore], name: str):
+    import fcntl
+
+    stem = hashlib.sha256(name.encode()).hexdigest()
+    dest = folder / (stem + ".npz")
+    with (folder / (stem + ".lock")).open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if dest.exists():
+            with np.load(dest, allow_pickle=False) as saved:
+                return saved["direction"], saved["coefficients"]
+        direction, coefficients = stream_rank1(base, snapshots, name)
+        with NamedTemporaryFile(dir=folder, delete=False) as temp:
+            pending = Path(temp.name)
+            try:
+                np.savez(temp, direction=direction, coefficients=coefficients)
+                temp.flush()
+                pending.replace(dest)
+            finally:
+                pending.unlink(missing_ok=True)
+        return direction, coefficients
+
+
 def predict_coefficient(coefficients: np.ndarray, target_step: int) -> float:
     """OLS of coefficients against rows 0..N-1, evaluated at row target_step - 1."""
     values = np.asarray(coefficients, dtype=np.float32).astype(np.float64).reshape(-1)
@@ -158,7 +205,7 @@ def copy_ancillary(base_root: Path, destination: Path) -> None:
 
 def build(run: Path, output: Path, *, prefix: int | None = None, alpha: float | None = None,
           target_step: int = 500, lam: float = 1.0, fp16_delta: bool = False,
-          tensor_alphas: dict[str, float] | None = None) -> None:
+          tensor_alphas: dict[str, float] | None = None, factor_cache: Path | None = None) -> None:
     if (prefix is None) == (alpha is None):
         raise ValueError("choose exactly one of prefix or alpha")
     if not math.isfinite(lam) or (lam != 1.0 and prefix is None):
@@ -183,6 +230,7 @@ def build(run: Path, output: Path, *, prefix: int | None = None, alpha: float | 
     if any(dtype != "BF16" for _, dtype in base.meta.values()):
         raise ValueError("base and trajectory weights must be BF16")
 
+    factors = factor_namespace(factor_cache, base, snapshots) if prefix and factor_cache is not None else None
     output.mkdir(parents=True, exist_ok=False)
     copy_ancillary(base.root, output)
     for shard in sorted(set(base.files.values())):
@@ -191,7 +239,8 @@ def build(run: Path, output: Path, *, prefix: int | None = None, alpha: float | 
             shape = base.shape(name)
             tensor = torch.empty(shape, dtype=torch.bfloat16)
             if prefix is not None:
-                direction, coefficients = stream_rank1(base, snapshots, name)
+                direction, coefficients = (cached_rank1(factors, base, snapshots, name) if factors is not None
+                                           else stream_rank1(base, snapshots, name))
                 coefficient = lam * predict_coefficient(coefficients, target_step)
             for start, end, flat_start, flat_end in blocks(shape):
                 base_block = base.read_block(name, start, end).reshape(-1)
@@ -225,8 +274,11 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--lam", type=float, default=1.0, help="rescale the RELEX-predicted displacement")
     parser.add_argument("--fp16-delta", action="store_true", help="--alpha with an FP16-subtracted update (Qwen3)")
     args = parser.parse_args(argv)
+    # A grid runner opts in for specific repeated prefixes by creating their cache directories.
+    cache = args.run / "grid-models" / "prefix-factors" / str(args.prefix)
+    use_cache = args.prefix and cache.is_dir() and (args.run / "grid-models").resolve() in args.output.resolve().parents
     build(args.run, args.output, prefix=args.prefix, alpha=args.alpha, target_step=args.target_step,
-          lam=args.lam, fp16_delta=args.fp16_delta)
+          lam=args.lam, fp16_delta=args.fp16_delta, factor_cache=cache if use_cache else None)
 
 
 if __name__ == "__main__":
