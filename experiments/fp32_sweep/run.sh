@@ -4,7 +4,18 @@ shared=/shared/sky/$(id -un)
 run=$shared/relex-fp32-muon-20261207
 scratch=/tmp/relex-fp32-muon-20261207
 other=/tmp/relex-iam-praneel-20261207
-mkdir -p "$scratch" "$run/results" "$HOME/.cache/relex_replication"
+models=$scratch/models
+results=$run/results
+radii=(1.0 0.25 4.0)
+materialize_options=()
+if [[ ${ROUND_FIRST:-0} == 1 ]]; then
+  models=$scratch/rounded-hidden-models
+  results=$run/rounded-hidden
+  radii=(1.0)
+  materialize_options=(--round-first)
+  test -s "$run/capture/capture.json"
+fi
+mkdir -p "$scratch" "$results" "$HOME/.cache/relex_replication"
 cp -rn "$shared/relex-iam-20261207/math-data/." "$HOME/.cache/relex_replication/"
 envdir=$other/env
 if ! test -x "$envdir/bin/accelerate"; then
@@ -22,7 +33,7 @@ export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 export PYTHONHASHSEED=1 VLLM_WORKER_MULTIPROC_METHOD=spawn TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1
 export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
 IFS=, read -ra devices <<< "${CUDA_VISIBLE_DEVICES:-0,1}"
-if [[ ${#devices[@]} != 2 ]]; then echo "This job needs two assigned devices" >&2; exit 1; fi
+if [[ ${ROUND_FIRST:-0} != 1 && ${#devices[@]} != 2 ]]; then echo "The capture and FP32 sweep need two assigned GPUs" >&2; exit 1; fi
 if ! test -s "$run/capture/capture.json"; then
   training=$(mktemp -d "$scratch/training-XXXXXX")
   accelerate launch --multi_gpu --main_process_port 0 --num_machines 1 --num_processes 2 --mixed_precision bf16 --dynamo_backend no \
@@ -38,21 +49,27 @@ rsync -a "$run/base/" "$scratch/base/"
 if ! test -s "$scratch/directions/geometry.json"; then
   python -m experiments.fp32_sweep.directions --base "$scratch/base" --capture "$scratch/capture" --dest "$scratch/directions"
 fi
-cp "$scratch/directions/geometry.json" "$run/results/geometry.json"
+cp "$scratch/directions/geometry.json" "$results/geometry.json"
 arm_run() {
   local arm=$1
   export CUDA_VISIBLE_DEVICES=$2
   python -m experiments.fp32_sweep.materialize --arm "$arm" --base "$scratch/base" --capture "$scratch/capture" \
-     --directions "$scratch/directions" --output "$scratch/models"
-  cp "$scratch/models/$arm/distances.json" "$run/results/$arm-distances.json"
-  for radius in 1.0 0.25 4.0; do
-    if ! test -s "$run/results/$arm/$radius/summary.json"; then
+     --directions "$scratch/directions" --output "$models" "${materialize_options[@]}"
+  cp "$models/$arm/distances.json" "$results/$arm-distances.json"
+  for radius in "${radii[@]}"; do
+    if ! test -s "$results/$arm/$radius/summary.json"; then
       python -m relex_replication.evaluate --env math --config configs/qwen25_math_1.5b.json \
-        --model "$scratch/models/$arm/$radius" --output "$run/results/$arm/$radius"
+        --model "$models/$arm/$radius" --output "$results/$arm/$radius"
     fi
-    python -m experiments.fp32_sweep.compare --results "$run/results"
+    python -m experiments.fp32_sweep.compare --results "$results"
   done
 }
+if [[ ${ROUND_FIRST:-0} == 1 ]]; then
+  for arm in muon input_aware_muon; do
+    arm_run "$arm" "${devices[0]}" > "$results/$arm.log" 2>&1
+  done
+  exit 0
+fi
 arm_run muon "${devices[0]}" > "$run/muon.log" 2>&1 & plain=$!
 arm_run input_aware_muon "${devices[1]}" > "$run/input_aware_muon.log" 2>&1 & aware=$!
 status=0

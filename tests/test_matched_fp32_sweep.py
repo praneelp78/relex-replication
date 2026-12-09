@@ -27,13 +27,14 @@ def test_first_direction_survives_until_scaling():
     assert served_weight(w, d, 10000).item() > 1
 
 
-def test_actual_matched_distances_and_shared_auxiliaries(tmp_path):
+@pytest.mark.parametrize('round_first', [False, True])
+def test_actual_matched_distances_and_shared_auxiliaries(tmp_path, round_first):
     torch.manual_seed(22)
     model = nn.Linear(96, 64).bfloat16()
     base, capture, dest, models = [tmp_path / s for s in ('base', 'capture', 'directions', 'models')]
     base.mkdir()
     save_file(model.state_dict(), base / 'model.safetensors')
-    opt = InputAwareMuon(model, {'weight'}, lr=1e-6, weight_decay=0.01)
+    opt = InputAwareMuon(model, {'weight'}, lr=1e-4 if round_first else 1e-6, weight_decay=0.01)
     x = (torch.randn(192, 96) * torch.linspace(0.4, 4, 96)).bfloat16()
     with opt.observe(torch.ones(192, dtype=torch.bool)):
         model(x).float().square().mean().backward()
@@ -45,12 +46,18 @@ def test_actual_matched_distances_and_shared_auxiliaries(tmp_path):
     initial = load_file(base / 'model.safetensors')['weight'].float()
     for arm in ARMS:
         materialize(['--base', str(base), '--capture', str(capture), '--directions', str(dest),
-                     '--output', str(models), '--arm', arm, '--device', 'cpu'])
+                     '--output', str(models), '--arm', arm, '--device', 'cpu'] +
+                    (['--round-first'] if round_first else []))
         for row in json.loads((models / arm / 'distances.json').read_text()):
             updated = load_file(models/arm/str(row['radius_multiple'])/'model.safetensors')['weight'].float()
             rms = torch.linalg.norm((updated-initial) @ L).item()/sqrt(initial.shape[0])
             assert rms == pytest.approx(row['target_rms'], rel=0.0025)
-    for mult in RADII:
+            if round_first:
+                delta = load_file(dest / 'weight.safetensors')[arm]
+                rounded = (initial + delta).bfloat16().float() - initial
+                expected = torch.add(initial, rounded, alpha=row['hidden_multiplier']).bfloat16()
+                assert torch.equal(updated, expected.float())
+    for mult in ((1.0,) if round_first else RADII):
         a, b = [load_file(models/arm/str(mult)/'model.safetensors') for arm in ARMS]
         assert torch.equal(a['bias'], b['bias'])
         assert not torch.equal(a['weight'], b['weight'])

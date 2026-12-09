@@ -1,0 +1,14 @@
+name: round-hidden-before-extrapolation
+resources:
+  infra: slurm/slinky
+  accelerators: H100:1
+  cpus: 6
+  memory: 64+
+config:
+  slurm:
+    sbatch_options:
+      time: '02:00:00'
+workdir: .
+envs:
+  ROUND_FIRST: '1'
+run: bash experiments/fp32_sweep/run.sh

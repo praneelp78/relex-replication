@@ -33,7 +33,7 @@ def calibrate(measure, target, linear_scale, tol=0.0025):
 
 
 @torch.no_grad()
-def build(base_path, capture, directions, output, arm, device='cuda'):
+def build(base_path, capture, directions, output, arm, device='cuda', *, round_first=False):
     meta = json.loads((capture / 'capture.json').read_text())
     geo = json.loads((directions / 'geometry.json').read_text())
     if geo['gradient_sha256'] != meta['gradient_sha256']:
@@ -45,7 +45,12 @@ def build(base_path, capture, directions, output, arm, device='cuda'):
         update = load_file(directions / f'{name}.safetensors')
         if cfg['hidden']:
             L = load_file(capture / f'{name}.safetensors')['L'].to(device)
-            hidden[name] = (original, update[arm].to(device), L)
+            direction = update[arm].to(device)
+            if round_first:
+                if original.dtype != torch.bfloat16:
+                    raise ValueError('The rounding control requires a BF16 base policy')
+                direction = served_weight(original, direction, 1).float() - original.float()
+            hidden[name] = (original, direction, L)
         else:
             auxiliary[name] = (original, update['shared'].to(device))
 
@@ -57,9 +62,11 @@ def build(base_path, capture, directions, output, arm, device='cuda'):
         return (energy / geo['output_dims']).sqrt().item()
 
     out = []
-    for mult in RADII:
+    one_step = distance(1.0) if round_first else geo['activation'][arm + '_rms']
+    if not one_step > 0:
+        raise ValueError('The hidden direction has zero or invalid activation distance')
+    for mult in ((1.0,) if round_first else RADII):
         target = mult * REFERENCE_RMS
-        one_step = geo['activation'][arm + '_rms']
         scale, achieved = calibrate(distance, target, target / one_step)
         dest = output / arm / str(mult)
         dest.mkdir(parents=True, exist_ok=True)
@@ -79,6 +86,8 @@ def build(base_path, capture, directions, output, arm, device='cuda'):
         out.append({'arm': arm, 'radius_multiple': mult, 'target_rms': target, 'hidden_multiplier': scale,
                     'fp32_rms_before_cast': scale * one_step, 'served_rms': achieved,
                     'shared_aux_multiplier': 1000 * mult})
+        if round_first:
+            out[-1]['hidden_step_rounded_before_scaling'] = True
         print(out[-1], flush=True)
     (output / arm / 'distances.json').write_text(json.dumps(out, indent=2) + '\n')
 
@@ -89,9 +98,11 @@ def main(argv=None):
         parser.add_argument('--' + key, type=Path, required=True)
     parser.add_argument('--arm', choices=ARMS, required=True)
     parser.add_argument('--device', default='cuda', choices=('cuda', 'cpu'))
+    parser.add_argument('--round-first', action='store_true',
+                        help='Central-radius control: round only the hidden unit step to BF16 before scaling')
     args = parser.parse_args(argv)
     torch.set_float32_matmul_precision('highest')
-    build(args.base, args.capture, args.directions, args.output, args.arm, args.device)
+    build(args.base, args.capture, args.directions, args.output, args.arm, args.device, round_first=args.round_first)
 
 
 if __name__ == '__main__':
