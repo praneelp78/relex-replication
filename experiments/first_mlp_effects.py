@@ -11,8 +11,12 @@ from experiments.paired_results import records
 
 def load_cell(folder, manifest_path, relative_model):
     hashes = {name: digest for digest, name in (line.split(None, 1) for line in manifest_path.read_text().splitlines())}
+    return load_outcomes(folder, hashes[relative_model])
+
+
+def load_outcomes(folder, weight_sha256, *, repetition=False):
     evaluation = json.loads((folder / 'evaluation.json').read_text())
-    if evaluation['env'] != 'math' or evaluation['model']['files']['model.safetensors'] != hashes[relative_model]:
+    if evaluation['env'] != 'math' or evaluation['model']['files']['model.safetensors'] != weight_sha256:
         raise ValueError(f'Incorrect model or task in {folder}')
     scores = records(folder / 'scores.jsonl')
     gens = records(folder / 'generations.jsonl')
@@ -29,10 +33,15 @@ def load_cell(folder, manifest_path, relative_model):
             not isclose(mean(caps.values()), summary['cap_hit_rate'], abs_tol=1e-12)):
         raise ValueError(f'Per-item scores disagree with summary at {folder}')
     common = evaluation['config'], {k: v for k, v in evaluation['model']['files'].items() if k != 'model.safetensors'}
-    return common, labels, {'accuracy': correct, 'output_cap': caps}
+    outcomes = {'accuracy': correct, 'output_cap': caps}
+    if repetition:
+        from relex_replication.analyze import is_heavy_repetition
+        outcomes['heavy_repetition'] = {i: is_heavy_repetition(row['response']) for i, row in gens.items()}
+    return common, labels, outcomes
 
 
-def effects(cells):
+def effects(cells, names=('first_mlp_at_rest_200', 'first_mlp_at_rest_300', 'rest_at_first_mlp_200',
+                         'rest_at_first_mlp_300', 'interaction')):
     # Indices give (rest of model, first MLP), both in increasing checkpoint order.
     original, early_swap, late_swap, final = cells
     at_200 = [b - a for a, b in zip(original, early_swap, strict=True)]
@@ -40,9 +49,7 @@ def effects(cells):
     rest_at_200 = [c - a for a, c in zip(original, late_swap, strict=True)]
     rest_at_300 = [d - b for b, d in zip(early_swap, final, strict=True)]
     interaction = [y - x for x, y in zip(at_200, at_300, strict=True)]
-    for name, changes in [('first_mlp_at_rest_200', at_200), ('first_mlp_at_rest_300', at_300),
-                          ('rest_at_first_mlp_200', rest_at_200), ('rest_at_first_mlp_300', rest_at_300),
-                          ('interaction', interaction)]:
+    for name, changes in zip(names, (at_200, at_300, rest_at_200, rest_at_300, interaction), strict=True):
         effect = 100 * mean(changes)
         width = 1.96 * 100 * stdev(changes) / sqrt(len(changes))
         yield dict(effect=name, questions=len(changes), percent_point_effect=effect, ci95_lo_pp=effect-width,

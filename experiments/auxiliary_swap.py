@@ -9,17 +9,17 @@ from safetensors import safe_open
 from experiments.first_mlp_swap import MODEL, build
 from relex_replication.data import sha256_file
 
+PARENT_SHA256 = dict(archived='0dd36c1c67664026a9cbd0cfeaa948a80fa5da3a24f1a0dcc652585624531629',
+                     reconstructed='00802750bd856ea1516fab5a1ca02fec3e4d99a54052e917300d7e434c654706')
 
 def cross(archived, reconstructed, capture, scratch, output):
     parents = dict(archived=archived, reconstructed=reconstructed)
-    expected = dict(archived='0dd36c1c67664026a9cbd0cfeaa948a80fa5da3a24f1a0dcc652585624531629',
-                    reconstructed='00802750bd856ea1516fab5a1ca02fec3e4d99a54052e917300d7e434c654706')
     params = json.loads(capture.read_text())['parameters']
     auxiliary = {name for name, spec in params.items() if not spec['hidden']}
     if len(auxiliary) != 142 or len(params) - len(auxiliary) != 196:
         raise ValueError('Unexpected parameter groups for the two IAM parents')
     for name, path in parents.items():
-        if sha256_file(path / MODEL) != expected[name]:
+        if sha256_file(path / MODEL) != PARENT_SHA256[name]:
             raise ValueError(f'Incorrect parent weight file at {path}')
         with safe_open(path / MODEL, framework='pt') as f:
             if set(f.keys()) != set(params):
@@ -28,7 +28,7 @@ def cross(archived, reconstructed, capture, scratch, output):
                   'vocab.json', 'merges.txt'):
         if not filecmp.cmp(archived / asset, reconstructed / asset, shallow=False):
             raise ValueError(f'Parent models differ on {asset}')
-    receipt = dict(parent_weights=expected, auxiliary_names=sorted(auxiliary), hybrid_weights={})
+    receipt = dict(parent_weights=PARENT_SHA256, auxiliary_names=sorted(auxiliary), hybrid_weights={})
     for h, a in [('archived', 'reconstructed'), ('reconstructed', 'archived')]:
         name = f'hidden-{h}-aux-{a}'
         model = scratch / name
