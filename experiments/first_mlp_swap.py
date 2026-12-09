@@ -13,7 +13,7 @@ SWAPPED = {'model.layers.0.mlp.gate_proj.weight', 'model.layers.0.mlp.up_proj.we
 MODEL = 'model.safetensors'
 
 
-def build(recipient, donor, output):
+def build(recipient, donor, output, swapped=SWAPPED):
     for checkpoint in (recipient, donor):
         if [p.name for p in checkpoint.glob('*.safetensors')] != [MODEL]:
             raise ValueError(f'Expected a single {MODEL} in {checkpoint}')
@@ -21,9 +21,9 @@ def build(recipient, donor, output):
         raise ValueError('The source model configs differ')
     other = load_file(donor / MODEL)
     expected = load_file(recipient / MODEL)
-    if expected.keys() != other.keys() or not SWAPPED <= expected.keys():
+    if expected.keys() != other.keys() or not swapped or not swapped <= expected.keys():
         raise ValueError('Incompatible checkpoint keys')
-    for name in SWAPPED:
+    for name in swapped:
         if expected[name].shape != other[name].shape or expected[name].dtype != other[name].dtype:
             raise ValueError(f'Incompatible source weights for {name}')
         expected[name] = other[name]

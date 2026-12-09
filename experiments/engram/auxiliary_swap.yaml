@@ -1,0 +1,38 @@
+name: compare-archived-and-reconstructed-iam
+resources:
+  infra: slurm/slinky
+  accelerators: H100:1
+  cpus: 6
+  memory: 64+
+config:
+  slurm:
+    sbatch_options:
+      nodelist: a-0
+      time: '02:00:00'
+workdir: .
+run: |
+  set -euo pipefail
+  shared=/shared/sky/$(id -un)
+  sweep=$shared/relex-fp32-muon-20261207
+  scratch=/tmp/relex-fp32-muon-20261207
+  results=$sweep/auxiliary-swap
+  mkdir -p "$results"
+  exec 9>"$results/score.lock"
+  flock -n 9
+  envdir=/tmp/relex-iam-praneel-20261207/env
+  export CUDA_HOME="$envdir/lib/python3.12/site-packages/nvidia/cu13"
+  export PATH="$envdir/bin:$CUDA_HOME/bin:$shared/toolchain/env/bin:$PATH"
+  export CC="$shared/toolchain/env/bin/gcc" CXX="$shared/toolchain/env/bin/g++"
+  export HF_HOME="$scratch/hf" TORCHINDUCTOR_CACHE_DIR="$scratch/inductor" TRITON_CACHE_DIR="$scratch/triton"
+  export VLLM_CACHE_ROOT="$scratch/vllm" FLASHINFER_WORKSPACE_BASE="$scratch/flashinfer" VLLM_USE_FLASHINFER_SAMPLER=0
+  export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+  export PYTHONHASHSEED=1 VLLM_WORKER_MULTIPROC_METHOD=spawn TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1
+  python -m experiments.auxiliary_swap \
+    --archived "$shared/relex-iam-20261207/1.5b-iam-distance-matched" \
+    --reconstructed "$scratch/rounded-hidden-models/input_aware_muon/1.0" \
+    --capture "$sweep/capture/capture.json" --scratch "$scratch/auxiliary-swaps" --output "$results/checkpoints.json"
+  cd "$sweep/source"
+  for tag in hidden-reconstructed-aux-archived hidden-archived-aux-reconstructed; do
+    python -m relex_replication.evaluate --env math --config configs/qwen25_math_1.5b.json \
+      --model "$scratch/auxiliary-swaps/$tag" --output "$results/$tag"
+  done
