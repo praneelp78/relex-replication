@@ -5,9 +5,13 @@ Update	Optimizer	Correct	Evaluated	Accuracy (%)
 10	Input-Aware Muon	2336	5000	46.72
 25	Input-Aware Muon	2357	5000	47.14
 40	Input-Aware Muon	2366	5000	47.32
+50	Input-Aware Muon	2351	5000	47.02
+75	Input-Aware Muon	2388	5000	47.76
 100	Input-Aware Muon	2371	5000	47.42
 200	Input-Aware Muon	2514	5000	50.28
 300	Input-Aware Muon	2556	5000	51.12
+400	Input-Aware Muon	2707	5000	54.14
+500	Input-Aware Muon	2834	5000	56.68
 0	AdamW	2357	5000	47.14
 2	AdamW	2379	5000	47.58
 5	AdamW	2352	5000	47.04
@@ -18,5 +22,6 @@ Update	Optimizer	Correct	Evaluated	Accuracy (%)
 75	AdamW	2714	5000	54.28
 100	AdamW	2815	5000	56.3
 200	AdamW	3004	5000	60.08
-300	AdamW	3090	5000	61.80
+300	AdamW	3090	5000	61.8
+400	AdamW	3150	5000	63.0
 500	AdamW	3209	5000	64.18

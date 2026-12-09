@@ -10,13 +10,19 @@ These checkpoints come directly from training Qwen2.5-Math-1.5B. Both optimizers
 | 10 updates | 46.72% | 47.02% | 27.04% | 26.66% |
 | 25 updates | 47.14% | 49.92% | 26.86% | 23.98% |
 | 40 updates | 47.32% | 51.34% | 26.50% | 21.54% |
+| 50 updates | 47.02% | 52.22% | 27.08% | 20.28% |
+| 75 updates | 47.76% | 54.28% | 25.90% | 17.64% |
 | 100 updates | 47.42% | 56.30% | 26.36% | 14.96% |
 | 200 updates | 50.28% | 60.08% | 23.00% | 9.84% |
 | 300 updates | 51.12% | 61.80% | 21.66% | 8.16% |
-| 400 updates | Pending | Pending | Pending | Pending |
-| 500 updates | Pending | 64.18% | Pending | 4.92% |
+| 400 updates | 54.14% | 63.00% | 17.76% | 5.58% |
+| 500 updates | 56.68% | 64.18% | 14.44% | 4.92% |
 
-![Available greedy evaluations on the same 5,000 MATH questions, through update 300 for IAM and 500 for AdamW](held-out-accuracy.svg)
+![Greedy accuracy through update 500 on the same 5,000 MATH questions for both optimizers](held-out-accuracy.svg)
+
+**At update 500, Input-Aware Muon scored 56.68% (2,834/5,000) and AdamW scored 64.18% (3,209/5,000).** Both improved over the shared 47.14% base. AdamW answered 528 questions correctly that IAM missed, and IAM answered 153 that AdamW missed. AdamW’s lead was **7.50 percentage points** (paired 95% interval over questions, 6.50–8.50). At update 300 the lead was 10.68 points. It narrowed by **3.18 points** (paired 95% interval, 1.96–4.40) as IAM gained 5.56 points and AdamW gained 2.38. IAM at step 500 scored close to AdamW at step 100 (56.30%). Both final models use one training seed and a common learning rate. [Paired results](../paired-full.tsv) · [Change in the gap](accuracy-gap-changes.tsv)
+
+IAM repaired 605 base errors and broke 128 previously correct answers. Its 477 net additional correct answers comprised **478** among prompts where the base repeated heavily or hit its output cap and **−1** among the other 3,641 prompts. AdamW gained 809 and 43 in those respective groups. Consequently **331 of AdamW’s 375 extra correct answers over IAM** came from the repetition and cap groups. Between updates 300 and 500, IAM gained 408 correct answers and lost 130. AdamW gained 261 and lost 142. [Per-cohort results](../paired-full.tsv) · [Answer transitions](answer-transitions.tsv)
 
 **At update 300, Input-Aware Muon scored 51.12% (2,556/5,000) and AdamW scored 61.80% (3,090/5,000)**, from a shared 47.14% base. AdamW answered 679 questions correctly that IAM missed, and IAM answered 145 that AdamW missed. AdamW’s lead was **10.68 percentage points** (paired 95% interval over questions, 9.59–11.77). On the 1,238 questions where the base repeated heavily, AdamW gained 446 net answers over IAM. Another 58 came from the 121 questions where the base hit its output cap without heavy repetition. Together those groups accounted for **504 of the 534** additional correct answers. [Matched items and cohorts](../paired-full.tsv)
 
@@ -65,32 +71,35 @@ During **updates 201–300**, IAM moved **2.63× as far as AdamW** in the exact 
 
 Between checkpoints 300 and 400, IAM’s net hidden-weight displacement was **3.58×** AdamW’s. The initial input ellipsoid gave AdamW **2.10×** IAM’s layer-output displacement, down from 2.95× in the preceding interval. Using inputs sampled at update 337 gave **2.14×**. IAM’s cosine with its earlier movement was **−0.310** on initial inputs and AdamW’s was **+0.816**. The first MLP’s gate and up projections still accounted for **92.66%** of squared hidden-weight displacement in IAM and **2.67%** in AdamW. [Distances and directions](metric-sensitivity-300-400.tsv) · [First-MLP shares by interval](first-mlp-displacement-by-interval.tsv)
 
+In the final 100 updates, IAM moved **3.93×** as far as AdamW in hidden-weight norm. Measuring each layer on the initial input ellipsoid gave AdamW **1.86×** the RMS output displacement of IAM. The update-401 ellipsoid gave the same ratio to two decimals. The first MLP gate and up projections accounted for 91.91% of IAM’s squared weight movement versus 2.85% for AdamW. These comparisons use the BF16 checkpoints seen by the policy. [Final interval measurements](metric-sensitivity-400-500.tsv) · [Per-block shares](first-mlp-displacement-by-interval.tsv)
+
 ![Distribution of cosines between earlier and later movement in the 196 hidden matrices of each optimizer](direction-persistence.svg)
 
 On the 5,000 held-out questions, 147 Input-Aware Muon answers changed from wrong to right between steps 40 and 100, and 142 changed from right to wrong. AdamW gained 372 and lost 124. Among errors the base had made, IAM retained 83 of the 156 repairs present at step 40 and made 72 new repairs. AdamW retained 276 of 333 and made 318 new repairs. The repair counts and alignment are observational. Attributing a particular answer change to a weight direction would require an intervention. [Answer transitions by base cohort](answer-transitions.tsv) · [Analysis code](../../rl_transitions.py)
 
 ### Does the FP32 optimizer state also reverse direction?
 
-**Rounding IAM’s master weights to BF16 changed the sign of the measured alignment in two successive intervals.** IAM accumulates hidden-weight updates in FP32, then copies the rounded weights into the BF16 policy used to generate answers and compute gradients. We checked all 1,310,195,712 hidden entries at checkpoints 200, 350 and 410. Rounding each saved master to BF16 reproduced every corresponding policy weight exactly. This compares two representations of the same training run. [Optimizer implementation](../../../relex_replication/input_aware_muon.py) · [Measurement code](../../master_policy_geometry.py)
+**Rounding IAM’s master weights to BF16 changed the sign of the measured alignment in three successive intervals.** IAM accumulates hidden-weight updates in FP32, then copies the rounded weights into the BF16 policy used to generate answers and compute gradients. We checked all 1,310,195,712 hidden entries at checkpoints 200, 350, 410 and 500. Rounding each saved master to BF16 reproduced every corresponding policy weight exactly. This compares two representations of the same training run. [Optimizer implementation](../../../relex_replication/input_aware_muon.py) · [Measurement code](../../master_policy_geometry.py)
 
 | Checkpoint interval | Earlier vs. later movement, FP32 master | Earlier vs. later movement, BF16 policy | Master vs. policy movement within the interval | Matrices with negative alignment, master / policy |
 |---|---:|---:|---:|---:|
 | 200–350 | +0.404 | −0.306 | +0.058 | 0 / 105 |
 | 350–410 | +0.339 | −0.297 | +0.037 | 0 / 153 |
+| 410–500 | +0.427 | −0.284 | +0.050 | 0 / 141 |
 
 The first two columns compare movement from the shared base to the start of the interval with movement during that interval. The third compares the FP32 and BF16 interval changes directly. All three are cosines of the changes in layer outputs on the same initial input ellipsoid, using 128 Gaussian probes per matrix. A second probe seed and an ellipsoid collected just before each interval (updates 193 and 337) preserved the sign in both intervals. Exact weight-space cosines also changed sign after rounding. An independent implementation reproduced the BF16 output norms and cosines for all 196 matrices for 200–350. [Pooled results and controls](master-policy-geometry.tsv) · [Per-matrix dot products](master-policy-geometry-by-layer.tsv) · [Aggregation code](../../summarize_master_geometry.py)
 
-![FP32 master and BF16 policy alignment on the same inputs in two GRPO intervals](master-policy-alignment.svg)
+![FP32 master and BF16 policy alignment on the same inputs in three GRPO intervals](master-policy-alignment.svg)
 
 During 200–350, **99.85%** of hidden master entries changed and **1.44%** of BF16 policy entries changed. During 350–410 those fractions were **99.76%** and **1.08%**. The first MLP’s gate and up matrices accounted for about 79–80% of squared master-weight movement and 93% of squared BF16 movement. On fixed inputs, those two matrices accounted for only **4.1% and 4.2%** of the master’s squared output movement but **63.0% and 63.7%** of the policy’s. Rounding therefore changes both the apparent direction and the share attributable to the first block.
 
-The BF16 policy really used these weights. The master continued in its earlier direction on this diagnostic, and a different precision during training could also change the rollouts and gradients. An effect on reward requires a matched training comparison. Before seeing update 500, we specified one more checkpoint test. For 410–500, check whether pooled FP32 alignment stays positive and BF16 alignment stays negative on both the update-1 and update-401 metrics. This is a later interval in the same seed. [Training reward and elapsed time](#reward-and-elapsed-time-over-updates-301400)
+The BF16 policy really used these weights. The master continued in its earlier direction on this diagnostic, and a different precision during training could also change the rollouts and gradients. An effect on reward requires a matched training comparison. **The prospectively specified 410–500 sign test passed on both input distributions.** The FP32 master and BF16 policy cosines were +0.427 and −0.284 on the update-1 inputs, and +0.428 and −0.284 on the update-401 inputs. This later interval comes from the same training seed. [Recorded prediction](https://github.com/praneelp78/relex-replication/blob/ec3015c841e583685577df96d3b7f87c89051288/experiments/results/rl-stability/README.md#does-the-fp32-optimizer-state-also-reverse-direction) · [Final training reward and elapsed time](#reward-through-500-updates)
 
 ### Does reversal persist across a checkpoint gap?
 
 **The BF16 movement from update 350 to 410 was almost perpendicular to the earlier movement from the base to update 200.** Its cosine on the initial input ellipsoid was **−0.020**. Using base to update 350 as the earlier movement gave **−0.297**. The first comparison leaves a 150-update gap. In the second, the two differences share checkpoint 350 with opposite signs. The FP32 master stayed aligned in both comparisons (+0.299 and +0.339). The BF16 result supports a local reversal. It gives little evidence that the policy was systematically undoing its movement through update 200. Both comparisons follow the same training seed, and changing the earlier endpoint also changes the length of the earlier interval. [Disjoint and adjacent intervals on two probe draws](disjoint-directions.tsv) · [Per-matrix measurements from 200 to 410](bridge-200-410-by-layer.tsv) · [Inner-product checks](../../disjoint_directions.py)
 
-![Alignment of the 350–410 movement with earlier movement ending at 200 or 350](disjoint-directions.svg)
+![FP32 and BF16 alignment with different earlier checkpoints for the 350–410 and 410–500 intervals](disjoint-directions.svg)
 
 We also held the checkpoint times fixed and varied which saved precision represented each endpoint in the measurement. Each row compares base-to-middle movement with middle-to-end movement on the same initial input ellipsoid. The base is exactly representable in both precisions.
 
@@ -98,10 +107,11 @@ We also held the checkpoint times fixed and varied which saved precision represe
 |---|---:|---:|---:|---:|
 | 200 → 350 | −0.306 | −0.543 | −0.496 | +0.404 |
 | 350 → 410 | −0.297 | −0.661 | −0.579 | +0.339 |
+| 410 → 500 | −0.284 | −0.645 | −0.545 | +0.427 |
 
 Using the FP32 master at the shared middle checkpoint alone made the measured alignment **more negative**. Changing the end alone also left it negative. Positive alignment appeared with FP32 at both endpoints. A second draw of 128 probes preserved all signs. A separate direct calculation over all 196 matrices reproduced the gapped BF16 cosine and the BF16-middle / FP32-end cosine for 350–410 within 0.00000001. These substitutions are geometric measurements on saved tensors. The policy generated its answers with BF16 weights. [Endpoint comparisons](master-policy-geometry.tsv) · [Per-matrix dot products](master-policy-geometry-by-layer.tsv) · [Measurement implementation](../../master_policy_geometry.py)
 
-Before observing update 500, we specified a second gap check on the initial input ellipsoid. For movement from 410 to 500, compare its cosine with base-to-350 movement and with base-to-410 movement. Check whether BF16 alignment has smaller absolute magnitude across the gap and whether FP32 alignment remains positive across the gap.
+**The prospectively specified gap check also passed.** For the same movement from 410 to 500, measuring against base-to-350 movement gave BF16 a cosine of −0.079, compared with −0.284 against base-to-410 movement. The FP32 master stayed positive in both comparisons (+0.413 and +0.427). A second probe draw gave the same ordering. [Recorded prediction](https://github.com/praneelp78/relex-replication/blob/ec3015c841e583685577df96d3b7f87c89051288/experiments/results/rl-stability/README.md#does-reversal-persist-across-a-checkpoint-gap) · [Per-matrix measurements from 350 to 500](bridge-350-500-by-layer.tsv) · [Both gap checks](disjoint-directions.tsv)
 
 ### Which matrices account for IAM’s larger weight displacement?
 
@@ -128,7 +138,7 @@ The first MLP’s gate and up matrices receive the same input. On the initial me
 
 For each matrix change `D`, define `W = ‖D‖²_F`, input moment `C = LLᵀ`, and output energy `E = ‖DL‖²_F`. An isotropic rotation of `D` in its input coordinates has expected energy `I = W × trace(C) / input_width`. The decomposition uses `ΣE / ΣW = (ΣI / ΣW) × (ΣE / ΣI)`, with each sum taken over the same matrices. We computed the factor traces, weight norms and the two first-MLP output energies from all entries, and estimated the other output energies with 128 common Gaussian probes per matrix. All figures concern fixed layer inputs on one training trajectory per optimizer. [Measurement code](../../normalized_layer_response.py)
 
-**Checkpoint intervention, scoring pending.** We built two crossed models on Engram by exchanging just the first MLP’s gate and up weights between IAM’s ordinary checkpoints at 200 and 300. Every saved tensor was checked against its selected parent. Scoring is staged to follow the next matched 400-update evaluation on its H100. The two crossed models and the two already scored parent models form a 2×2 comparison. With all other weights held at each parent, score the effect of replacing these two matrices on greedy MATH accuracy, cap hits, and per-question transitions. Compare the effects under both parent settings to measure their interaction. The scoring recipe and 5,000 questions match the ordinary runs. This tests the contribution of the saved weights at inference. The effect of changing these matrices during training remains open. [Checkpoint construction](../../first_mlp_swap.py) · [Scoring script](../../engram/score_first_mlp_swap.sh)
+**Exchanging the first MLP’s gate and up weights moved held-out accuracy by about one point.** We evaluated the IAM checkpoints at 200 and 300 and both crossed models on the same 5,000 questions. With the rest of the model fixed at 200, replacing those two matrices with their update-300 values increased accuracy by 0.96 points (paired 95% interval 0.26–1.66) and reduced output-cap hits by 1.36 points. With the rest fixed at 300, the same change increased accuracy by 0.88 points (0.19–1.57) and reduced cap hits by 1.80 points. Updating the rest of the model alone changed accuracy by −0.04 or −0.12 points, depending on which first MLP was held fixed. Both intervals for those changes include zero. These two saved matrices account for the observed 0.84-point net accuracy gain between the parents in this inference intervention. The experiment leaves open how the rest of the model contributed during training. [Paired effects, counts and intervals](first-mlp-swap-200-300.tsv) · [Checkpoint construction](../../first_mlp_swap.py) · [Evaluation checks](../../first_mlp_effects.py)
 
 ### Does the choice of activation ellipsoid explain the reversal?
 
@@ -158,11 +168,11 @@ Both optimizers finished 500 ordinary GRPO updates. Over **128,000 sampled compl
 | Input-Aware Muon | 10,293 / 25,600 (40.21%) | 21,912,192 | 3 h 00 m 45 s | 6.03 |
 | AdamW | 11,769 / 25,600 (45.97%) | 21,925,512 | 2 h 47 m 27 s | 5.58 |
 
-Over the final 100 updates, IAM took **13 minutes 18 seconds longer** and received reward on **1,476 fewer completions**. Its reward rate changed by +0.04 points from the previous 100 updates. Both final numerical audits found finite policy weights, optimizer state and logged training metrics. All 196 IAM input factors had positive diagonals. The held-out 500 comparison requires a separate evaluation of the final policy on the 5,000 MATH questions. [IAM audit](iam-500.json) · [AdamW audit](adamw-500.json) · [Final interval timings](grpo-timing-summary-400-500.tsv) · [Per-update measurements](grpo-timing-400-500.tsv)
+Over the final 100 updates, IAM took **13 minutes 18 seconds longer** and received reward on **1,476 fewer completions**. Its reward rate changed by +0.04 points from the previous 100 updates. Both final numerical audits found finite policy weights, optimizer state and logged training metrics. All 196 IAM input factors had positive diagonals. Greedy held-out MATH accuracy at 500 was 56.68% for IAM and 64.18% for AdamW. [IAM audit](iam-500.json) · [AdamW audit](adamw-500.json) · [Final interval timings](grpo-timing-summary-400-500.tsv) · [Per-update measurements](grpo-timing-400-500.tsv)
 
 ### Reward and elapsed time over updates 301–400
 
-Both policies generated about **21.85 million output tokens** over 25,600 sampled completions. IAM took **14 minutes 30 seconds longer** to complete these 100 updates and earned reward on **1,432 fewer completions**. Both native step-400 checkpoints had finite weights, optimizer state and logged metrics. IAM’s 196 input factors had positive diagonals. The held-out step-400 comparison is queued. [IAM audit](iam-400.json) · [AdamW audit](adamw-400.json) · [Interval totals](grpo-timing-summary-300-400.tsv)
+Both policies generated about **21.85 million output tokens** over 25,600 sampled completions. IAM took **14 minutes 30 seconds longer** to complete these 100 updates and earned reward on **1,432 fewer completions**. Both native step-400 checkpoints had finite weights, optimizer state and logged metrics. IAM’s 196 input factors had positive diagonals. At update 400 IAM answered 2,707 questions correctly (54.14%) and AdamW answered 3,150 (63.00%). AdamW’s lead narrowed from 10.68 points at update 300 to 8.86 at update 400 and 7.50 at update 500. [IAM audit](iam-400.json) · [AdamW audit](adamw-400.json) · [Interval totals](grpo-timing-summary-300-400.tsv)
 
 | Optimizer | Rewarded training completions | Generated output tokens | Elapsed time on two H100s | Output tokens per elapsed second |
 |---|---:|---:|---:|---:|

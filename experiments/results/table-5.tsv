@@ -34,15 +34,18 @@ Base	MATH 1.5B / Input-Aware Muon	47.14
 20	IFEval / Published	48.43
 20	Function calling / Published	77.23
 20	MATH 1.5B / AdamW	65.5
+20	MATH 1.5B / Input-Aware Muon	48.9
 50	MATH 1.5B / Published	64.6
 50	MATH 4B / Published	75.88
 50	Knights & Knaves / Published	0.0
 50	IFEval / Published	48.43
 50	Function calling / Published	77.27
 50	MATH 1.5B / AdamW	64.86
+50	MATH 1.5B / Input-Aware Muon	49.58
 Trained 500	MATH 1.5B / Published	64.0
 Trained 500	MATH 4B / Published	76.66
 Trained 500	Knights & Knaves / Published	19.88
 Trained 500	IFEval / Published	48.43
 Trained 500	Function calling / Published	78.07
 Trained 500	MATH 1.5B / AdamW	64.18
+Trained 500	MATH 1.5B / Input-Aware Muon	56.68

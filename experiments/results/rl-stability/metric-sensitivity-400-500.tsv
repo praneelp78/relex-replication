@@ -1,0 +1,4 @@
+metric	method	distance_statistic	iam_interval_distance	adamw_interval_distance	adamw_to_iam_distance	iam_prior_cosine	adamw_prior_cosine	iam_negative_matrices	adamw_negative_matrices
+first-update inputs	128 Gaussian probes	RMS output displacement	2.984954955831841e-05	5.551943446199805e-05	1.859975620520746	-0.2803812421356965	0.8333568596796703	134	0
+update-401 inputs	128 Gaussian probes	RMS output displacement	3.018729673793739e-05	5.6201540305742956e-05	1.8617612830205028	-0.2807308797727468	0.834292148662288	135	0
+raw hidden weights	all entries	Frobenius norm	0.15369697513448413	0.039090474601939026	0.25433470351472465	-0.0887554430452114	0.7870477511495966	138	0

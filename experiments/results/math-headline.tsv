@@ -11,4 +11,5 @@ Two-step RELEX	Input-Aware Muon	46.72
 Two-step RELEX	AdamW two-update run	65.82
 Trained 500 updates	Published	63.80
 Trained 500 updates	AdamW	64.18
+Trained 500 updates	Input-Aware Muon	56.68
 Matched activation RMS	Input-Aware Muon	34.86
