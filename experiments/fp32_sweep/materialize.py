@@ -83,11 +83,16 @@ def build(base_path, capture, directions, output, arm, device='cuda'):
     (output / arm / 'distances.json').write_text(json.dumps(out, indent=2) + '\n')
 
 
-if __name__ == '__main__':
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ('base', 'capture', 'directions', 'output'):
         parser.add_argument('--' + key, type=Path, required=True)
     parser.add_argument('--arm', choices=ARMS, required=True)
-    args = parser.parse_args()
+    parser.add_argument('--device', default='cuda', choices=('cuda', 'cpu'))
+    args = parser.parse_args(argv)
     torch.set_float32_matmul_precision('highest')
-    build(**vars(args))
+    build(args.base, args.capture, args.directions, args.output, args.arm, args.device)
+
+
+if __name__ == '__main__':
+    main()

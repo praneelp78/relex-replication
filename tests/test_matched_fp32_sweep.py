@@ -9,7 +9,7 @@ from torch import nn
 
 from experiments.fp32_sweep.capture import Capture
 from experiments.fp32_sweep.directions import ARMS, RADII, directions, prepare
-from experiments.fp32_sweep.materialize import build, served_weight
+from experiments.fp32_sweep.materialize import main as materialize, served_weight
 from relex_replication.input_aware_muon import InputAwareMuon
 
 
@@ -44,7 +44,8 @@ def test_actual_matched_distances_and_shared_auxiliaries(tmp_path):
     L = load_file(capture / 'weight.safetensors')['L']
     initial = load_file(base / 'model.safetensors')['weight'].float()
     for arm in ARMS:
-        build(base, capture, dest, models, arm, 'cpu')
+        materialize(['--base', str(base), '--capture', str(capture), '--directions', str(dest),
+                     '--output', str(models), '--arm', arm, '--device', 'cpu'])
         for row in json.loads((models / arm / 'distances.json').read_text()):
             updated = load_file(models/arm/str(row['radius_multiple'])/'model.safetensors')['weight'].float()
             rms = torch.linalg.norm((updated-initial) @ L).item()/sqrt(initial.shape[0])
