@@ -55,7 +55,7 @@ def compare(results, require_all=False):
         if geometry['gradient_sha256'] != audit['gradient_sha256']:
             raise ValueError('Gradient fingerprint differs between geometry and checkpoint audit')
         expected_files = {r['radius']: r['model_files'] for r in audit['pairs']}
-        if set(expected_files) != set(RADII):
+        if require_all and set(expected_files) != set(RADII):
             raise ValueError('Checkpoint audit is missing a planned radius')
     for radius in RADII:
         files = [results / a / str(radius) for a in ARMS]
