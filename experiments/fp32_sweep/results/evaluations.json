@@ -1,0 +1,134 @@
+[
+  {
+    "radius": 0.25,
+    "optimizer": "muon",
+    "model": {
+      "config.json": "81d1dc3c9d4797466a24bfc140776894d15ac4ccce58a0220462b2106f2f4831",
+      "generation_config.json": "8c970692323e3ea0e9b8b0a4dca79388d31226e41f83c9fd6014804280ebf6e8",
+      "model.safetensors": "4502fe3ef33defc488545d97d7ccd8403e7d92a0a95e8f03177286be0239d277",
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "tokenizer_config.json": "a668be4b083078aca7c38853dd929184e81534d72525a9c1ddb84ea6fd1de6f8",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    },
+    "summary": {
+      "env": "math",
+      "questions": 5000,
+      "correct": 3319,
+      "accuracy": 0.6638,
+      "cap_hit_rate": 0.0238,
+      "mean_output_tokens": 669.1448
+    },
+    "scores_sha256": "39ed75f34dd91cf916cfe56f9765769ab2654cf6f3601d912d037efa6ba1b1bc",
+    "generations_sha256": "9093654a159c7b5c1ee11840ed7a5cabed511c4beea81ca0e797aeae85c1f90e"
+  },
+  {
+    "radius": 0.25,
+    "optimizer": "input_aware_muon",
+    "model": {
+      "config.json": "81d1dc3c9d4797466a24bfc140776894d15ac4ccce58a0220462b2106f2f4831",
+      "generation_config.json": "8c970692323e3ea0e9b8b0a4dca79388d31226e41f83c9fd6014804280ebf6e8",
+      "model.safetensors": "46bfefc0d838487f5fd8d26fde2d0a264beeeb915101f216ecff2dc21a440618",
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "tokenizer_config.json": "a668be4b083078aca7c38853dd929184e81534d72525a9c1ddb84ea6fd1de6f8",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    },
+    "summary": {
+      "env": "math",
+      "questions": 5000,
+      "correct": 3348,
+      "accuracy": 0.6696,
+      "cap_hit_rate": 0.0236,
+      "mean_output_tokens": 669.565
+    },
+    "scores_sha256": "c6d9713d09a9aaa7a8ff1b4ea9c14726b4b087258acd129f25af9c7410a2a2c5",
+    "generations_sha256": "da5878ed2cf7c398d8367fb8df5c4895e5ac60f4a79cf42ce76a481c039507d7"
+  },
+  {
+    "radius": 1.0,
+    "optimizer": "muon",
+    "model": {
+      "config.json": "81d1dc3c9d4797466a24bfc140776894d15ac4ccce58a0220462b2106f2f4831",
+      "generation_config.json": "8c970692323e3ea0e9b8b0a4dca79388d31226e41f83c9fd6014804280ebf6e8",
+      "model.safetensors": "5b2b0c6fa60eea24c53b29027b8ed18f6d7f7baefb3c04d63304f2f3ebf89ac6",
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "tokenizer_config.json": "a668be4b083078aca7c38853dd929184e81534d72525a9c1ddb84ea6fd1de6f8",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    },
+    "summary": {
+      "env": "math",
+      "questions": 5000,
+      "correct": 3142,
+      "accuracy": 0.6284,
+      "cap_hit_rate": 0.034,
+      "mean_output_tokens": 709.7328
+    },
+    "scores_sha256": "61a0a9eba77e27116c8cc64fe6b6cdd126ffc9aaa1c1b61694ab4e5693ac869b",
+    "generations_sha256": "fcda0a247f8873cbe8a7823cd3058fa2d5ecd1e6b1509a0bb522ffb67614e1bb"
+  },
+  {
+    "radius": 1.0,
+    "optimizer": "input_aware_muon",
+    "model": {
+      "config.json": "81d1dc3c9d4797466a24bfc140776894d15ac4ccce58a0220462b2106f2f4831",
+      "generation_config.json": "8c970692323e3ea0e9b8b0a4dca79388d31226e41f83c9fd6014804280ebf6e8",
+      "model.safetensors": "08970c6d66b34c49bf3e30133265b99c145e77e51cee805779a4f2e3f207c4ce",
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "tokenizer_config.json": "a668be4b083078aca7c38853dd929184e81534d72525a9c1ddb84ea6fd1de6f8",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    },
+    "summary": {
+      "env": "math",
+      "questions": 5000,
+      "correct": 3224,
+      "accuracy": 0.6448,
+      "cap_hit_rate": 0.0448,
+      "mean_output_tokens": 735.76
+    },
+    "scores_sha256": "2bc0150ddc8612069655966f4dfc84ed78ab9eb97dc5a42d332ef4ddf35c12db",
+    "generations_sha256": "567c9bc8c510282224ecf696b17ea76c2548f8f39d2903093b7aae2841b088e6"
+  },
+  {
+    "radius": 4.0,
+    "optimizer": "muon",
+    "model": {
+      "config.json": "81d1dc3c9d4797466a24bfc140776894d15ac4ccce58a0220462b2106f2f4831",
+      "generation_config.json": "8c970692323e3ea0e9b8b0a4dca79388d31226e41f83c9fd6014804280ebf6e8",
+      "model.safetensors": "04b58d875c18f32cca9df171d1aada6e0d66f45cd7ddf64203dc4e409f7f4ac9",
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "tokenizer_config.json": "a668be4b083078aca7c38853dd929184e81534d72525a9c1ddb84ea6fd1de6f8",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    },
+    "summary": {
+      "env": "math",
+      "questions": 5000,
+      "correct": 905,
+      "accuracy": 0.181,
+      "cap_hit_rate": 0.7708,
+      "mean_output_tokens": 3168.5324
+    },
+    "scores_sha256": "039a275d840629ac29a7e5f6ac44c6578e24e7d5821a0f806e2453b5dc4c62a2",
+    "generations_sha256": "8133207b9e015bb53476f6e10c90e62ec535230d45a3511ce175a6a19f99d9c4"
+  },
+  {
+    "radius": 4.0,
+    "optimizer": "input_aware_muon",
+    "model": {
+      "config.json": "81d1dc3c9d4797466a24bfc140776894d15ac4ccce58a0220462b2106f2f4831",
+      "generation_config.json": "8c970692323e3ea0e9b8b0a4dca79388d31226e41f83c9fd6014804280ebf6e8",
+      "model.safetensors": "da8abf1ab013fbde4497b41e317682f4ff543b1830e5e6811048067a5c0e68de",
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "tokenizer_config.json": "a668be4b083078aca7c38853dd929184e81534d72525a9c1ddb84ea6fd1de6f8",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    },
+    "summary": {
+      "env": "math",
+      "questions": 5000,
+      "correct": 1005,
+      "accuracy": 0.201,
+      "cap_hit_rate": 0.7674,
+      "mean_output_tokens": 3165.0788
+    },
+    "scores_sha256": "e79a46f8dc693144977c7a7eaee3f2ae613ecf326b363a75c5b50aff4e793965",
+    "generations_sha256": "589ac293b0c1aa5a35ba0f3b0b999c247585ece79140fc01ddd963e0d45003db"
+  }
+]

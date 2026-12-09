@@ -10,6 +10,24 @@ The preselected distances are 0.25, 1, and 4 times 0.00659247814598717, an ancho
 
 `engram.yaml` starts the dedicated two-GPU job. `run.sh` captures the gradient, constructs both directions, calibrates the six checkpoints and runs the evaluator. The shared Engram run directory is `/shared/sky/praneel/relex-fp32-muon-20261207`. Numeric outputs are in `results/geometry.json`, `results/{muon,input_aware_muon}-distances.json` and `results/comparison.tsv`.
 
+## Engram results
+
+**An extrapolated Input-Aware Muon step reached 66.96% greedy MATH accuracy from a 47.14% base. Plain Muon reached 66.38% at the same distance on the same gradient.** Those are the results at the smallest of the three prespecified radii. IAM alone answered 213 questions correctly and plain Muon alone answered 184. The 29-answer difference was +0.58 percentage points, with a paired 95% interval of −0.20 to +1.36. Both optimizers used the same 256 sampled training completions, and each checkpoint was evaluated on the same 5,000 held-out questions. [Paired scores](results/comparison.tsv) · [Per-question outcomes](results/item-outcomes.tsv)
+
+| Relative activation distance | Plain Muon | Input-Aware Muon | IAM minus Muon, percentage points (paired 95% interval) |
+|---:|---:|---:|---:|
+| 0.25× | 66.38% | 66.96% | +0.58 (−0.20 to +1.36) |
+| 1× | 62.84% | 64.48% | +1.64 (+0.58 to +2.70) |
+| 4× | 18.10% | 20.10% | +2.00 (+0.75 to +3.25) |
+
+![MATH accuracy for each optimizer at three matched output distances](results/accuracy.svg)
+
+The ellipsoid changed the direction of the step. Before scaling, the hidden updates had a cosine of 0.472 when measured on the original input ellipsoids. After the serving cast, each of the six checkpoints met its assigned distance within 0.25%. At each radius we verified all 142 auxiliary weights were bit-identical between optimizers and traced the 196 hidden matrices to the same captured gradient. The uncertainty intervals describe differences across questions for this single training gradient. Each radius also changes the shared auxiliary multiplier, so comparisons across rows measure the combined change. [Direction geometry](results/geometry.json) · [Checkpoint fingerprints](results/checkpoint-audit.json) · [Paired intervals](results/paired-effects.svg)
+
+At 0.25×, IAM gained **991 net correct answers** over the base. Of those, 889 came from prompts on which the base repeated heavily or reached its length cap, and 102 from the other 3,641 prompts. Plain Muon gained 890 and 72 in the same groups. At 1×, 68 of IAM’s 82 extra correct answers over plain Muon came from those other prompts. At 4×, 76.74% of IAM responses hit the output cap, compared with 2.36% at 0.25×. The larger step impaired both policies even though its measured distance was accurate. [Behavior and repairs by base cohort](results/base-behavior.tsv) · [Generation and evaluation summaries](results/evaluations.json)
+
+The 0.25× IAM checkpoint exceeded the ordinary 500-update IAM and AdamW models by 10.28 and 2.78 points on these items. It scored 0.52 points above the earlier 1,000× AdamW checkpoint (paired interval −0.46 to +1.50). This comparison spans separate trajectories and step sizes. The same-gradient comparison in the table isolates the choice of hidden update at each distance. Repeated training steps, other gradients and pretraining would require their own tests. [Matched comparisons with the archived checkpoints](results/ordinary-and-extrapolated-controls.tsv)
+
 ## Control for rounding before extrapolation
 
 After seeing the FP32 scores at the two smaller radii, we specified a paired control at the original reference distance, 0.00659248. For each optimizer we replace its hidden direction `D` with `BF16(W + D) − W` before multiplying it. We recalibrate that multiplier to the same served activation distance. The base, captured gradient, input factors, auxiliary updates and greedy evaluation are shared with the FP32 pair. This isolates the effect of early hidden-weight rounding when the final step length is controlled.

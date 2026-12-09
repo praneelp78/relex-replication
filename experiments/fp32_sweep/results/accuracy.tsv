@@ -1,0 +1,7 @@
+Radius	Optimizer	Accuracy
+0.25×	Plain Muon	66.38
+0.25×	Input-Aware Muon	66.96
+1×	Plain Muon	62.84
+1×	Input-Aware Muon	64.48
+4×	Plain Muon	18.1
+4×	Input-Aware Muon	20.1

@@ -1,0 +1,2570 @@
+{
+  "gradient_sha256": "29945ac0c95ca9d54ec242f6eb123f9dcf552aedab4fc292392ffebeb4a5cb1f",
+  "layers": [
+    {
+      "weight": "model.layers.0.self_attn.q_proj.weight",
+      "activation": {
+        "muon_rms": 2.8558451602330226e-07,
+        "input_aware_muon_rms": 7.112314688405672e-07,
+        "cosine": 0.23798626467966835
+      },
+      "parameter": {
+        "muon_rms": 1.2741927728954067e-08,
+        "input_aware_muon_rms": 4.5337541662072893e-07,
+        "cosine": 0.4144464723204324
+      }
+    },
+    {
+      "weight": "model.layers.0.self_attn.k_proj.weight",
+      "activation": {
+        "muon_rms": 2.6843636771799546e-07,
+        "input_aware_muon_rms": 4.0816303434258435e-07,
+        "cosine": 0.24716763405217387
+      },
+      "parameter": {
+        "muon_rms": 9.428233161574876e-09,
+        "input_aware_muon_rms": 2.581216377879376e-07,
+        "cosine": 0.38090001168022275
+      }
+    },
+    {
+      "weight": "model.layers.0.self_attn.v_proj.weight",
+      "activation": {
+        "muon_rms": 2.638181156483868e-07,
+        "input_aware_muon_rms": 4.0826889506496224e-07,
+        "cosine": 0.22841151246644525
+      },
+      "parameter": {
+        "muon_rms": 9.150193875434737e-09,
+        "input_aware_muon_rms": 2.6966738650876446e-07,
+        "cosine": 0.39842668648774915
+      }
+    },
+    {
+      "weight": "model.layers.0.self_attn.o_proj.weight",
+      "activation": {
+        "muon_rms": 2.8268296066399106e-07,
+        "input_aware_muon_rms": 8.406262470837204e-07,
+        "cosine": 0.26422377843810446
+      },
+      "parameter": {
+        "muon_rms": 1.4293630152130196e-08,
+        "input_aware_muon_rms": 7.416409137660192e-07,
+        "cosine": 0.3548741227338846
+      }
+    },
+    {
+      "weight": "model.layers.0.mlp.gate_proj.weight",
+      "activation": {
+        "muon_rms": 1.6356241361551161e-07,
+        "input_aware_muon_rms": 9.646975625356712e-07,
+        "cosine": 0.41352365456141077
+      },
+      "parameter": {
+        "muon_rms": 1.723174740403946e-08,
+        "input_aware_muon_rms": 1.7390737048560809e-06,
+        "cosine": 0.41143784871931394
+      }
+    },
+    {
+      "weight": "model.layers.0.mlp.up_proj.weight",
+      "activation": {
+        "muon_rms": 1.6143529636830451e-07,
+        "input_aware_muon_rms": 9.553482011880593e-07,
+        "cosine": 0.39720523596468904
+      },
+      "parameter": {
+        "muon_rms": 1.6602346909790184e-08,
+        "input_aware_muon_rms": 1.7381502012583211e-06,
+        "cosine": 0.39763925483193374
+      }
+    },
+    {
+      "weight": "model.layers.0.mlp.down_proj.weight",
+      "activation": {
+        "muon_rms": 6.376484100752283e-08,
+        "input_aware_muon_rms": 4.1402542176817563e-07,
+        "cosine": 0.27390503666449
+      },
+      "parameter": {
+        "muon_rms": 3.3450143481140563e-09,
+        "input_aware_muon_rms": 1.8508578713755348e-07,
+        "cosine": 0.5153801100786132
+      }
+    },
+    {
+      "weight": "model.layers.1.self_attn.q_proj.weight",
+      "activation": {
+        "muon_rms": 1.9571866192161533e-07,
+        "input_aware_muon_rms": 8.394159035531819e-07,
+        "cosine": 0.3012962050235833
+      },
+      "parameter": {
+        "muon_rms": 1.5020052427103256e-08,
+        "input_aware_muon_rms": 4.787649415750351e-07,
+        "cosine": 0.5329737203918208
+      }
+    },
+    {
+      "weight": "model.layers.1.self_attn.k_proj.weight",
+      "activation": {
+        "muon_rms": 1.7945035983940445e-07,
+        "input_aware_muon_rms": 4.0834575651572626e-07,
+        "cosine": 0.26759047490203786
+      },
+      "parameter": {
+        "muon_rms": 9.938303735166529e-09,
+        "input_aware_muon_rms": 2.3580847403841754e-07,
+        "cosine": 0.47079598491477465
+      }
+    },
+    {
+      "weight": "model.layers.1.self_attn.v_proj.weight",
+      "activation": {
+        "muon_rms": 1.788000194670991e-07,
+        "input_aware_muon_rms": 4.082588426149686e-07,
+        "cosine": 0.2668019740070814
+      },
+      "parameter": {
+        "muon_rms": 1.010835031160691e-08,
+        "input_aware_muon_rms": 2.3673639519143928e-07,
+        "cosine": 0.48228471208376084
+      }
+    },
+    {
+      "weight": "model.layers.1.self_attn.o_proj.weight",
+      "activation": {
+        "muon_rms": 1.6824068871198192e-07,
+        "input_aware_muon_rms": 9.035934935512327e-07,
+        "cosine": 0.33417185253438525
+      },
+      "parameter": {
+        "muon_rms": 1.6828261964733847e-08,
+        "input_aware_muon_rms": 8.03344483637079e-07,
+        "cosine": 0.47033332534902245
+      }
+    },
+    {
+      "weight": "model.layers.1.mlp.gate_proj.weight",
+      "activation": {
+        "muon_rms": 1.8149990200006463e-06,
+        "input_aware_muon_rms": 9.150850022045546e-07,
+        "cosine": 0.09505647003245565
+      },
+      "parameter": {
+        "muon_rms": 1.2030783309247715e-08,
+        "input_aware_muon_rms": 1.143933750233187e-07,
+        "cosine": 0.5736283379312442
+      }
+    },
+    {
+      "weight": "model.layers.1.mlp.up_proj.weight",
+      "activation": {
+        "muon_rms": 1.8129884663330243e-06,
+        "input_aware_muon_rms": 9.391503859450432e-07,
+        "cosine": 0.09429566132360076
+      },
+      "parameter": {
+        "muon_rms": 1.2614288800502498e-08,
+        "input_aware_muon_rms": 1.1669324945274564e-07,
+        "cosine": 0.5931592990983297
+      }
+    },
+    {
+      "weight": "model.layers.1.mlp.down_proj.weight",
+      "activation": {
+        "muon_rms": 1.8374111008828572e-07,
+        "input_aware_muon_rms": 4.1432643315801125e-07,
+        "cosine": 0.09225814832969759
+      },
+      "parameter": {
+        "muon_rms": 3.1930466143329497e-09,
+        "input_aware_muon_rms": 3.536647292501247e-07,
+        "cosine": 0.3795763175768109
+      }
+    },
+    {
+      "weight": "model.layers.2.self_attn.q_proj.weight",
+      "activation": {
+        "muon_rms": 3.315621112796563e-07,
+        "input_aware_muon_rms": 8.547462187692202e-07,
+        "cosine": 0.40095975368585
+      },
+      "parameter": {
+        "muon_rms": 1.6550821987915758e-08,
+        "input_aware_muon_rms": 1.9768896081056728e-07,
+        "cosine": 0.6338417362001724
+      }
+    },
+    {
+      "weight": "model.layers.2.self_attn.k_proj.weight",
+      "activation": {
+        "muon_rms": 2.800257514147775e-07,
+        "input_aware_muon_rms": 4.084671928873382e-07,
+        "cosine": 0.3312678276750027
+      },
+      "parameter": {
+        "muon_rms": 9.967029604013926e-09,
+        "input_aware_muon_rms": 9.725912672580954e-08,
+        "cosine": 0.5420659691685389
+      }
+    },
+    {
+      "weight": "model.layers.2.self_attn.v_proj.weight",
+      "activation": {
+        "muon_rms": 2.846253399730655e-07,
+        "input_aware_muon_rms": 4.082800818905612e-07,
+        "cosine": 0.33418119933502066
+      },
+      "parameter": {
+        "muon_rms": 1.0361027354422945e-08,
+        "input_aware_muon_rms": 9.870106673719574e-08,
+        "cosine": 0.5519698931810019
+      }
+    },
+    {
+      "weight": "model.layers.2.self_attn.o_proj.weight",
+      "activation": {
+        "muon_rms": 2.0451963351213198e-07,
+        "input_aware_muon_rms": 8.869221421671736e-07,
+        "cosine": 0.45826930704178614
+      },
+      "parameter": {
+        "muon_rms": 1.9124864439459563e-08,
+        "input_aware_muon_rms": 3.4105199343599896e-07,
+        "cosine": 0.6673464850934687
+      }
+    },
+    {
+      "weight": "model.layers.2.mlp.gate_proj.weight",
+      "activation": {
+        "muon_rms": 1.1217741432834932e-06,
+        "input_aware_muon_rms": 9.627460942532642e-07,
+        "cosine": 0.2154021814143718
+      },
+      "parameter": {
+        "muon_rms": 1.6615206847702523e-08,
+        "input_aware_muon_rms": 1.0905384159240585e-07,
+        "cosine": 0.7025308025720582
+      }
+    },
+    {
+      "weight": "model.layers.2.mlp.up_proj.weight",
+      "activation": {
+        "muon_rms": 1.1240257779379846e-06,
+        "input_aware_muon_rms": 9.687609425334052e-07,
+        "cosine": 0.2232854070076844
+      },
+      "parameter": {
+        "muon_rms": 1.7351106924231664e-08,
+        "input_aware_muon_rms": 1.095683413655289e-07,
+        "cosine": 0.7245379149891813
+      }
+    },
+    {
+      "weight": "model.layers.2.mlp.down_proj.weight",
+      "activation": {
+        "muon_rms": 7.233234316521044e-07,
+        "input_aware_muon_rms": 4.1477757256406337e-07,
+        "cosine": 0.05628884579544122
+      },
+      "parameter": {
+        "muon_rms": 2.8890323061546214e-09,
+        "input_aware_muon_rms": 1.1613060940219154e-07,
+        "cosine": 0.49067095836393404
+      }
+    },
+    {
+      "weight": "model.layers.3.self_attn.q_proj.weight",
+      "activation": {
+        "muon_rms": 3.567423889313192e-07,
+        "input_aware_muon_rms": 8.335383871695492e-07,
+        "cosine": 0.36565594052159334
+      },
+      "parameter": {
+        "muon_rms": 1.6348342412171882e-08,
+        "input_aware_muon_rms": 1.7844788792503057e-07,
+        "cosine": 0.6849399214201318
+      }
+    },
+    {
+      "weight": "model.layers.3.self_attn.k_proj.weight",
+      "activation": {
+        "muon_rms": 3.132731195587664e-07,
+        "input_aware_muon_rms": 4.082576354369927e-07,
+        "cosine": 0.2963046093426104
+      },
+      "parameter": {
+        "muon_rms": 1.0018812166734879e-08,
+        "input_aware_muon_rms": 8.76934374567473e-08,
+        "cosine": 0.60360651295988
+      }
+    },
+    {
+      "weight": "model.layers.3.self_attn.v_proj.weight",
+      "activation": {
+        "muon_rms": 3.1693000327104655e-07,
+        "input_aware_muon_rms": 4.0828761492701704e-07,
+        "cosine": 0.29976134784956043
+      },
+      "parameter": {
+        "muon_rms": 1.03195832210965e-08,
+        "input_aware_muon_rms": 8.851212114588027e-08,
+        "cosine": 0.6111308668650666
+      }
+    },
+    {
+      "weight": "model.layers.3.self_attn.o_proj.weight",
+      "activation": {
+        "muon_rms": 1.986370263275183e-07,
+        "input_aware_muon_rms": 9.138279643050141e-07,
+        "cosine": 0.5039577684505613
+      },
+      "parameter": {
+        "muon_rms": 1.9058856383589186e-08,
+        "input_aware_muon_rms": 3.734162833740259e-07,
+        "cosine": 0.5926205429736059
+      }
+    },
+    {
+      "weight": "model.layers.3.mlp.gate_proj.weight",
+      "activation": {
+        "muon_rms": 9.54538749122718e-07,
+        "input_aware_muon_rms": 9.800184909522987e-07,
+        "cosine": 0.29907292552920034
+      },
+      "parameter": {
+        "muon_rms": 1.929676016346216e-08,
+        "input_aware_muon_rms": 1.0016146562214387e-07,
+        "cosine": 0.7871656223546405
+      }
+    },
+    {
+      "weight": "model.layers.3.mlp.up_proj.weight",
+      "activation": {
+        "muon_rms": 9.496394478849119e-07,
+        "input_aware_muon_rms": 9.76562005100367e-07,
+        "cosine": 0.2892709903577818
+      },
+      "parameter": {
+        "muon_rms": 1.8722590285487283e-08,
+        "input_aware_muon_rms": 1.0012949549960113e-07,
+        "cosine": 0.7832688714710324
+      }
+    },
+    {
+      "weight": "model.layers.3.mlp.down_proj.weight",
+      "activation": {
+        "muon_rms": 9.055614339067444e-08,
+        "input_aware_muon_rms": 4.1406108664474084e-07,
+        "cosine": 0.30067427499386795
+      },
+      "parameter": {
+        "muon_rms": 3.998370005128277e-09,
+        "input_aware_muon_rms": 2.265893613261228e-07,
+        "cosine": 0.34354464060935025
+      }
+    },
+    {
+      "weight": "model.layers.4.self_attn.q_proj.weight",
+      "activation": {
+        "muon_rms": 4.010323455285564e-07,
+        "input_aware_muon_rms": 8.839789693518469e-07,
+        "cosine": 0.4522737003339641
+      },
+      "parameter": {
+        "muon_rms": 1.820323466731342e-08,
+        "input_aware_muon_rms": 1.3716501542212318e-07,
+        "cosine": 0.7437795712178803
+      }
+    },
+    {
+      "weight": "model.layers.4.self_attn.k_proj.weight",
+      "activation": {
+        "muon_rms": 3.297487687141333e-07,
+        "input_aware_muon_rms": 4.084278427897068e-07,
+        "cosine": 0.35145749387733816
+      },
+      "parameter": {
+        "muon_rms": 1.0345496791135233e-08,
+        "input_aware_muon_rms": 6.444027652009682e-08,
+        "cosine": 0.653051980637694
+      }
+    },
+    {
+      "weight": "model.layers.4.self_attn.v_proj.weight",
+      "activation": {
+        "muon_rms": 3.3744690290869936e-07,
+        "input_aware_muon_rms": 4.082923004366346e-07,
+        "cosine": 0.35184129954452326
+      },
+      "parameter": {
+        "muon_rms": 1.0409485543262891e-08,
+        "input_aware_muon_rms": 6.454593591517557e-08,
+        "cosine": 0.6499920844068913
+      }
+    },
+    {
+      "weight": "model.layers.4.self_attn.o_proj.weight",
+      "activation": {
+        "muon_rms": 2.0486916630134012e-07,
+        "input_aware_muon_rms": 9.024772553879032e-07,
+        "cosine": 0.5807702539722778
+      },
+      "parameter": {
+        "muon_rms": 1.993552327514763e-08,
+        "input_aware_muon_rms": 2.3821260609686435e-07,
+        "cosine": 0.7620817543371458
+      }
+    },
+    {
+      "weight": "model.layers.4.mlp.gate_proj.weight",
+      "activation": {
+        "muon_rms": 5.288317623155211e-07,
+        "input_aware_muon_rms": 9.883029081517018e-07,
+        "cosine": 0.50086043622939
+      },
+      "parameter": {
+        "muon_rms": 2.210451997330174e-08,
+        "input_aware_muon_rms": 1.1647400344482218e-07,
+        "cosine": 0.856952377426226
+      }
+    },
+    {
+      "weight": "model.layers.4.mlp.up_proj.weight",
+      "activation": {
+        "muon_rms": 5.279216916059183e-07,
+        "input_aware_muon_rms": 9.892153935716433e-07,
+        "cosine": 0.4996057958782164
+      },
+      "parameter": {
+        "muon_rms": 2.197150188637601e-08,
+        "input_aware_muon_rms": 1.1653381914327619e-07,
+        "cosine": 0.8562406709202087
+      }
+    },
+    {
+      "weight": "model.layers.4.mlp.down_proj.weight",
+      "activation": {
+        "muon_rms": 1.0726744472593093e-07,
+        "input_aware_muon_rms": 4.1408381957071497e-07,
+        "cosine": 0.390135188322878
+      },
+      "parameter": {
+        "muon_rms": 4.129473528087003e-09,
+        "input_aware_muon_rms": 1.1098606337694507e-07,
+        "cosine": 0.43951746219073373
+      }
+    },
+    {
+      "weight": "model.layers.5.self_attn.q_proj.weight",
+      "activation": {
+        "muon_rms": 4.107083528993496e-07,
+        "input_aware_muon_rms": 8.460952202862439e-07,
+        "cosine": 0.417776404160486
+      },
+      "parameter": {
+        "muon_rms": 1.739157367226827e-08,
+        "input_aware_muon_rms": 1.462957180612759e-07,
+        "cosine": 0.6947804279448309
+      }
+    },
+    {
+      "weight": "model.layers.5.self_attn.k_proj.weight",
+      "activation": {
+        "muon_rms": 3.5060714689052514e-07,
+        "input_aware_muon_rms": 4.083848703553907e-07,
+        "cosine": 0.33154715698958875
+      },
+      "parameter": {
+        "muon_rms": 1.02271870935396e-08,
+        "input_aware_muon_rms": 7.096339617093949e-08,
+        "cosine": 0.5940798697329307
+      }
+    },
+    {
+      "weight": "model.layers.5.self_attn.v_proj.weight",
+      "activation": {
+        "muon_rms": 3.543521164740194e-07,
+        "input_aware_muon_rms": 4.08300537234745e-07,
+        "cosine": 0.3382753781331298
+      },
+      "parameter": {
+        "muon_rms": 1.0420244989104763e-08,
+        "input_aware_muon_rms": 7.054028265175685e-08,
+        "cosine": 0.5974494312568766
+      }
+    },
+    {
+      "weight": "model.layers.5.self_attn.o_proj.weight",
+      "activation": {
+        "muon_rms": 2.6713668782237285e-07,
+        "input_aware_muon_rms": 9.100861829057287e-07,
+        "cosine": 0.44280032673645364
+      },
+      "parameter": {
+        "muon_rms": 1.8836963789596474e-08,
+        "input_aware_muon_rms": 3.252079241598974e-07,
+        "cosine": 0.5959767569520912
+      }
+    },
+    {
+      "weight": "model.layers.5.mlp.gate_proj.weight",
+      "activation": {
+        "muon_rms": 9.827499078020509e-07,
+        "input_aware_muon_rms": 9.84109130933326e-07,
+        "cosine": 0.42327577230212843
+      },
+      "parameter": {
+        "muon_rms": 2.1185503140765615e-08,
+        "input_aware_muon_rms": 6.925170773068113e-08,
+        "cosine": 0.8489106991415646
+      }
+    },
+    {
+      "weight": "model.layers.5.mlp.up_proj.weight",
+      "activation": {
+        "muon_rms": 9.73132995873353e-07,
+        "input_aware_muon_rms": 9.774199523321618e-07,
+        "cosine": 0.4052188725350716
+      },
+      "parameter": {
+        "muon_rms": 2.02120404104586e-08,
+        "input_aware_muon_rms": 6.90701033895893e-08,
+        "cosine": 0.8366191096673777
+      }
+    },
+    {
+      "weight": "model.layers.5.mlp.down_proj.weight",
+      "activation": {
+        "muon_rms": 8.923473450099563e-08,
+        "input_aware_muon_rms": 4.1406173211877035e-07,
+        "cosine": 0.3243225264272624
+      },
+      "parameter": {
+        "muon_rms": 4.061563541701038e-09,
+        "input_aware_muon_rms": 1.435370838391187e-07,
+        "cosine": 0.4956225552476144
+      }
+    },
+    {
+      "weight": "model.layers.6.self_attn.q_proj.weight",
+      "activation": {
+        "muon_rms": 4.405164524029383e-07,
+        "input_aware_muon_rms": 8.510170232477376e-07,
+        "cosine": 0.34736585637063266
+      },
+      "parameter": {
+        "muon_rms": 1.6071622947648247e-08,
+        "input_aware_muon_rms": 1.6847483274513354e-07,
+        "cosine": 0.6373966185527195
+      }
+    },
+    {
+      "weight": "model.layers.6.self_attn.k_proj.weight",
+      "activation": {
+        "muon_rms": 3.956969955863807e-07,
+        "input_aware_muon_rms": 4.084658952262041e-07,
+        "cosine": 0.29025363616563266
+      },
+      "parameter": {
+        "muon_rms": 1.0016195818640763e-08,
+        "input_aware_muon_rms": 8.158430744170177e-08,
+        "cosine": 0.5398940715787973
+      }
+    },
+    {
+      "weight": "model.layers.6.self_attn.v_proj.weight",
+      "activation": {
+        "muon_rms": 4.01574091389625e-07,
+        "input_aware_muon_rms": 4.0829949724020896e-07,
+        "cosine": 0.30015542216097085
+      },
+      "parameter": {
+        "muon_rms": 1.0382956788506827e-08,
+        "input_aware_muon_rms": 8.118996552593845e-08,
+        "cosine": 0.5470192222587589
+      }
+    },
+    {
+      "weight": "model.layers.6.self_attn.o_proj.weight",
+      "activation": {
+        "muon_rms": 2.3409169614124175e-07,
+        "input_aware_muon_rms": 9.061471331946264e-07,
+        "cosine": 0.4695438925351895
+      },
+      "parameter": {
+        "muon_rms": 1.9529788698988094e-08,
+        "input_aware_muon_rms": 2.772853208816553e-07,
+        "cosine": 0.712915327034019
+      }
+    },
+    {
+      "weight": "model.layers.6.mlp.gate_proj.weight",
+      "activation": {
+        "muon_rms": 3.7340835133794487e-07,
+        "input_aware_muon_rms": 9.93986525300599e-07,
+        "cosine": 0.6906501761785978
+      },
+      "parameter": {
+        "muon_rms": 2.3686669648621388e-08,
+        "input_aware_muon_rms": 1.2408169666898987e-07,
+        "cosine": 0.8879229047291717
+      }
+    },
+    {
+      "weight": "model.layers.6.mlp.up_proj.weight",
+      "activation": {
+        "muon_rms": 3.7366995109801825e-07,
+        "input_aware_muon_rms": 9.940083656760832e-07,
+        "cosine": 0.6914029038182076
+      },
+      "parameter": {
+        "muon_rms": 2.3723682895649256e-08,
+        "input_aware_muon_rms": 1.2411248159458186e-07,
+        "cosine": 0.8882981096393024
+      }
+    },
+    {
+      "weight": "model.layers.6.mlp.down_proj.weight",
+      "activation": {
+        "muon_rms": 1.080130713011483e-07,
+        "input_aware_muon_rms": 4.140926134314625e-07,
+        "cosine": 0.43718666621234586
+      },
+      "parameter": {
+        "muon_rms": 4.2177758654661704e-09,
+        "input_aware_muon_rms": 7.292776279093766e-08,
+        "cosine": 0.5777660492741326
+      }
+    },
+    {
+      "weight": "model.layers.7.self_attn.q_proj.weight",
+      "activation": {
+        "muon_rms": 3.3935063743876806e-07,
+        "input_aware_muon_rms": 8.772030710115722e-07,
+        "cosine": 0.41403692376341916
+      },
+      "parameter": {
+        "muon_rms": 1.770360124475365e-08,
+        "input_aware_muon_rms": 1.842312309129315e-07,
+        "cosine": 0.6940549398873846
+      }
+    },
+    {
+      "weight": "model.layers.7.self_attn.k_proj.weight",
+      "activation": {
+        "muon_rms": 2.8692083436827435e-07,
+        "input_aware_muon_rms": 4.083790973886786e-07,
+        "cosine": 0.3176599048094381
+      },
+      "parameter": {
+        "muon_rms": 9.931046490463112e-09,
+        "input_aware_muon_rms": 8.64903071416728e-08,
+        "cosine": 0.5988552312946129
+      }
+    },
+    {
+      "weight": "model.layers.7.self_attn.v_proj.weight",
+      "activation": {
+        "muon_rms": 2.9566899768940426e-07,
+        "input_aware_muon_rms": 4.082770224400604e-07,
+        "cosine": 0.33118151269403645
+      },
+      "parameter": {
+        "muon_rms": 1.0418846549533993e-08,
+        "input_aware_muon_rms": 8.581675808919126e-08,
+        "cosine": 0.6033417361668314
+      }
+    },
+    {
+      "weight": "model.layers.7.self_attn.o_proj.weight",
+      "activation": {
+        "muon_rms": 2.9813880211084066e-07,
+        "input_aware_muon_rms": 9.242902939025896e-07,
+        "cosine": 0.4412217489555341
+      },
+      "parameter": {
+        "muon_rms": 1.9317767357534413e-08,
+        "input_aware_muon_rms": 3.3483481004291087e-07,
+        "cosine": 0.5686876347288795
+      }
+    },
+    {
+      "weight": "model.layers.7.mlp.gate_proj.weight",
+      "activation": {
+        "muon_rms": 3.4921044721236786e-07,
+        "input_aware_muon_rms": 9.947280133286696e-07,
+        "cosine": 0.7013779453109029
+      },
+      "parameter": {
+        "muon_rms": 2.376093359184239e-08,
+        "input_aware_muon_rms": 1.330192374793341e-07,
+        "cosine": 0.8838079526054152
+      }
+    },
+    {
+      "weight": "model.layers.7.mlp.up_proj.weight",
+      "activation": {
+        "muon_rms": 3.4871889238741425e-07,
+        "input_aware_muon_rms": 9.949619452829936e-07,
+        "cosine": 0.7005983765304973
+      },
+      "parameter": {
+        "muon_rms": 2.36766157138218e-08,
+        "input_aware_muon_rms": 1.3308475247527972e-07,
+        "cosine": 0.8825496310927078
+      }
+    },
+    {
+      "weight": "model.layers.7.mlp.down_proj.weight",
+      "activation": {
+        "muon_rms": 1.0322397914698682e-07,
+        "input_aware_muon_rms": 4.140907857490775e-07,
+        "cosine": 0.4638569161714809
+      },
+      "parameter": {
+        "muon_rms": 4.236189108476855e-09,
+        "input_aware_muon_rms": 6.620522125814102e-08,
+        "cosine": 0.6264705930187598
+      }
+    },
+    {
+      "weight": "model.layers.8.self_attn.q_proj.weight",
+      "activation": {
+        "muon_rms": 4.309757470082786e-07,
+        "input_aware_muon_rms": 8.614033704217167e-07,
+        "cosine": 0.40384338255919006
+      },
+      "parameter": {
+        "muon_rms": 1.696337976653402e-08,
+        "input_aware_muon_rms": 1.4039154974565817e-07,
+        "cosine": 0.7018069319133731
+      }
+    },
+    {
+      "weight": "model.layers.8.self_attn.k_proj.weight",
+      "activation": {
+        "muon_rms": 3.706809546885149e-07,
+        "input_aware_muon_rms": 4.08483760457353e-07,
+        "cosine": 0.3209045319852878
+      },
+      "parameter": {
+        "muon_rms": 1.0166435770599215e-08,
+        "input_aware_muon_rms": 6.735300935218358e-08,
+        "cosine": 0.6175246494496975
+      }
+    },
+    {
+      "weight": "model.layers.8.self_attn.v_proj.weight",
+      "activation": {
+        "muon_rms": 3.7865868807565495e-07,
+        "input_aware_muon_rms": 4.0831752887253904e-07,
+        "cosine": 0.3312445772599722
+      },
+      "parameter": {
+        "muon_rms": 1.041796477798773e-08,
+        "input_aware_muon_rms": 6.656441440025791e-08,
+        "cosine": 0.6151279033929854
+      }
+    },
+    {
+      "weight": "model.layers.8.self_attn.o_proj.weight",
+      "activation": {
+        "muon_rms": 3.1970321684580216e-07,
+        "input_aware_muon_rms": 9.20010939699758e-07,
+        "cosine": 0.4794591754953929
+      },
+      "parameter": {
+        "muon_rms": 2.004979800586394e-08,
+        "input_aware_muon_rms": 2.1980221471091717e-07,
+        "cosine": 0.6960866427589741
+      }
+    },
+    {
+      "weight": "model.layers.8.mlp.gate_proj.weight",
+      "activation": {
+        "muon_rms": 3.4958875426603434e-07,
+        "input_aware_muon_rms": 9.965403543950703e-07,
+        "cosine": 0.7422212328515309
+      },
+      "parameter": {
+        "muon_rms": 2.4264701247225273e-08,
+        "input_aware_muon_rms": 1.250792623162938e-07,
+        "cosine": 0.8932543607666626
+      }
+    },
+    {
+      "weight": "model.layers.8.mlp.up_proj.weight",
+      "activation": {
+        "muon_rms": 3.498705140520519e-07,
+        "input_aware_muon_rms": 9.969898029176886e-07,
+        "cosine": 0.7433775835335377
+      },
+      "parameter": {
+        "muon_rms": 2.4309318283904217e-08,
+        "input_aware_muon_rms": 1.2545802811073577e-07,
+        "cosine": 0.8914440027377344
+      }
+    },
+    {
+      "weight": "model.layers.8.mlp.down_proj.weight",
+      "activation": {
+        "muon_rms": 1.0135446067301364e-07,
+        "input_aware_muon_rms": 4.140915143419162e-07,
+        "cosine": 0.49714650226874213
+      },
+      "parameter": {
+        "muon_rms": 4.290723433511943e-09,
+        "input_aware_muon_rms": 6.226111763326583e-08,
+        "cosine": 0.637808149353116
+      }
+    },
+    {
+      "weight": "model.layers.9.self_attn.q_proj.weight",
+      "activation": {
+        "muon_rms": 4.0353640529507103e-07,
+        "input_aware_muon_rms": 9.001621439359523e-07,
+        "cosine": 0.4823162162633395
+      },
+      "parameter": {
+        "muon_rms": 1.927924662698308e-08,
+        "input_aware_muon_rms": 1.3393216052949534e-07,
+        "cosine": 0.7705933804383832
+      }
+    },
+    {
+      "weight": "model.layers.9.self_attn.k_proj.weight",
+      "activation": {
+        "muon_rms": 3.322753864606533e-07,
+        "input_aware_muon_rms": 4.084382912621164e-07,
+        "cosine": 0.3565285122842
+      },
+      "parameter": {
+        "muon_rms": 1.0404098299453478e-08,
+        "input_aware_muon_rms": 6.152968298196942e-08,
+        "cosine": 0.6694412238171079
+      }
+    },
+    {
+      "weight": "model.layers.9.self_attn.v_proj.weight",
+      "activation": {
+        "muon_rms": 3.389768635243375e-07,
+        "input_aware_muon_rms": 4.0832265164216403e-07,
+        "cosine": 0.3622072800121129
+      },
+      "parameter": {
+        "muon_rms": 1.0424278657203317e-08,
+        "input_aware_muon_rms": 6.102391873833609e-08,
+        "cosine": 0.6620082043200213
+      }
+    },
+    {
+      "weight": "model.layers.9.self_attn.o_proj.weight",
+      "activation": {
+        "muon_rms": 2.869026447108578e-07,
+        "input_aware_muon_rms": 9.306121245056938e-07,
+        "cosine": 0.550094107932161
+      },
+      "parameter": {
+        "muon_rms": 2.018406070933277e-08,
+        "input_aware_muon_rms": 2.217335700285086e-07,
+        "cosine": 0.6724043725943032
+      }
+    },
+    {
+      "weight": "model.layers.9.mlp.gate_proj.weight",
+      "activation": {
+        "muon_rms": 3.426091067697669e-07,
+        "input_aware_muon_rms": 9.974779938748013e-07,
+        "cosine": 0.7593237193461975
+      },
+      "parameter": {
+        "muon_rms": 2.4447543150478803e-08,
+        "input_aware_muon_rms": 1.2558364649525197e-07,
+        "cosine": 0.896955713084813
+      }
+    },
+    {
+      "weight": "model.layers.9.mlp.up_proj.weight",
+      "activation": {
+        "muon_rms": 3.423790362442422e-07,
+        "input_aware_muon_rms": 9.97559707979083e-07,
+        "cosine": 0.7588052974667461
+      },
+      "parameter": {
+        "muon_rms": 2.440494914496758e-08,
+        "input_aware_muon_rms": 1.2560983266881978e-07,
+        "cosine": 0.8963590823761901
+      }
+    },
+    {
+      "weight": "model.layers.9.mlp.down_proj.weight",
+      "activation": {
+        "muon_rms": 9.841764351057855e-08,
+        "input_aware_muon_rms": 4.140927926492268e-07,
+        "cosine": 0.5299779369175414
+      },
+      "parameter": {
+        "muon_rms": 4.311764708055194e-09,
+        "input_aware_muon_rms": 5.680028094809218e-08,
+        "cosine": 0.6721585037825376
+      }
+    },
+    {
+      "weight": "model.layers.10.self_attn.q_proj.weight",
+      "activation": {
+        "muon_rms": 4.2840583130459334e-07,
+        "input_aware_muon_rms": 8.903386980043281e-07,
+        "cosine": 0.5082588733838562
+      },
+      "parameter": {
+        "muon_rms": 1.9439075073002018e-08,
+        "input_aware_muon_rms": 1.2568774362319173e-07,
+        "cosine": 0.7321273449697384
+      }
+    },
+    {
+      "weight": "model.layers.10.self_attn.k_proj.weight",
+      "activation": {
+        "muon_rms": 3.457476293800443e-07,
+        "input_aware_muon_rms": 4.084475642583288e-07,
+        "cosine": 0.3738307214318749
+      },
+      "parameter": {
+        "muon_rms": 1.039744242292059e-08,
+        "input_aware_muon_rms": 5.961596763521649e-08,
+        "cosine": 0.616988885924734
+      }
+    },
+    {
+      "weight": "model.layers.10.self_attn.v_proj.weight",
+      "activation": {
+        "muon_rms": 3.550845784692795e-07,
+        "input_aware_muon_rms": 4.083337481636049e-07,
+        "cosine": 0.38060541851457314
+      },
+      "parameter": {
+        "muon_rms": 1.0426240081680756e-08,
+        "input_aware_muon_rms": 5.934878093037965e-08,
+        "cosine": 0.6072605911686207
+      }
+    },
+    {
+      "weight": "model.layers.10.self_attn.o_proj.weight",
+      "activation": {
+        "muon_rms": 3.4701999720281853e-07,
+        "input_aware_muon_rms": 9.204793493719035e-07,
+        "cosine": 0.5338885114807072
+      },
+      "parameter": {
+        "muon_rms": 2.0237037331212302e-08,
+        "input_aware_muon_rms": 1.908688781997852e-07,
+        "cosine": 0.7010479235514541
+      }
+    },
+    {
+      "weight": "model.layers.10.mlp.gate_proj.weight",
+      "activation": {
+        "muon_rms": 3.453247853564206e-07,
+        "input_aware_muon_rms": 9.978834827447349e-07,
+        "cosine": 0.7628824456408035
+      },
+      "parameter": {
+        "muon_rms": 2.4550327193073143e-08,
+        "input_aware_muon_rms": 1.2324707075029017e-07,
+        "cosine": 0.9016325414735838
+      }
+    },
+    {
+      "weight": "model.layers.10.mlp.up_proj.weight",
+      "activation": {
+        "muon_rms": 3.4550122137523305e-07,
+        "input_aware_muon_rms": 9.980277330356103e-07,
+        "cosine": 0.763446254136385
+      },
+      "parameter": {
+        "muon_rms": 2.4591650042219325e-08,
+        "input_aware_muon_rms": 1.2328088683138495e-07,
+        "cosine": 0.9020371766484493
+      }
+    },
+    {
+      "weight": "model.layers.10.mlp.down_proj.weight",
+      "activation": {
+        "muon_rms": 1.0349346309395302e-07,
+        "input_aware_muon_rms": 4.1409142391455354e-07,
+        "cosine": 0.5106243725531865
+      },
+      "parameter": {
+        "muon_rms": 4.311617652611851e-09,
+        "input_aware_muon_rms": 5.5096972011120826e-08,
+        "cosine": 0.680572126139004
+      }
+    },
+    {
+      "weight": "model.layers.11.self_attn.q_proj.weight",
+      "activation": {
+        "muon_rms": 4.273327003275546e-07,
+        "input_aware_muon_rms": 8.884800276356037e-07,
+        "cosine": 0.49270985413701524
+      },
+      "parameter": {
+        "muon_rms": 1.9485551134146807e-08,
+        "input_aware_muon_rms": 1.3112439061615245e-07,
+        "cosine": 0.7292031544538339
+      }
+    },
+    {
+      "weight": "model.layers.11.self_attn.k_proj.weight",
+      "activation": {
+        "muon_rms": 3.4963492470402764e-07,
+        "input_aware_muon_rms": 4.0841762346171724e-07,
+        "cosine": 0.3620840933240781
+      },
+      "parameter": {
+        "muon_rms": 1.0377295137522609e-08,
+        "input_aware_muon_rms": 6.023414137088086e-08,
+        "cosine": 0.6313880177828703
+      }
+    },
+    {
+      "weight": "model.layers.11.self_attn.v_proj.weight",
+      "activation": {
+        "muon_rms": 3.551561289835724e-07,
+        "input_aware_muon_rms": 4.082826066215433e-07,
+        "cosine": 0.3638918163680889
+      },
+      "parameter": {
+        "muon_rms": 1.0422305022238653e-08,
+        "input_aware_muon_rms": 5.998149734989426e-08,
+        "cosine": 0.62931283125049
+      }
+    },
+    {
+      "weight": "model.layers.11.self_attn.o_proj.weight",
+      "activation": {
+        "muon_rms": 3.568767812954214e-07,
+        "input_aware_muon_rms": 9.281228572354257e-07,
+        "cosine": 0.4778750472047797
+      },
+      "parameter": {
+        "muon_rms": 1.988322922577985e-08,
+        "input_aware_muon_rms": 2.30994154688699e-07,
+        "cosine": 0.6460276862989883
+      }
+    },
+    {
+      "weight": "model.layers.11.mlp.gate_proj.weight",
+      "activation": {
+        "muon_rms": 3.5105472258600104e-07,
+        "input_aware_muon_rms": 9.97489045732101e-07,
+        "cosine": 0.7258017034683084
+      },
+      "parameter": {
+        "muon_rms": 2.431326141919495e-08,
+        "input_aware_muon_rms": 1.2799584326807477e-07,
+        "cosine": 0.8948472858767333
+      }
+    },
+    {
+      "weight": "model.layers.11.mlp.up_proj.weight",
+      "activation": {
+        "muon_rms": 3.5063383726593653e-07,
+        "input_aware_muon_rms": 9.973994756598275e-07,
+        "cosine": 0.7249759334197226
+      },
+      "parameter": {
+        "muon_rms": 2.425711425187457e-08,
+        "input_aware_muon_rms": 1.2800411319307886e-07,
+        "cosine": 0.8942704579843895
+      }
+    },
+    {
+      "weight": "model.layers.11.mlp.down_proj.weight",
+      "activation": {
+        "muon_rms": 1.0717651257995541e-07,
+        "input_aware_muon_rms": 4.1408958785035264e-07,
+        "cosine": 0.47893124178967406
+      },
+      "parameter": {
+        "muon_rms": 4.267500661663552e-09,
+        "input_aware_muon_rms": 6.193564865837221e-08,
+        "cosine": 0.6249697513034059
+      }
+    },
+    {
+      "weight": "model.layers.12.self_attn.q_proj.weight",
+      "activation": {
+        "muon_rms": 4.688813238105325e-07,
+        "input_aware_muon_rms": 8.762723945527102e-07,
+        "cosine": 0.4877978024777576
+      },
+      "parameter": {
+        "muon_rms": 1.8825543623171575e-08,
+        "input_aware_muon_rms": 1.1111143508213567e-07,
+        "cosine": 0.7565143424791564
+      }
+    },
+    {
+      "weight": "model.layers.12.self_attn.k_proj.weight",
+      "activation": {
+        "muon_rms": 3.861327291892405e-07,
+        "input_aware_muon_rms": 4.083934745674833e-07,
+        "cosine": 0.3650569675531666
+      },
+      "parameter": {
+        "muon_rms": 1.0300196050072272e-08,
+        "input_aware_muon_rms": 5.245975920006302e-08,
+        "cosine": 0.648758939401383
+      }
+    },
+    {
+      "weight": "model.layers.12.self_attn.v_proj.weight",
+      "activation": {
+        "muon_rms": 3.9524218804631934e-07,
+        "input_aware_muon_rms": 4.0831716720556874e-07,
+        "cosine": 0.37600262926443917
+      },
+      "parameter": {
+        "muon_rms": 1.0416058673499645e-08,
+        "input_aware_muon_rms": 5.1835733448436725e-08,
+        "cosine": 0.6416125615713517
+      }
+    },
+    {
+      "weight": "model.layers.12.self_attn.o_proj.weight",
+      "activation": {
+        "muon_rms": 3.4043234589314475e-07,
+        "input_aware_muon_rms": 9.213862628811628e-07,
+        "cosine": 0.4787924713519041
+      },
+      "parameter": {
+        "muon_rms": 1.9773185387216682e-08,
+        "input_aware_muon_rms": 2.0730463824556766e-07,
+        "cosine": 0.695786270499775
+      }
+    },
+    {
+      "weight": "model.layers.12.mlp.gate_proj.weight",
+      "activation": {
+        "muon_rms": 3.4439366047179096e-07,
+        "input_aware_muon_rms": 9.973014440990708e-07,
+        "cosine": 0.7526976828404076
+      },
+      "parameter": {
+        "muon_rms": 2.4356085145779235e-08,
+        "input_aware_muon_rms": 1.255659200641788e-07,
+        "cosine": 0.8941468398152191
+      }
+    },
+    {
+      "weight": "model.layers.12.mlp.up_proj.weight",
+      "activation": {
+        "muon_rms": 3.4348860540650973e-07,
+        "input_aware_muon_rms": 9.965985500509174e-07,
+        "cosine": 0.7500171258600918
+      },
+      "parameter": {
+        "muon_rms": 2.4214669331164087e-08,
+        "input_aware_muon_rms": 1.255301820316109e-07,
+        "cosine": 0.8921718498483178
+      }
+    },
+    {
+      "weight": "model.layers.12.mlp.down_proj.weight",
+      "activation": {
+        "muon_rms": 9.933533717993498e-08,
+        "input_aware_muon_rms": 4.1406940994897874e-07,
+        "cosine": 0.5290872589678417
+      },
+      "parameter": {
+        "muon_rms": 4.257641635521596e-09,
+        "input_aware_muon_rms": 5.433606041948335e-08,
+        "cosine": 0.6790073077607016
+      }
+    },
+    {
+      "weight": "model.layers.13.self_attn.q_proj.weight",
+      "activation": {
+        "muon_rms": 3.780550027957827e-07,
+        "input_aware_muon_rms": 8.97878927109346e-07,
+        "cosine": 0.5230477324746582
+      },
+      "parameter": {
+        "muon_rms": 1.9645749745600536e-08,
+        "input_aware_muon_rms": 1.452251544991975e-07,
+        "cosine": 0.7221793237036559
+      }
+    },
+    {
+      "weight": "model.layers.13.self_attn.k_proj.weight",
+      "activation": {
+        "muon_rms": 3.0015443076748303e-07,
+        "input_aware_muon_rms": 4.079257701546202e-07,
+        "cosine": 0.3801476459530741
+      },
+      "parameter": {
+        "muon_rms": 9.995494265134388e-09,
+        "input_aware_muon_rms": 6.688141797455515e-08,
+        "cosine": 0.6028959555552115
+      }
+    },
+    {
+      "weight": "model.layers.13.self_attn.v_proj.weight",
+      "activation": {
+        "muon_rms": 3.1078744085183327e-07,
+        "input_aware_muon_rms": 4.083127952615312e-07,
+        "cosine": 0.39288536963223664
+      },
+      "parameter": {
+        "muon_rms": 1.0421664423215935e-08,
+        "input_aware_muon_rms": 6.641401635410089e-08,
+        "cosine": 0.6075023289821972
+      }
+    },
+    {
+      "weight": "model.layers.13.self_attn.o_proj.weight",
+      "activation": {
+        "muon_rms": 3.5264786292227594e-07,
+        "input_aware_muon_rms": 9.244378670177209e-07,
+        "cosine": 0.5055194173660145
+      },
+      "parameter": {
+        "muon_rms": 1.9677566486256833e-08,
+        "input_aware_muon_rms": 1.8498697376089284e-07,
+        "cosine": 0.7165265796331374
+      }
+    },
+    {
+      "weight": "model.layers.13.mlp.gate_proj.weight",
+      "activation": {
+        "muon_rms": 3.3125653601694076e-07,
+        "input_aware_muon_rms": 9.959785328113391e-07,
+        "cosine": 0.759808879313067
+      },
+      "parameter": {
+        "muon_rms": 2.3993224567429297e-08,
+        "input_aware_muon_rms": 1.2860425509508374e-07,
+        "cosine": 0.8827788263214009
+      }
+    },
+    {
+      "weight": "model.layers.13.mlp.up_proj.weight",
+      "activation": {
+        "muon_rms": 3.328161136670782e-07,
+        "input_aware_muon_rms": 9.974307983976054e-07,
+        "cosine": 0.7642499454188951
+      },
+      "parameter": {
+        "muon_rms": 2.427031879675884e-08,
+        "input_aware_muon_rms": 1.286974556398896e-07,
+        "cosine": 0.8871174952542473
+      }
+    },
+    {
+      "weight": "model.layers.13.mlp.down_proj.weight",
+      "activation": {
+        "muon_rms": 9.185724002040979e-08,
+        "input_aware_muon_rms": 4.1406712281935296e-07,
+        "cosine": 0.5757886553849256
+      },
+      "parameter": {
+        "muon_rms": 4.26541258182346e-09,
+        "input_aware_muon_rms": 4.98946635047909e-08,
+        "cosine": 0.7242926984912056
+      }
+    },
+    {
+      "weight": "model.layers.14.self_attn.q_proj.weight",
+      "activation": {
+        "muon_rms": 5.325823551754644e-07,
+        "input_aware_muon_rms": 7.937583062773032e-07,
+        "cosine": 0.41080059911865335
+      },
+      "parameter": {
+        "muon_rms": 1.5184204624916018e-08,
+        "input_aware_muon_rms": 1.0106497038154227e-07,
+        "cosine": 0.6226596353957712
+      }
+    },
+    {
+      "weight": "model.layers.14.self_attn.k_proj.weight",
+      "activation": {
+        "muon_rms": 4.6721527065368086e-07,
+        "input_aware_muon_rms": 4.078338679120916e-07,
+        "cosine": 0.3415997793469075
+      },
+      "parameter": {
+        "muon_rms": 9.928039830934938e-09,
+        "input_aware_muon_rms": 5.2303007910797516e-08,
+        "cosine": 0.5587257287685329
+      }
+    },
+    {
+      "weight": "model.layers.14.self_attn.v_proj.weight",
+      "activation": {
+        "muon_rms": 4.812261696534497e-07,
+        "input_aware_muon_rms": 4.0836105773795973e-07,
+        "cosine": 0.3600422268921709
+      },
+      "parameter": {
+        "muon_rms": 1.0400025760568446e-08,
+        "input_aware_muon_rms": 5.185202048100799e-08,
+        "cosine": 0.5621690676181292
+      }
+    },
+    {
+      "weight": "model.layers.14.self_attn.o_proj.weight",
+      "activation": {
+        "muon_rms": 3.6456695398629104e-07,
+        "input_aware_muon_rms": 9.116870485027112e-07,
+        "cosine": 0.47344371000300933
+      },
+      "parameter": {
+        "muon_rms": 1.8740182559636832e-08,
+        "input_aware_muon_rms": 1.7861542910529314e-07,
+        "cosine": 0.6773980493550452
+      }
+    },
+    {
+      "weight": "model.layers.14.mlp.gate_proj.weight",
+      "activation": {
+        "muon_rms": 3.546258863029221e-07,
+        "input_aware_muon_rms": 9.984831769672125e-07,
+        "cosine": 0.7862583969215948
+      },
+      "parameter": {
+        "muon_rms": 2.462883886485726e-08,
+        "input_aware_muon_rms": 1.1735726121673911e-07,
+        "cosine": 0.8944584858385695
+      }
+    },
+    {
+      "weight": "model.layers.14.mlp.up_proj.weight",
+      "activation": {
+        "muon_rms": 3.5450085578539143e-07,
+        "input_aware_muon_rms": 9.985470499791535e-07,
+        "cosine": 0.785922156326531
+      },
+      "parameter": {
+        "muon_rms": 2.4615146249595472e-08,
+        "input_aware_muon_rms": 1.1736446621679357e-07,
+        "cosine": 0.8942551102170834
+      }
+    },
+    {
+      "weight": "model.layers.14.mlp.down_proj.weight",
+      "activation": {
+        "muon_rms": 9.806037812736919e-08,
+        "input_aware_muon_rms": 4.1409120545366587e-07,
+        "cosine": 0.587935845481173
+      },
+      "parameter": {
+        "muon_rms": 4.2799924999481285e-09,
+        "input_aware_muon_rms": 4.570341004513182e-08,
+        "cosine": 0.7259618046646514
+      }
+    },
+    {
+      "weight": "model.layers.15.self_attn.q_proj.weight",
+      "activation": {
+        "muon_rms": 4.502876186905181e-07,
+        "input_aware_muon_rms": 8.563047677469694e-07,
+        "cosine": 0.4959045152925172
+      },
+      "parameter": {
+        "muon_rms": 1.7990466167678342e-08,
+        "input_aware_muon_rms": 1.3059052931495157e-07,
+        "cosine": 0.601117344428285
+      }
+    },
+    {
+      "weight": "model.layers.15.self_attn.k_proj.weight",
+      "activation": {
+        "muon_rms": 3.730610344717393e-07,
+        "input_aware_muon_rms": 4.0841929008795645e-07,
+        "cosine": 0.3878633215220113
+      },
+      "parameter": {
+        "muon_rms": 1.0388481783268196e-08,
+        "input_aware_muon_rms": 6.185544269521972e-08,
+        "cosine": 0.5330178429194073
+      }
+    },
+    {
+      "weight": "model.layers.15.self_attn.v_proj.weight",
+      "activation": {
+        "muon_rms": 3.782980967207323e-07,
+        "input_aware_muon_rms": 4.0833142595333747e-07,
+        "cosine": 0.39057889509552723
+      },
+      "parameter": {
+        "muon_rms": 1.0426194811927653e-08,
+        "input_aware_muon_rms": 6.202113542049714e-08,
+        "cosine": 0.5287959238559737
+      }
+    },
+    {
+      "weight": "model.layers.15.self_attn.o_proj.weight",
+      "activation": {
+        "muon_rms": 4.325103507721456e-07,
+        "input_aware_muon_rms": 9.268480094132352e-07,
+        "cosine": 0.5154339694360643
+      },
+      "parameter": {
+        "muon_rms": 1.9727018929134138e-08,
+        "input_aware_muon_rms": 1.8031923962330876e-07,
+        "cosine": 0.6395508244436826
+      }
+    },
+    {
+      "weight": "model.layers.15.mlp.gate_proj.weight",
+      "activation": {
+        "muon_rms": 3.538676546841869e-07,
+        "input_aware_muon_rms": 9.985623471735127e-07,
+        "cosine": 0.7557302469920243
+      },
+      "parameter": {
+        "muon_rms": 2.467293705670784e-08,
+        "input_aware_muon_rms": 1.214466433440883e-07,
+        "cosine": 0.9036959529664726
+      }
+    },
+    {
+      "weight": "model.layers.15.mlp.up_proj.weight",
+      "activation": {
+        "muon_rms": 3.53812861621964e-07,
+        "input_aware_muon_rms": 9.985665300455157e-07,
+        "cosine": 0.7553880087091109
+      },
+      "parameter": {
+        "muon_rms": 2.4673830466802648e-08,
+        "input_aware_muon_rms": 1.2144868906164867e-07,
+        "cosine": 0.9035828321985024
+      }
+    },
+    {
+      "weight": "model.layers.15.mlp.down_proj.weight",
+      "activation": {
+        "muon_rms": 1.1103190301250852e-07,
+        "input_aware_muon_rms": 4.14092225014599e-07,
+        "cosine": 0.5165186691196388
+      },
+      "parameter": {
+        "muon_rms": 4.29860111264186e-09,
+        "input_aware_muon_rms": 4.976122814807164e-08,
+        "cosine": 0.6828115533708086
+      }
+    },
+    {
+      "weight": "model.layers.16.self_attn.q_proj.weight",
+      "activation": {
+        "muon_rms": 5.247853941775111e-07,
+        "input_aware_muon_rms": 8.883963645522567e-07,
+        "cosine": 0.5146906107386195
+      },
+      "parameter": {
+        "muon_rms": 1.931987285490547e-08,
+        "input_aware_muon_rms": 1.0535169698229664e-07,
+        "cosine": 0.6920066548701427
+      }
+    },
+    {
+      "weight": "model.layers.16.self_attn.k_proj.weight",
+      "activation": {
+        "muon_rms": 4.277637194001643e-07,
+        "input_aware_muon_rms": 4.084395012479079e-07,
+        "cosine": 0.3856767622814646
+      },
+      "parameter": {
+        "muon_rms": 1.0422022677556748e-08,
+        "input_aware_muon_rms": 4.81765649210637e-08,
+        "cosine": 0.6014252443091653
+      }
+    },
+    {
+      "weight": "model.layers.16.self_attn.v_proj.weight",
+      "activation": {
+        "muon_rms": 4.3939740278593093e-07,
+        "input_aware_muon_rms": 4.0834433016274706e-07,
+        "cosine": 0.39962848201904294
+      },
+      "parameter": {
+        "muon_rms": 1.042472411828467e-08,
+        "input_aware_muon_rms": 4.707050211148952e-08,
+        "cosine": 0.597297208552632
+      }
+    },
+    {
+      "weight": "model.layers.16.self_attn.o_proj.weight",
+      "activation": {
+        "muon_rms": 4.342257487336068e-07,
+        "input_aware_muon_rms": 9.34225088216092e-07,
+        "cosine": 0.45809136488582614
+      },
+      "parameter": {
+        "muon_rms": 2.0079265391708536e-08,
+        "input_aware_muon_rms": 1.663429265362132e-07,
+        "cosine": 0.7512895862148374
+      }
+    },
+    {
+      "weight": "model.layers.16.mlp.gate_proj.weight",
+      "activation": {
+        "muon_rms": 3.8731014407046603e-07,
+        "input_aware_muon_rms": 9.985329623894452e-07,
+        "cosine": 0.750180849819496
+      },
+      "parameter": {
+        "muon_rms": 2.4732005136113792e-08,
+        "input_aware_muon_rms": 1.1066511164090629e-07,
+        "cosine": 0.9113615248328689
+      }
+    },
+    {
+      "weight": "model.layers.16.mlp.up_proj.weight",
+      "activation": {
+        "muon_rms": 3.8681899099698113e-07,
+        "input_aware_muon_rms": 9.984170657923627e-07,
+        "cosine": 0.748602840037306
+      },
+      "parameter": {
+        "muon_rms": 2.4667086919026608e-08,
+        "input_aware_muon_rms": 1.1066461215200591e-07,
+        "cosine": 0.9103302124150352
+      }
+    },
+    {
+      "weight": "model.layers.16.mlp.down_proj.weight",
+      "activation": {
+        "muon_rms": 1.2210159997996272e-07,
+        "input_aware_muon_rms": 4.1410698372301357e-07,
+        "cosine": 0.5394155067337187
+      },
+      "parameter": {
+        "muon_rms": 4.309340851864553e-09,
+        "input_aware_muon_rms": 4.292269270131212e-08,
+        "cosine": 0.6903091267564336
+      }
+    },
+    {
+      "weight": "model.layers.17.self_attn.q_proj.weight",
+      "activation": {
+        "muon_rms": 5.038363577595517e-07,
+        "input_aware_muon_rms": 8.716191967979093e-07,
+        "cosine": 0.5283050798989418
+      },
+      "parameter": {
+        "muon_rms": 1.8786151253409092e-08,
+        "input_aware_muon_rms": 9.179878673168645e-08,
+        "cosine": 0.7614284195583574
+      }
+    },
+    {
+      "weight": "model.layers.17.self_attn.k_proj.weight",
+      "activation": {
+        "muon_rms": 4.0687051886705635e-07,
+        "input_aware_muon_rms": 4.0843142159273135e-07,
+        "cosine": 0.39480511312927624
+      },
+      "parameter": {
+        "muon_rms": 1.03965659885825e-08,
+        "input_aware_muon_rms": 4.3767516185721096e-08,
+        "cosine": 0.6702817280941524
+      }
+    },
+    {
+      "weight": "model.layers.17.self_attn.v_proj.weight",
+      "activation": {
+        "muon_rms": 4.191658312332582e-07,
+        "input_aware_muon_rms": 4.083554118757836e-07,
+        "cosine": 0.4051048997733365
+      },
+      "parameter": {
+        "muon_rms": 1.0426669239112881e-08,
+        "input_aware_muon_rms": 4.322725654852571e-08,
+        "cosine": 0.6616469474330389
+      }
+    },
+    {
+      "weight": "model.layers.17.self_attn.o_proj.weight",
+      "activation": {
+        "muon_rms": 3.74960775972557e-07,
+        "input_aware_muon_rms": 9.300087969663561e-07,
+        "cosine": 0.5381805289897236
+      },
+      "parameter": {
+        "muon_rms": 2.0480483656501635e-08,
+        "input_aware_muon_rms": 1.7686290704644138e-07,
+        "cosine": 0.7023491644942526
+      }
+    },
+    {
+      "weight": "model.layers.17.mlp.gate_proj.weight",
+      "activation": {
+        "muon_rms": 4.1561156204856495e-07,
+        "input_aware_muon_rms": 9.985745627017764e-07,
+        "cosine": 0.7323682967823278
+      },
+      "parameter": {
+        "muon_rms": 2.4643793680230897e-08,
+        "input_aware_muon_rms": 1.0489121952064095e-07,
+        "cosine": 0.9140697315279052
+      }
+    },
+    {
+      "weight": "model.layers.17.mlp.up_proj.weight",
+      "activation": {
+        "muon_rms": 4.134886517869875e-07,
+        "input_aware_muon_rms": 9.97775640366439e-07,
+        "cosine": 0.7266481564158891
+      },
+      "parameter": {
+        "muon_rms": 2.4336280414645915e-08,
+        "input_aware_muon_rms": 1.0485481493083207e-07,
+        "cosine": 0.9101482784813597
+      }
+    },
+    {
+      "weight": "model.layers.17.mlp.down_proj.weight",
+      "activation": {
+        "muon_rms": 1.413620929590076e-07,
+        "input_aware_muon_rms": 4.141191632441572e-07,
+        "cosine": 0.5312765674838272
+      },
+      "parameter": {
+        "muon_rms": 4.318577159771669e-09,
+        "input_aware_muon_rms": 3.8057924832517825e-08,
+        "cosine": 0.6848489456079384
+      }
+    },
+    {
+      "weight": "model.layers.18.self_attn.q_proj.weight",
+      "activation": {
+        "muon_rms": 4.691937376159072e-07,
+        "input_aware_muon_rms": 8.397890347902107e-07,
+        "cosine": 0.4832099368480279
+      },
+      "parameter": {
+        "muon_rms": 1.7090975431877472e-08,
+        "input_aware_muon_rms": 1.0149731178944261e-07,
+        "cosine": 0.7028549150369235
+      }
+    },
+    {
+      "weight": "model.layers.18.self_attn.k_proj.weight",
+      "activation": {
+        "muon_rms": 3.944176953493907e-07,
+        "input_aware_muon_rms": 4.08386941207797e-07,
+        "cosine": 0.38152211551848986
+      },
+      "parameter": {
+        "muon_rms": 1.028644838126751e-08,
+        "input_aware_muon_rms": 5.0114725105977206e-08,
+        "cosine": 0.6269441989135686
+      }
+    },
+    {
+      "weight": "model.layers.18.self_attn.v_proj.weight",
+      "activation": {
+        "muon_rms": 4.030734175377621e-07,
+        "input_aware_muon_rms": 4.083589324912196e-07,
+        "cosine": 0.3892150956284395
+      },
+      "parameter": {
+        "muon_rms": 1.0424821550021546e-08,
+        "input_aware_muon_rms": 5.006823291610323e-08,
+        "cosine": 0.6240854492324552
+      }
+    },
+    {
+      "weight": "model.layers.18.self_attn.o_proj.weight",
+      "activation": {
+        "muon_rms": 5.12580320041698e-07,
+        "input_aware_muon_rms": 9.235222855996388e-07,
+        "cosine": 0.5117229755819209
+      },
+      "parameter": {
+        "muon_rms": 2.003130284704473e-08,
+        "input_aware_muon_rms": 1.4332908129056176e-07,
+        "cosine": 0.6696128781888765
+      }
+    },
+    {
+      "weight": "model.layers.18.mlp.gate_proj.weight",
+      "activation": {
+        "muon_rms": 4.238298491078677e-07,
+        "input_aware_muon_rms": 9.947414613650497e-07,
+        "cosine": 0.7094609254157769
+      },
+      "parameter": {
+        "muon_rms": 2.324211217245156e-08,
+        "input_aware_muon_rms": 1.0022095472274288e-07,
+        "cosine": 0.898880317606638
+      }
+    },
+    {
+      "weight": "model.layers.18.mlp.up_proj.weight",
+      "activation": {
+        "muon_rms": 4.2648002687089813e-07,
+        "input_aware_muon_rms": 9.958881939369662e-07,
+        "cosine": 0.7152209201738285
+      },
+      "parameter": {
+        "muon_rms": 2.362541418459925e-08,
+        "input_aware_muon_rms": 1.0028830956912097e-07,
+        "cosine": 0.9034074935206196
+      }
+    },
+    {
+      "weight": "model.layers.18.mlp.down_proj.weight",
+      "activation": {
+        "muon_rms": 1.6267345681969962e-07,
+        "input_aware_muon_rms": 4.1414101804208956e-07,
+        "cosine": 0.516654626284865
+      },
+      "parameter": {
+        "muon_rms": 4.239022909134905e-09,
+        "input_aware_muon_rms": 3.235702634924216e-08,
+        "cosine": 0.7015528294622754
+      }
+    },
+    {
+      "weight": "model.layers.19.self_attn.q_proj.weight",
+      "activation": {
+        "muon_rms": 5.426404738079651e-07,
+        "input_aware_muon_rms": 8.031102431686579e-07,
+        "cosine": 0.4674180582739489
+      },
+      "parameter": {
+        "muon_rms": 1.6086637916040924e-08,
+        "input_aware_muon_rms": 7.727375078670067e-08,
+        "cosine": 0.7374341762895362
+      }
+    },
+    {
+      "weight": "model.layers.19.self_attn.k_proj.weight",
+      "activation": {
+        "muon_rms": 4.3725342976037404e-07,
+        "input_aware_muon_rms": 4.012589001807328e-07,
+        "cosine": 0.3425412483330341
+      },
+      "parameter": {
+        "muon_rms": 8.715392768119806e-09,
+        "input_aware_muon_rms": 3.911923789909572e-08,
+        "cosine": 0.642714938667922
+      }
+    },
+    {
+      "weight": "model.layers.19.self_attn.v_proj.weight",
+      "activation": {
+        "muon_rms": 4.7546086876265107e-07,
+        "input_aware_muon_rms": 4.083874234298128e-07,
+        "cosine": 0.39134244725792067
+      },
+      "parameter": {
+        "muon_rms": 1.042689416607478e-08,
+        "input_aware_muon_rms": 3.9195902524228053e-08,
+        "cosine": 0.6703057106120714
+      }
+    },
+    {
+      "weight": "model.layers.19.self_attn.o_proj.weight",
+      "activation": {
+        "muon_rms": 5.426890614139422e-07,
+        "input_aware_muon_rms": 9.452055785582168e-07,
+        "cosine": 0.5510408733382745
+      },
+      "parameter": {
+        "muon_rms": 2.1428772711981286e-08,
+        "input_aware_muon_rms": 1.2340428742050143e-07,
+        "cosine": 0.7441951308358855
+      }
+    },
+    {
+      "weight": "model.layers.19.mlp.gate_proj.weight",
+      "activation": {
+        "muon_rms": 4.911442891036911e-07,
+        "input_aware_muon_rms": 9.993039206139e-07,
+        "cosine": 0.7317391062010389
+      },
+      "parameter": {
+        "muon_rms": 2.5279022715858012e-08,
+        "input_aware_muon_rms": 8.986967968882048e-08,
+        "cosine": 0.9263986865155326
+      }
+    },
+    {
+      "weight": "model.layers.19.mlp.up_proj.weight",
+      "activation": {
+        "muon_rms": 4.894994885213111e-07,
+        "input_aware_muon_rms": 9.99065093548019e-07,
+        "cosine": 0.7276698568055113
+      },
+      "parameter": {
+        "muon_rms": 2.505631489770005e-08,
+        "input_aware_muon_rms": 8.986458849044597e-08,
+        "cosine": 0.9236640578439527
+      }
+    },
+    {
+      "weight": "model.layers.19.mlp.down_proj.weight",
+      "activation": {
+        "muon_rms": 2.1233757029362504e-07,
+        "input_aware_muon_rms": 4.1426962578561144e-07,
+        "cosine": 0.49629280776195356
+      },
+      "parameter": {
+        "muon_rms": 4.378366367423664e-09,
+        "input_aware_muon_rms": 2.8968265377360434e-08,
+        "cosine": 0.6597684759079114
+      }
+    },
+    {
+      "weight": "model.layers.20.self_attn.q_proj.weight",
+      "activation": {
+        "muon_rms": 6.073893739428797e-07,
+        "input_aware_muon_rms": 9.219327952113529e-07,
+        "cosine": 0.5853966887836307
+      },
+      "parameter": {
+        "muon_rms": 2.137336901379703e-08,
+        "input_aware_muon_rms": 8.234356321142455e-08,
+        "cosine": 0.7905265268918807
+      }
+    },
+    {
+      "weight": "model.layers.20.self_attn.k_proj.weight",
+      "activation": {
+        "muon_rms": 4.5777182468139327e-07,
+        "input_aware_muon_rms": 4.0840027009569726e-07,
+        "cosine": 0.4241213707676283
+      },
+      "parameter": {
+        "muon_rms": 1.0419735324512826e-08,
+        "input_aware_muon_rms": 3.7511242456421925e-08,
+        "cosine": 0.6464323128224984
+      }
+    },
+    {
+      "weight": "model.layers.20.self_attn.v_proj.weight",
+      "activation": {
+        "muon_rms": 4.7342228337340583e-07,
+        "input_aware_muon_rms": 4.084005641098036e-07,
+        "cosine": 0.4285628594823742
+      },
+      "parameter": {
+        "muon_rms": 1.0429062864411908e-08,
+        "input_aware_muon_rms": 3.888264685838987e-08,
+        "cosine": 0.6125848198046105
+      }
+    },
+    {
+      "weight": "model.layers.20.self_attn.o_proj.weight",
+      "activation": {
+        "muon_rms": 5.593485162016763e-07,
+        "input_aware_muon_rms": 9.503295806092309e-07,
+        "cosine": 0.6060316192418672
+      },
+      "parameter": {
+        "muon_rms": 2.246782380621709e-08,
+        "input_aware_muon_rms": 1.0682631017786922e-07,
+        "cosine": 0.7815916998902444
+      }
+    },
+    {
+      "weight": "model.layers.20.mlp.gate_proj.weight",
+      "activation": {
+        "muon_rms": 5.272766736921768e-07,
+        "input_aware_muon_rms": 9.994711874136533e-07,
+        "cosine": 0.7442344267277858
+      },
+      "parameter": {
+        "muon_rms": 2.5451592309483962e-08,
+        "input_aware_muon_rms": 8.363488286617893e-08,
+        "cosine": 0.9230786215363169
+      }
+    },
+    {
+      "weight": "model.layers.20.mlp.up_proj.weight",
+      "activation": {
+        "muon_rms": 5.269980425158245e-07,
+        "input_aware_muon_rms": 9.99413845644154e-07,
+        "cosine": 0.7433694528434456
+      },
+      "parameter": {
+        "muon_rms": 2.5419609279823392e-08,
+        "input_aware_muon_rms": 8.363548186400949e-08,
+        "cosine": 0.9223623120826282
+      }
+    },
+    {
+      "weight": "model.layers.20.mlp.down_proj.weight",
+      "activation": {
+        "muon_rms": 2.2158338571238933e-07,
+        "input_aware_muon_rms": 4.1426166362312905e-07,
+        "cosine": 0.5022145456955127
+      },
+      "parameter": {
+        "muon_rms": 4.387181845183115e-09,
+        "input_aware_muon_rms": 2.741244111990861e-08,
+        "cosine": 0.6573313759339008
+      }
+    },
+    {
+      "weight": "model.layers.21.self_attn.q_proj.weight",
+      "activation": {
+        "muon_rms": 5.885595675445055e-07,
+        "input_aware_muon_rms": 8.708390015096398e-07,
+        "cosine": 0.5369450149251616
+      },
+      "parameter": {
+        "muon_rms": 1.917076321332432e-08,
+        "input_aware_muon_rms": 7.951262007703574e-08,
+        "cosine": 0.7592780719088321
+      }
+    },
+    {
+      "weight": "model.layers.21.self_attn.k_proj.weight",
+      "activation": {
+        "muon_rms": 4.6907094854045366e-07,
+        "input_aware_muon_rms": 4.0845123721529367e-07,
+        "cosine": 0.4086691921132057
+      },
+      "parameter": {
+        "muon_rms": 1.0422854561982051e-08,
+        "input_aware_muon_rms": 3.837289165318479e-08,
+        "cosine": 0.6478423545641994
+      }
+    },
+    {
+      "weight": "model.layers.21.self_attn.v_proj.weight",
+      "activation": {
+        "muon_rms": 4.815574068561863e-07,
+        "input_aware_muon_rms": 4.084356287107227e-07,
+        "cosine": 0.41767653243097247
+      },
+      "parameter": {
+        "muon_rms": 1.0430392031860568e-08,
+        "input_aware_muon_rms": 3.905258124117723e-08,
+        "cosine": 0.6189991410660367
+      }
+    },
+    {
+      "weight": "model.layers.21.self_attn.o_proj.weight",
+      "activation": {
+        "muon_rms": 5.289222436535726e-07,
+        "input_aware_muon_rms": 9.448789062132876e-07,
+        "cosine": 0.4550829451462777
+      },
+      "parameter": {
+        "muon_rms": 2.1461840272267643e-08,
+        "input_aware_muon_rms": 1.5657434102980058e-07,
+        "cosine": 0.7321257303378538
+      }
+    },
+    {
+      "weight": "model.layers.21.mlp.gate_proj.weight",
+      "activation": {
+        "muon_rms": 6.395485608520154e-07,
+        "input_aware_muon_rms": 9.994985453939229e-07,
+        "cosine": 0.7061250086215412
+      },
+      "parameter": {
+        "muon_rms": 2.541008331808501e-08,
+        "input_aware_muon_rms": 7.24721105405945e-08,
+        "cosine": 0.9235979693369486
+      }
+    },
+    {
+      "weight": "model.layers.21.mlp.up_proj.weight",
+      "activation": {
+        "muon_rms": 6.387694240627471e-07,
+        "input_aware_muon_rms": 9.993512367373096e-07,
+        "cosine": 0.7042796920276692
+      },
+      "parameter": {
+        "muon_rms": 2.5343116806627217e-08,
+        "input_aware_muon_rms": 7.247820323571704e-08,
+        "cosine": 0.9222722428141251
+      }
+    },
+    {
+      "weight": "model.layers.21.mlp.down_proj.weight",
+      "activation": {
+        "muon_rms": 3.007440572331297e-07,
+        "input_aware_muon_rms": 4.1437817297215165e-07,
+        "cosine": 0.43329773165834884
+      },
+      "parameter": {
+        "muon_rms": 4.381811212222954e-09,
+        "input_aware_muon_rms": 2.6963029968219808e-08,
+        "cosine": 0.5867319604070059
+      }
+    },
+    {
+      "weight": "model.layers.22.self_attn.q_proj.weight",
+      "activation": {
+        "muon_rms": 6.01400898392436e-07,
+        "input_aware_muon_rms": 9.189302699896674e-07,
+        "cosine": 0.5517491645429646
+      },
+      "parameter": {
+        "muon_rms": 2.108715878686694e-08,
+        "input_aware_muon_rms": 9.006815094466323e-08,
+        "cosine": 0.7904012977082405
+      }
+    },
+    {
+      "weight": "model.layers.22.self_attn.k_proj.weight",
+      "activation": {
+        "muon_rms": 4.721439761446951e-07,
+        "input_aware_muon_rms": 4.0844122675403246e-07,
+        "cosine": 0.4081604043977948
+      },
+      "parameter": {
+        "muon_rms": 1.0422660022809822e-08,
+        "input_aware_muon_rms": 4.0193788407990546e-08,
+        "cosine": 0.6228888017678991
+      }
+    },
+    {
+      "weight": "model.layers.22.self_attn.v_proj.weight",
+      "activation": {
+        "muon_rms": 4.784586151069039e-07,
+        "input_aware_muon_rms": 4.0843339387290667e-07,
+        "cosine": 0.4073423431268066
+      },
+      "parameter": {
+        "muon_rms": 1.0426332172201151e-08,
+        "input_aware_muon_rms": 4.0358406543542445e-08,
+        "cosine": 0.6213242881699974
+      }
+    },
+    {
+      "weight": "model.layers.22.self_attn.o_proj.weight",
+      "activation": {
+        "muon_rms": 6.668752778866253e-07,
+        "input_aware_muon_rms": 9.503793790951523e-07,
+        "cosine": 0.5725621453465515
+      },
+      "parameter": {
+        "muon_rms": 2.287188913558758e-08,
+        "input_aware_muon_rms": 9.854080641259542e-08,
+        "cosine": 0.770707474482954
+      }
+    },
+    {
+      "weight": "model.layers.22.mlp.gate_proj.weight",
+      "activation": {
+        "muon_rms": 7.176217638722202e-07,
+        "input_aware_muon_rms": 9.993429674887497e-07,
+        "cosine": 0.6756264297288338
+      },
+      "parameter": {
+        "muon_rms": 2.515265050500775e-08,
+        "input_aware_muon_rms": 6.812077201694652e-08,
+        "cosine": 0.9162303369494339
+      }
+    },
+    {
+      "weight": "model.layers.22.mlp.up_proj.weight",
+      "activation": {
+        "muon_rms": 7.15712494665726e-07,
+        "input_aware_muon_rms": 9.988973229769116e-07,
+        "cosine": 0.6714469454980042
+      },
+      "parameter": {
+        "muon_rms": 2.4955263311786576e-08,
+        "input_aware_muon_rms": 6.811387994463311e-08,
+        "cosine": 0.9136465206878716
+      }
+    },
+    {
+      "weight": "model.layers.22.mlp.down_proj.weight",
+      "activation": {
+        "muon_rms": 3.4758999608357244e-07,
+        "input_aware_muon_rms": 4.14449093144086e-07,
+        "cosine": 0.40106450492850876
+      },
+      "parameter": {
+        "muon_rms": 4.36436856448616e-09,
+        "input_aware_muon_rms": 2.492684773036539e-08,
+        "cosine": 0.5897914414851454
+      }
+    },
+    {
+      "weight": "model.layers.23.self_attn.q_proj.weight",
+      "activation": {
+        "muon_rms": 7.049623138875452e-07,
+        "input_aware_muon_rms": 8.52059317816703e-07,
+        "cosine": 0.4475299413735507
+      },
+      "parameter": {
+        "muon_rms": 1.768345410836269e-08,
+        "input_aware_muon_rms": 8.21334584747469e-08,
+        "cosine": 0.7141463605957264
+      }
+    },
+    {
+      "weight": "model.layers.23.self_attn.k_proj.weight",
+      "activation": {
+        "muon_rms": 5.992455314127059e-07,
+        "input_aware_muon_rms": 4.08456211269283e-07,
+        "cosine": 0.3572532173634487
+      },
+      "parameter": {
+        "muon_rms": 1.0253482615515977e-08,
+        "input_aware_muon_rms": 3.9230637498826374e-08,
+        "cosine": 0.5824680038805958
+      }
+    },
+    {
+      "weight": "model.layers.23.self_attn.v_proj.weight",
+      "activation": {
+        "muon_rms": 6.119116071539752e-07,
+        "input_aware_muon_rms": 4.0843661744212524e-07,
+        "cosine": 0.36288501329938494
+      },
+      "parameter": {
+        "muon_rms": 1.0420499650303653e-08,
+        "input_aware_muon_rms": 3.932180259470246e-08,
+        "cosine": 0.5835905284339666
+      }
+    },
+    {
+      "weight": "model.layers.23.self_attn.o_proj.weight",
+      "activation": {
+        "muon_rms": 7.171151326333611e-07,
+        "input_aware_muon_rms": 9.382839586728933e-07,
+        "cosine": 0.49933933279684156
+      },
+      "parameter": {
+        "muon_rms": 2.0640892684764968e-08,
+        "input_aware_muon_rms": 8.38612270112861e-08,
+        "cosine": 0.7891287838166425
+      }
+    },
+    {
+      "weight": "model.layers.23.mlp.gate_proj.weight",
+      "activation": {
+        "muon_rms": 7.93904064776935e-07,
+        "input_aware_muon_rms": 9.989414710249407e-07,
+        "cosine": 0.6806023795651258
+      },
+      "parameter": {
+        "muon_rms": 2.5251029337228074e-08,
+        "input_aware_muon_rms": 6.21709144570664e-08,
+        "cosine": 0.9108040783125575
+      }
+    },
+    {
+      "weight": "model.layers.23.mlp.up_proj.weight",
+      "activation": {
+        "muon_rms": 7.930444541552775e-07,
+        "input_aware_muon_rms": 9.987185753300513e-07,
+        "cosine": 0.6791366590674794
+      },
+      "parameter": {
+        "muon_rms": 2.5187228533442675e-08,
+        "input_aware_muon_rms": 6.216958937517437e-08,
+        "cosine": 0.909790365578166
+      }
+    },
+    {
+      "weight": "model.layers.23.mlp.down_proj.weight",
+      "activation": {
+        "muon_rms": 3.8621251301875995e-07,
+        "input_aware_muon_rms": 4.144526081810102e-07,
+        "cosine": 0.38776765256222034
+      },
+      "parameter": {
+        "muon_rms": 4.35701744700348e-09,
+        "input_aware_muon_rms": 2.3480278950943205e-08,
+        "cosine": 0.5842963939948393
+      }
+    },
+    {
+      "weight": "model.layers.24.self_attn.q_proj.weight",
+      "activation": {
+        "muon_rms": 6.57278522642324e-07,
+        "input_aware_muon_rms": 8.646487776369784e-07,
+        "cosine": 0.5073411876665028
+      },
+      "parameter": {
+        "muon_rms": 1.8605357750539988e-08,
+        "input_aware_muon_rms": 8.446963055699373e-08,
+        "cosine": 0.7033299611092622
+      }
+    },
+    {
+      "weight": "model.layers.24.self_attn.k_proj.weight",
+      "activation": {
+        "muon_rms": 5.288510000870036e-07,
+        "input_aware_muon_rms": 4.083769562053738e-07,
+        "cosine": 0.4087579552485354
+      },
+      "parameter": {
+        "muon_rms": 1.040789384908016e-08,
+        "input_aware_muon_rms": 4.036005312537969e-08,
+        "cosine": 0.558697564747713
+      }
+    },
+    {
+      "weight": "model.layers.24.self_attn.v_proj.weight",
+      "activation": {
+        "muon_rms": 5.383550711863422e-07,
+        "input_aware_muon_rms": 4.0850663751146425e-07,
+        "cosine": 0.4098021284154
+      },
+      "parameter": {
+        "muon_rms": 1.042807077108142e-08,
+        "input_aware_muon_rms": 4.252894574035727e-08,
+        "cosine": 0.5283550076805974
+      }
+    },
+    {
+      "weight": "model.layers.24.self_attn.o_proj.weight",
+      "activation": {
+        "muon_rms": 6.736676345605022e-07,
+        "input_aware_muon_rms": 9.450090434546675e-07,
+        "cosine": 0.5830621204772325
+      },
+      "parameter": {
+        "muon_rms": 2.2019300580391257e-08,
+        "input_aware_muon_rms": 8.041019568910481e-08,
+        "cosine": 0.8078756127860391
+      }
+    },
+    {
+      "weight": "model.layers.24.mlp.gate_proj.weight",
+      "activation": {
+        "muon_rms": 8.09570773599282e-07,
+        "input_aware_muon_rms": 9.988477560536452e-07,
+        "cosine": 0.7002908464136038
+      },
+      "parameter": {
+        "muon_rms": 2.5310052103861095e-08,
+        "input_aware_muon_rms": 5.905011231745535e-08,
+        "cosine": 0.9134034642642357
+      }
+    },
+    {
+      "weight": "model.layers.24.mlp.up_proj.weight",
+      "activation": {
+        "muon_rms": 8.091587275981857e-07,
+        "input_aware_muon_rms": 9.987657093745917e-07,
+        "cosine": 0.6991579181761756
+      },
+      "parameter": {
+        "muon_rms": 2.528447480874206e-08,
+        "input_aware_muon_rms": 5.906160950248039e-08,
+        "cosine": 0.9124651405606252
+      }
+    },
+    {
+      "weight": "model.layers.24.mlp.down_proj.weight",
+      "activation": {
+        "muon_rms": 4.38607412826125e-07,
+        "input_aware_muon_rms": 4.1472861547168577e-07,
+        "cosine": 0.37704778219960433
+      },
+      "parameter": {
+        "muon_rms": 4.3156937885617775e-09,
+        "input_aware_muon_rms": 2.0117150078361548e-08,
+        "cosine": 0.6105226068089319
+      }
+    },
+    {
+      "weight": "model.layers.25.self_attn.q_proj.weight",
+      "activation": {
+        "muon_rms": 6.865409645996962e-07,
+        "input_aware_muon_rms": 8.707707256486987e-07,
+        "cosine": 0.43830522080389606
+      },
+      "parameter": {
+        "muon_rms": 1.77901090765627e-08,
+        "input_aware_muon_rms": 1.0342739043782964e-07,
+        "cosine": 0.6705790270136261
+      }
+    },
+    {
+      "weight": "model.layers.25.self_attn.k_proj.weight",
+      "activation": {
+        "muon_rms": 5.944165443889215e-07,
+        "input_aware_muon_rms": 4.0839903995856144e-07,
+        "cosine": 0.3724569630161915
+      },
+      "parameter": {
+        "muon_rms": 1.0337610948581363e-08,
+        "input_aware_muon_rms": 4.861151241996963e-08,
+        "cosine": 0.4939185679558509
+      }
+    },
+    {
+      "weight": "model.layers.25.self_attn.v_proj.weight",
+      "activation": {
+        "muon_rms": 5.967182864338831e-07,
+        "input_aware_muon_rms": 4.0872363749478443e-07,
+        "cosine": 0.3678417424618463
+      },
+      "parameter": {
+        "muon_rms": 1.0416246872617739e-08,
+        "input_aware_muon_rms": 5.156377219806724e-08,
+        "cosine": 0.47655486592277807
+      }
+    },
+    {
+      "weight": "model.layers.25.self_attn.o_proj.weight",
+      "activation": {
+        "muon_rms": 6.457186836394526e-07,
+        "input_aware_muon_rms": 9.339683473404226e-07,
+        "cosine": 0.5339355942968902
+      },
+      "parameter": {
+        "muon_rms": 2.1507331208191217e-08,
+        "input_aware_muon_rms": 9.835493860407577e-08,
+        "cosine": 0.7569983342334273
+      }
+    },
+    {
+      "weight": "model.layers.25.mlp.gate_proj.weight",
+      "activation": {
+        "muon_rms": 8.230720654833783e-07,
+        "input_aware_muon_rms": 9.981172612881797e-07,
+        "cosine": 0.7060564884454946
+      },
+      "parameter": {
+        "muon_rms": 2.5223951264070527e-08,
+        "input_aware_muon_rms": 5.6839105052578876e-08,
+        "cosine": 0.9160236800319279
+      }
+    },
+    {
+      "weight": "model.layers.25.mlp.up_proj.weight",
+      "activation": {
+        "muon_rms": 8.167740366707158e-07,
+        "input_aware_muon_rms": 9.92378056422158e-07,
+        "cosine": 0.6936104812511461
+      },
+      "parameter": {
+        "muon_rms": 2.4709001581702322e-08,
+        "input_aware_muon_rms": 5.6691205270870427e-08,
+        "cosine": 0.9093140586114377
+      }
+    },
+    {
+      "weight": "model.layers.25.mlp.down_proj.weight",
+      "activation": {
+        "muon_rms": 5.555968475259517e-07,
+        "input_aware_muon_rms": 4.1491352259694765e-07,
+        "cosine": 0.32814792386468017
+      },
+      "parameter": {
+        "muon_rms": 4.3096419312279345e-09,
+        "input_aware_muon_rms": 1.8560914869170225e-08,
+        "cosine": 0.6086615340937973
+      }
+    },
+    {
+      "weight": "model.layers.26.self_attn.q_proj.weight",
+      "activation": {
+        "muon_rms": 7.106649295674263e-07,
+        "input_aware_muon_rms": 9.050173764543086e-07,
+        "cosine": 0.40243575348251726
+      },
+      "parameter": {
+        "muon_rms": 1.8810603432353467e-08,
+        "input_aware_muon_rms": 1.2829906900379642e-07,
+        "cosine": 0.6800923772595642
+      }
+    },
+    {
+      "weight": "model.layers.26.self_attn.k_proj.weight",
+      "activation": {
+        "muon_rms": 6.260618282259542e-07,
+        "input_aware_muon_rms": 4.0843041685937325e-07,
+        "cosine": 0.34773789814109274
+      },
+      "parameter": {
+        "muon_rms": 1.0401548537843633e-08,
+        "input_aware_muon_rms": 5.797814241374819e-08,
+        "cosine": 0.44467249333993986
+      }
+    },
+    {
+      "weight": "model.layers.26.self_attn.v_proj.weight",
+      "activation": {
+        "muon_rms": 6.327171902967278e-07,
+        "input_aware_muon_rms": 4.089027044875047e-07,
+        "cosine": 0.35569848758682393
+      },
+      "parameter": {
+        "muon_rms": 1.0416047892156347e-08,
+        "input_aware_muon_rms": 6.129938611625266e-08,
+        "cosine": 0.41799695620151395
+      }
+    },
+    {
+      "weight": "model.layers.26.self_attn.o_proj.weight",
+      "activation": {
+        "muon_rms": 6.823081912837792e-07,
+        "input_aware_muon_rms": 9.30136034390292e-07,
+        "cosine": 0.44100821479676083
+      },
+      "parameter": {
+        "muon_rms": 1.9724556925294236e-08,
+        "input_aware_muon_rms": 1.0750146079072784e-07,
+        "cosine": 0.7184213808064754
+      }
+    },
+    {
+      "weight": "model.layers.26.mlp.gate_proj.weight",
+      "activation": {
+        "muon_rms": 8.69727046950552e-07,
+        "input_aware_muon_rms": 9.986938407081805e-07,
+        "cosine": 0.6730752224717818
+      },
+      "parameter": {
+        "muon_rms": 2.4962534714480163e-08,
+        "input_aware_muon_rms": 6.448756203054077e-08,
+        "cosine": 0.7977008438757823
+      }
+    },
+    {
+      "weight": "model.layers.26.mlp.up_proj.weight",
+      "activation": {
+        "muon_rms": 8.639337357296923e-07,
+        "input_aware_muon_rms": 9.955299959328926e-07,
+        "cosine": 0.6613444771197263
+      },
+      "parameter": {
+        "muon_rms": 2.4495913299153278e-08,
+        "input_aware_muon_rms": 6.437716755836427e-08,
+        "cosine": 0.7921715442247017
+      }
+    },
+    {
+      "weight": "model.layers.26.mlp.down_proj.weight",
+      "activation": {
+        "muon_rms": 7.939656108145749e-07,
+        "input_aware_muon_rms": 4.158016616107385e-07,
+        "cosine": 0.255582195147542
+      },
+      "parameter": {
+        "muon_rms": 4.1232443017549175e-09,
+        "input_aware_muon_rms": 1.8209903847246914e-08,
+        "cosine": 0.5659984598773368
+      }
+    },
+    {
+      "weight": "model.layers.27.self_attn.q_proj.weight",
+      "activation": {
+        "muon_rms": 8.132817849802059e-07,
+        "input_aware_muon_rms": 8.970566943142433e-07,
+        "cosine": 0.37709171706535555
+      },
+      "parameter": {
+        "muon_rms": 1.7870687464185726e-08,
+        "input_aware_muon_rms": 1.1719766347996903e-07,
+        "cosine": 0.6545651457833251
+      }
+    },
+    {
+      "weight": "model.layers.27.self_attn.k_proj.weight",
+      "activation": {
+        "muon_rms": 7.300069839077521e-07,
+        "input_aware_muon_rms": 4.083671428339183e-07,
+        "cosine": 0.34053200265591127
+      },
+      "parameter": {
+        "muon_rms": 1.0360587283713983e-08,
+        "input_aware_muon_rms": 5.4465474963319206e-08,
+        "cosine": 0.42417956280841
+      }
+    },
+    {
+      "weight": "model.layers.27.self_attn.v_proj.weight",
+      "activation": {
+        "muon_rms": 7.341487032863122e-07,
+        "input_aware_muon_rms": 4.089900856748379e-07,
+        "cosine": 0.3394316800471503
+      },
+      "parameter": {
+        "muon_rms": 1.0345868020010346e-08,
+        "input_aware_muon_rms": 5.705160963144967e-08,
+        "cosine": 0.40570401362481234
+      }
+    },
+    {
+      "weight": "model.layers.27.self_attn.o_proj.weight",
+      "activation": {
+        "muon_rms": 1.2060352694035929e-06,
+        "input_aware_muon_rms": 9.174650364409442e-07,
+        "cosine": 0.3589829633003856
+      },
+      "parameter": {
+        "muon_rms": 1.882021502545693e-08,
+        "input_aware_muon_rms": 8.601684842015426e-08,
+        "cosine": 0.6426409373302028
+      }
+    },
+    {
+      "weight": "model.layers.27.mlp.gate_proj.weight",
+      "activation": {
+        "muon_rms": 1.027573746600552e-06,
+        "input_aware_muon_rms": 9.942468181843103e-07,
+        "cosine": 0.5666327055984488
+      },
+      "parameter": {
+        "muon_rms": 2.4162329398388282e-08,
+        "input_aware_muon_rms": 5.5326555979845057e-08,
+        "cosine": 0.9014642535408097
+      }
+    },
+    {
+      "weight": "model.layers.27.mlp.up_proj.weight",
+      "activation": {
+        "muon_rms": 1.002928588067893e-06,
+        "input_aware_muon_rms": 9.596062409578436e-07,
+        "cosine": 0.5237470800730797
+      },
+      "parameter": {
+        "muon_rms": 2.2189998231560512e-08,
+        "input_aware_muon_rms": 5.4054171578341914e-08,
+        "cosine": 0.8744001138488245
+      }
+    },
+    {
+      "weight": "model.layers.27.mlp.down_proj.weight",
+      "activation": {
+        "muon_rms": 1.4048298522872674e-06,
+        "input_aware_muon_rms": 4.1241777978427096e-07,
+        "cosine": 0.1528893296578516
+      },
+      "parameter": {
+        "muon_rms": 3.4569558738168087e-09,
+        "input_aware_muon_rms": 2.7072552677375474e-08,
+        "cosine": 0.353033530425944
+      }
+    }
+  ],
+  "output_dims": 645120,
+  "activation": {
+    "muon_rms": 6.526896068022813e-07,
+    "input_aware_muon_rms": 9.404576503484021e-07,
+    "cosine": 0.47180434011961186
+  },
+  "parameter": {
+    "muon_rms": 1.9068855098386374e-08,
+    "input_aware_muon_rms": 2.8020253521604493e-07,
+    "cosine": 0.31403582249248285
+  },
+  "reference_rms": 0.00659247814598717,
+  "radius_multiples": [
+    0.25,
+    1.0,
+    4.0
+  ]
+}

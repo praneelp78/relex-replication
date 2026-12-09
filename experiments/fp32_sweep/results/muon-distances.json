@@ -1,0 +1,29 @@
+[
+  {
+    "arm": "muon",
+    "radius_multiple": 0.25,
+    "target_rms": 0.0016481195364967925,
+    "hidden_multiplier": 2554.7111826774167,
+    "fp32_rms_before_cast": 0.0016674334373151143,
+    "served_rms": 0.0016475483330274784,
+    "shared_aux_multiplier": 250.0
+  },
+  {
+    "arm": "muon",
+    "radius_multiple": 1.0,
+    "target_rms": 0.00659247814598717,
+    "hidden_multiplier": 9942.659737987786,
+    "fp32_rms_before_cast": 0.006489470674956121,
+    "served_rms": 0.0066070320600186494,
+    "shared_aux_multiplier": 1000.0
+  },
+  {
+    "arm": "muon",
+    "radius_multiple": 4.0,
+    "target_rms": 0.02636991258394868,
+    "hidden_multiplier": 40401.91893531544,
+    "fp32_rms_before_cast": 0.026369912583948683,
+    "served_rms": 0.02642259988175417,
+    "shared_aux_multiplier": 4000.0
+  }
+]
