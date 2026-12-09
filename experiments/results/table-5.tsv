@@ -14,6 +14,7 @@ Base	Knights & Knaves / Input-Aware Muon	5.42
 2	Function calling / Published	23.44
 2	MATH 1.5B / AdamW	65.54
 2	MATH 1.5B / Input-Aware Muon	46.72
+2	Knights & Knaves / Input-Aware Muon	4.62
 2	MATH 1.5B / AdamW two-update run	65.82
 5	MATH 1.5B / Published	65.88
 5	MATH 4B / Published	66.86
@@ -22,6 +23,7 @@ Base	Knights & Knaves / Input-Aware Muon	5.42
 5	Function calling / Published	77.83
 5	MATH 1.5B / AdamW	65.06
 5	MATH 1.5B / Input-Aware Muon	48.88
+5	Knights & Knaves / Input-Aware Muon	3.82
 10	MATH 1.5B / Published	65.46
 10	MATH 4B / Published	72.68
 10	Knights & Knaves / Published	0.4
@@ -29,6 +31,7 @@ Base	Knights & Knaves / Input-Aware Muon	5.42
 10	Function calling / Published	77.47
 10	MATH 1.5B / AdamW	65.48
 10	MATH 1.5B / Input-Aware Muon	48.48
+10	Knights & Knaves / Input-Aware Muon	3.01
 20	MATH 1.5B / Published	64.94
 20	MATH 4B / Published	74.7
 20	Knights & Knaves / Published	0.0
@@ -36,6 +39,7 @@ Base	Knights & Knaves / Input-Aware Muon	5.42
 20	Function calling / Published	77.23
 20	MATH 1.5B / AdamW	65.5
 20	MATH 1.5B / Input-Aware Muon	48.9
+20	Knights & Knaves / Input-Aware Muon	3.61
 50	MATH 1.5B / Published	64.6
 50	MATH 4B / Published	75.88
 50	Knights & Knaves / Published	0.0
