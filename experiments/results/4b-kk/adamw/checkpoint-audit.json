@@ -1,0 +1,35 @@
+{
+  "step": 500,
+  "model_tensors": 398,
+  "model_elements": 4022468096,
+  "nonfinite_model_elements": 0,
+  "changed_model_elements": 74867857,
+  "relative_weight_displacement": 0.0003655298190268415,
+  "optimizer_tensor_counts": {
+    "step": 398,
+    "exp_avg": 398,
+    "exp_avg_sq": 398
+  },
+  "optimizer_elements": {
+    "step": 398,
+    "exp_avg": 4022468096,
+    "exp_avg_sq": 4022468096
+  },
+  "nonfinite_optimizer_elements": {
+    "step": 0,
+    "exp_avg": 0,
+    "exp_avg_sq": 0
+  },
+  "minimum_factor_diagonal": null,
+  "invalid_factor_diagonals": 0,
+  "nonfinite_training_metrics": [],
+  "model_sha256_by_file": {
+    "trajectory/global_step_75/model.safetensors": "3a7e0c90278187f76cd6bd0583298cc5e7467cfcec9d7deddef8e92fcfb2712a",
+    "base_model/model-00001-of-00003.safetensors": "4c807e2503d68ae373d508689d00a41f4b33f33c2536da97ab81a20caddc1241",
+    "base_model/model-00002-of-00003.safetensors": "f4707585548b2fc75a6b1d732e8465c62040a8699903c32850781beeb9b27826",
+    "base_model/model-00003-of-00003.safetensors": "c7b1aa8fb672de2e00423c99876926022e50b18d4f0d140670788510a27f9965",
+    "trajectory/global_step_500/model.safetensors": "9f0233dad27ff2cc1293f2c35b9643d9961926483b0abb42540a9d92436069a4",
+    "resume/checkpoint-500/model.safetensors": "9f0233dad27ff2cc1293f2c35b9643d9961926483b0abb42540a9d92436069a4"
+  },
+  "training_state_sha256": "923ddaa2d311d38b825a1a926b3b06898b2bdbc8d5fa453fdb65666268257d28"
+}

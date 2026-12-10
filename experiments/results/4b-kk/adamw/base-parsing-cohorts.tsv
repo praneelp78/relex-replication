@@ -1,0 +1,7 @@
+checkpoint	base_roles_parsed	puzzles	correct	repairs	regressions
+base	True	180	30	0	0
+base	False	318	0	0	0
+raw-75	True	180	17	7	20
+raw-75	False	318	41	41	0
+raw-500	True	180	32	22	20
+raw-500	False	318	69	69	0
