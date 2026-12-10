@@ -26,6 +26,35 @@ The reader checks each terminal artifact against the pinned revision, resolved h
 
 **A finite loss can still be worse than uniform prediction.** The per-trial table preserves each original validation loss and flags three events independently. They are a nonfinite logged training loss, a training window entirely after warmup with mean loss above log(50,257) ≈ 10.825 nats per token, and a finite validation loss above that threshold. A run can recover from an early spike, so these counts overlap. The configuration table counts affected seeds and includes every finite validation loss in its mean and standard deviation. The separate `diverged_seeds` column counts nonfinite validation losses.
 
+## Learning-rate selection across five seeds
+
+**A warmup screen picked the largest peak learning rate in all 30 comparisons. It won on final validation in only 18.** These 90 full-length AdamW pretraining runs cover three neighboring rates at six batch sizes and five seeds. At 1,024 sequences per update, increasing peak LR from 0.00245 to 0.00372 lowered final loss by 0.0536 nats/token on average and helped all five seeds. At 4,096 it produced the largest early training advantage of any batch, yet raised final loss by 0.0586 on average and hurt four seeds. That recipe has only 285 updates, of which the first window covers 11.
+
+Mean final validation loss in nats per token, with the best of the three means in bold. Each row averages five matched seeds.
+
+| Sequences per update | LR 0.00161 | LR 0.00245 | LR 0.00372 | Seeds won by 0.00372 |
+|---:|---:|---:|---:|---:|
+| 4 | 3.72753 | **3.72167** | 3.72970 | 0/5 |
+| 16 | 3.75123 | 3.75093 | **3.74783** | 3/5 |
+| 64 | 3.76560 | 3.76008 | **3.74972** | 4/5 |
+| 256 | 3.83745 | 3.78630 | **3.76680** | 5/5 |
+| 1,024 | 4.13442 | 4.02901 | **3.97540** | 5/5 |
+| 4,096 | 5.13292 | **5.09448** | 5.15305 | 1/5 |
+
+![Paired changes in final validation loss by batch size. Four of five dots at batch 4,096 are above zero.](results/five-seed-lr/validation.svg)
+
+We ranked the three rates by mean training loss in each successive 25M-token window and checked that choice against validation after roughly 598M tokens. Agreement rose from 18/30 in the first window to 23/30 in the second, fell to 12/30 around 125M tokens and reached 30/30 in the final three windows. **Waiting a little longer did not reliably improve the ranking.** We kept each logged interval intact, assigned it by its final token and weighted its mean by token count. The first window therefore covers 23.1M–24.4M tokens, all within the 5% warmup. The chart uses nominal window ends.
+
+![Agreement of each training window with the final validation winner, across 30 matched comparisons](results/five-seed-lr/agreement.svg)
+
+Only peak LR changed within a matched triple. Across batches, the first-moment half-life also changes, while the second-moment half-life stays at 10M tokens. This subset cannot locate the optimum over the full 13-rate grid or establish how to tune GRPO. The five seeds recur across batches, so the counts describe these recipes. [Per-seed validation losses](results/five-seed-lr/paired-seeds.tsv) · [Training windows and selection costs](results/five-seed-lr/training-windows.tsv) · [Agreement by window](results/five-seed-lr/by-window.tsv)
+
+Reproduce from the fork root with [the diagnostic script](lr_diagnostics.py) and Kuva.
+
+```sh
+python -m experiments.paper_batch_size.lr_diagnostics /shared/sky/praneel/relex-paper-bench-20261207/figure4 experiments/paper_batch_size/results/five-seed-lr
+```
+
 ## Second-moment memory across four seeds
 
 At the 158-trial readout, we had both central second-moment configurations at four matched seeds and five batch sizes (40 full runs). Only AdamW’s second-moment decay differed within each pair. One configuration fixed β₂ at 0.96946. The other kept its half-life at 3.16M training tokens as batch size changed. At each of the five batch sizes, **all four seeds favored the longer of the two memories at terminal validation**. At batch 4 the 3.16M-token setting reduced loss by 0.615 nats/token on average. At batch 1,024 the fixed decay corresponded to an 11.72M-token half-life and reduced loss by 0.074 on average. At batch 256 the two memories were close (2.93M and 3.16M), and the mean loss difference was just 0.0027. These comparisons address the central pair of settings in this pretraining model. The full hyperparameter grid is still running. [Matched endpoints for 20 seed and batch combinations](results/four-seed-moment-memory/paired-seeds.tsv) · [Seed ranges](results/four-seed-moment-memory/by-batch.tsv)
