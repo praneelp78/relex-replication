@@ -19,10 +19,12 @@ sky launch -y --async --retry-until-up -i 5 --down -c relex-paper-bench-s1 --env
 Run the reader from the persistent run directory to verify progress and write a per-configuration loss table.
 
 ```sh
-python3 code/readout.py figure4 --csv figure4/loss-by-configuration.csv
+python3 code/readout.py figure4 --csv figure4/loss-by-configuration.csv --trial-csv figure4/trials.csv
 ```
 
-The reader checks each terminal artifact against its expected optimizer-step count and source revision. It counts divergent final losses separately. Inspect the divergence counts when interpreting means across finite seeds. Comparing across batch sizes uses the matched token horizon. A terminal evaluation includes both the training trajectory and the final held-out loss in the trial directory. A restarted worker skips trials with terminal artifacts and restarts the interrupted trial. The shortened hardware check has its own directory and contributes zero trials to the result count.
+The reader checks each terminal artifact against the pinned revision, resolved hyperparameter, effective batch size, training horizon, logged token counts and final validation record. A restarted worker skips terminal trials and restarts interrupted trials. The shortened hardware check is excluded.
+
+**A finite loss can still be worse than uniform prediction.** The per-trial table preserves each original validation loss and flags three events independently. They are a nonfinite logged training loss, a training window entirely after warmup with mean loss above log(50,257) ≈ 10.825 nats per token, and a finite validation loss above that threshold. A run can recover from an early spike, so these counts overlap. The configuration table counts affected seeds and includes every finite validation loss in its mean and standard deviation. The separate `diverged_seeds` column counts nonfinite validation losses.
 
 ## Second-moment memory across four seeds
 
