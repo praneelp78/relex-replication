@@ -1,0 +1,35 @@
+[
+  {
+    "prefix": 20,
+    "tensors": 398,
+    "cache": "b18d7466feb931e4c3ecd1188cbe8a9d68468880b598e682834a8655829de478",
+    "raw75_sha256": "3a7e0c90278187f76cd6bd0583298cc5e7467cfcec9d7deddef8e92fcfb2712a",
+    "checked_directly": [
+      "model.layers.0.self_attn.o_proj.weight",
+      "model.layers.0.input_layernorm.weight"
+    ],
+    "seconds": 126.35304404702038
+  },
+  {
+    "prefix": 50,
+    "tensors": 398,
+    "cache": "2f296d73b792989c0f1832e2b6d2fa2329b69bf339c48c1a2a92ff67fda1c815",
+    "raw75_sha256": "3a7e0c90278187f76cd6bd0583298cc5e7467cfcec9d7deddef8e92fcfb2712a",
+    "checked_directly": [
+      "model.layers.0.self_attn.o_proj.weight",
+      "model.layers.0.input_layernorm.weight"
+    ],
+    "seconds": 350.13413798599504
+  },
+  {
+    "prefix": 75,
+    "tensors": 398,
+    "cache": "f2ed8d5a4f70cbb0f36bde70a64d1f8af5cac17a8618044a5dae9db58abca67e",
+    "raw75_sha256": "3a7e0c90278187f76cd6bd0583298cc5e7467cfcec9d7deddef8e92fcfb2712a",
+    "checked_directly": [
+      "model.layers.0.self_attn.o_proj.weight",
+      "model.layers.0.input_layernorm.weight"
+    ],
+    "seconds": 441.00086500681937
+  }
+]

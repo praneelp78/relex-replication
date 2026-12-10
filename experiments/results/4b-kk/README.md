@@ -47,12 +47,31 @@ AdamW’s best first-step settings, 3× and 30×, tied its own base at 30 correc
 
 ## Extrapolating the first 75 updates
 
-**All 11 IAM fitted-trajectory checkpoints scored below the base model’s 27 correct answers.** The six 75-update scales solved 24, 21, 19, 19, 14 and 18 puzzles at multipliers of 0.15, 0.3, 0.5, 0.75, 1 and 1.5. The best of these solved one more puzzle than the actual step-75 policy. It gained 11 and lost 10 on the same questions, a difference of 0.20 percentage points (paired 95% interval −1.60 to +2.01). Across all 18 extrapolations, the highest observed score was the 1× first-step reconstruction at 34. Ordinary training solved 74. These maxima describe the tested settings on the same puzzles and training seed. [All 21 settings and comparisons](iam/full-grid.tsv)
+**At half the projected distance, AdamW gained 18 correct answers and IAM lost four relative to their own step-75 checkpoints.** The optimizer gap was already 35 puzzles at step 75. Extrapolation widened it by 22 puzzles to 57. The difference between the two gains was 4.42 percentage points, with a paired 95% interval of 1.34–7.50 points over these 498 puzzles. [Changes at all six scales](scale-gains.tsv)
 
-Baseten’s procedure fits a rank-one direction to each tensor’s first 75 updates, projects its coefficient to update 500, and scales that displacement from the base weights. Applied to the Input-Aware Muon trajectory, the unscaled projection solved **14 of 498 puzzles (2.81%)**. The actual step-75 checkpoint solved **23 (4.62%)**. On the same puzzles the projection gained six correct assignments and lost 15 relative to step 75. The number of complete, scorable assignments fell from 184 to 149. [Paired outcomes and checkpoint fingerprints](iam/full-grid.tsv)
+Baseten’s method fits a rank-one direction separately to each tensor using its first 75 saved updates, projects the coefficient to update 500, and scales the resulting displacement from the base. The 0.5× setting had the highest observed score in Baseten’s published 4B logic sweep and in our AdamW replication. The table compares exact matches on the same 498 puzzles. Parentheses show the net change from the corresponding step-75 policy. [Baseten’s Table 6](https://labs.baseten.co/articles/the-unreasonable-efficiency-of-a-single-gradient-step)
 
-At half the projected displacement, Input-Aware Muon solved **19 puzzles (3.82%)**. Baseten reported **14.26%** at this multiplier in its own training run. There was already a substantial difference before extrapolation. The actual step-75 accuracies were **4.62%** here and **12.25%** in the published run. The matched Engram AdamW run solved 58 of 498 (11.65%) at update 75. Its fitted-trajectory evaluation is in progress. [Baseten’s Table 6](https://labs.baseten.co/articles/the-unreasonable-efficiency-of-a-single-gradient-step)
+| Checkpoint | Input-Aware Muon | AdamW | Baseten published |
+|---|---:|---:|---:|
+| Actual step 75 | 23 | 58 | 12.25% |
+| 0.15× | 24 (+1) | 53 (−5) | 10.44% |
+| 0.3× | 21 (−2) | 74 (+16) | 13.25% |
+| 0.5× | 19 (−4) | 76 (+18) | 14.26% |
+| 0.75× | 19 (−4) | 70 (+12) | 8.43% |
+| 1× | 14 (−9) | 41 (−17) | 3.61% |
+| 1.5× | 18 (−5) | 9 (−49) | 1.20% |
+| Actual step 500 | 74 (+51) | 101 (+43) | 19.88% |
 
 ![Accuracy on 498 logic puzzles for ordinary checkpoints and six extrapolation scales, with Baseten’s published run for context](scale-comparison.svg)
 
-Each of the 10,458 saved IAM answers was regraded from its generation using the pinned Logic-RL grader. The table includes format failures, complete assignments, exact matches, output lengths, paired gains and losses, and file fingerprints. For the six multipliers on the 75-update fit, the cached factors reproduced every byte of the independently reconstructed unscaled checkpoint across all three weight shards. This experiment measures offline extrapolation of saved policies. An online update sized from an activation ellipsoid requires its own experiment. [Regrading code](../../knights_knaves_grid.py) · [Checkpoint verification](iam/prefix-75-cache-verification.json) · [Figure data](scale-comparison.tsv)
+**How much did the AdamW projection recover?** At 0.5×, accuracy rose from 11.65% to 15.26%. The projection repaired 30 step-75 errors and broke 12 correct answers. Of its 18 net gains, 11 came from newly scorable assignments and seven from the 450 puzzles with scorable assignments at both checkpoints. The projection recovered 18 of the 43 net gains seen by step 500. It still solved 25 fewer puzzles than the final policy (5.02 points, paired 95% interval 1.46–8.58). At 1× the number of scorable assignments fell to 290 from 497 at 0.5×. [AdamW grid and paired counts](adamw/full-grid.tsv)
+
+**Why the same scale failed for IAM.** At 0.5×, IAM repaired seven step-75 errors and broke 11 correct answers. It produced 168 scorable assignments, down from 184. Two net losses came on the 151 puzzles scorable at both checkpoints. The largest observed gain across all six scales was a single puzzle at 0.15× (11 repairs, 10 regressions). All 11 fitted-trajectory settings scored below IAM’s base of 27. Its best result across all 18 extrapolations was 34 at 1× the first saved update. Ordinary training solved 74. [IAM grid and paired counts](iam/full-grid.tsv)
+
+**Short prefixes also expose a failure mode.** Extrapolating AdamW from just 2, 5, 10, 20 or 50 checkpoints to step 500 at full scale solved 1, 4, 2, 0 and 0 puzzles. At 20 and 50 every generation hit the output cap. IAM avoided that complete collapse, but none of those five fits improved over its base. [Generation summaries](../measurements.json)
+
+### Verification and scope
+
+We regraded 20,916 saved generations across 42 settings using the pinned Logic-RL grader. The two grid tables identify each set of generations, scores and evaluated model files by SHA-256. For IAM, the cached 75-step fit reproduced all three shards of an independently reconstructed unscaled model byte for byte. For AdamW, each cached fit at 20, 50 and 75 steps covered all 398 tensors. Two tensors per fit were independently recomputed and matched bitwise. [Regrading code](../../knights_knaves_grid.py) · [IAM checkpoint verification](iam/prefix-75-cache-verification.json) · [AdamW factor checks](adamw/prefix-cache-verification.json) · [Figure data](scale-comparison.tsv)
+
+For each scale we computed the change in correctness for each puzzle relative to the same optimizer’s step-75 answer, then subtracted IAM’s change from AdamW’s. The intervals use the standard error of those 498 paired differences. They are pointwise, with one training seed and six scales measured on the same test set. These results test offline extrapolation of saved weights. Online pretraining steps chosen from the activation ellipsoid remain a separate question. [Paired calculation](../../knights_knaves_comparison.py)

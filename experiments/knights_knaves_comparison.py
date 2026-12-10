@@ -1,11 +1,15 @@
 """Compare two regraded runs by whether both policies supplied a complete role assignment."""
 import argparse
 import csv
+import math
 from pathlib import Path
+import statistics
 import subprocess
 
 from experiments.knights_knaves_grid import paired_counts
 from experiments.knights_knaves_outcomes import write_table
+from experiments.paired_results import records
+from relex_replication.data import sha256_file
 
 
 def outcomes(path):
@@ -26,6 +30,46 @@ def scores(items, tag):
             raise ValueError(f'Role assignment and score disagree at {tag}/{key}')
         result[key] = dict(correct=correct, parsed=bool(roles))
     return result
+
+
+def scale_gains(root, evaluations):
+    """Pair each projection with its own step 75 before comparing the two effects."""
+    arms = ('iam', 'adamw')
+    digests = {}
+    for arm in arms:
+        with (root / arm / 'full-grid.tsv').open(newline='') as stream:
+            for row in csv.DictReader(stream, delimiter='\t'):
+                digests[arm, row['setting']] = row['scores_sha256']
+
+    def checked(arm, tag):
+        path = evaluations / arm / tag / 'scores.jsonl'
+        if sha256_file(path) != digests[arm, tag]:
+            raise ValueError(f'Scores differ from the regraded grid at {path}')
+        return records(path)
+
+    base = {arm: checked(arm, 'raw-75') for arm in arms}
+    keys = base['iam'].keys()
+    results = []
+    for scale in ('0.15', '0.3', '0.5', '0.75', '1', '1.5'):
+        tag = 'prefix-75' if scale == '1' else 'scale-' + scale
+        changes = {}
+        row = dict(scale=scale, puzzles=len(keys))
+        for arm in arms:
+            before, after = base[arm], checked(arm, tag)
+            if len(keys) != 498 or before.keys() != keys or after.keys() != keys:
+                raise ValueError(f'Unmatched puzzles for {arm}/{tag}')
+            changes[arm] = {k: int(after[k]['correct']) - int(before[k]['correct']) for k in keys}
+            common = [k for k in keys if before[k]['reward'] in (-0.5, 3) and after[k]['reward'] in (-0.5, 3)]
+            row[arm + '_net'] = sum(changes[arm].values())
+            row[arm + '_both_scorable'] = len(common)
+            row[arm + '_net_both_scorable'] = sum(changes[arm][k] for k in common)
+        # Four scores belong to each puzzle. Preserve their covariance in the interval.
+        deltas = [changes['adamw'][k] - changes['iam'][k] for k in keys]
+        diff = 100 * statistics.mean(deltas)
+        half = 1.96 * 100 * statistics.stdev(deltas) / math.sqrt(len(keys))
+        row.update(adamw_minus_iam_gain_pp=diff, paired_95_lo=diff - half, paired_95_hi=diff + half)
+        results.append(row)
+    write_table(root / 'scale-gains.tsv', results)
 
 
 def compare(root):
@@ -68,4 +112,8 @@ def compare(root):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('results', type=Path)
-    compare(parser.parse_args().results)
+    parser.add_argument('--evaluations', type=Path, help='Directory containing iam/ and adamw/ evaluation files')
+    args = parser.parse_args()
+    compare(args.results)
+    if args.evaluations:
+        scale_gains(args.results, args.evaluations)
