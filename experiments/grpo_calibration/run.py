@@ -10,7 +10,18 @@ from pathlib import Path
 
 from relex_replication.data import DEFAULT_CONFIG, load_config, read_jsonl
 from relex_replication.train import parse_steps
-from .prepare import ARMS, CONFIRM_COMPLETIONS, DEV_SIZE, PROMPTS, recipe
+from .prepare import ARMS, CONFIRM_COMPLETIONS, DEV_SIZE, PILOT_COMPLETIONS, PROMPTS, RATES, recipe
+
+
+def check_training_run(receipt, cfg, arm):
+    # The trainer adds the optimizer to run.json, while the evaluator sees only
+    # the shared recipe. Identical LR/batch configurations cannot identify an arm.
+    training = dict(cfg["training"])
+    if arm == "input-aware-muon":
+        training["input_aware_muon"] = {"damping": 1e-3, "refresh": 16}
+    expected = dict(config=dict(cfg, training=training), env="math", world_size=2)
+    if json.loads(receipt.read_text()) != expected:
+        raise ValueError(f"Training identity disagrees with {arm} recipe in {receipt}")
 
 
 def verified_score(directory, expected):
@@ -26,23 +37,30 @@ def verified_score(directory, expected):
 
 def select(plan, evidence):
     manifest = json.loads((plan / "pilot.json").read_text())
+    base = load_config(DEFAULT_CONFIG)
     ranking = []
     for cell in manifest["cells"]:
         cfg = json.loads((plan / (cell["name"] + ".json")).read_text())
+        expected = recipe(base, manifest["data"]["fit"], manifest["data"]["dev"], cell["prompts"],
+                          cell["lr"], 1, PILOT_COMPLETIONS)
+        if cfg != expected or cell["name"] != f"{cell['arm']}-p{cell['prompts']}-lr{cell['lr']:g}":
+            raise ValueError(f"Pilot recipe disagrees with manifest for {cell['name']}")
+        check_training_run(evidence / cell["name"] / "run.json", cfg, cell["arm"])
         step = cfg["training"]["grpo"]["max_steps"]
         path = evidence / cell["name"] / f"step-{step}"
         score = verified_score(path, DEV_SIZE)
         evaluated = json.loads((path / "evaluation.json").read_text())
-        if evaluated["config"] != cfg:
+        checkpoint = Path(evaluated["model"]["path"])
+        if (evaluated["config"] != cfg or evaluated["env"] != "math"
+                or checkpoint.parts[-3:] != (cell["name"], "trajectory", f"global_step_{step}")):
             raise ValueError(f"Evaluation belongs to another pilot: {path}")
         ranking.append(dict(cell, correct=score))
     rates = {c["lr"] for c in ranking}
     expected_cells = len(ARMS) * len(PROMPTS) * len(rates)
-    if len(rates) < 4 or len(ranking) != expected_cells or len({c["name"] for c in ranking}) != expected_cells:
+    if (not rates.issuperset(RATES) or len(ranking) != expected_cells
+            or len({c["name"] for c in ranking}) != expected_cells):
         raise ValueError("Incomplete pilot grid")
     winners = []
-    base = load_config(DEFAULT_CONFIG)
-    confirm_cells = []
     for arm in ARMS:
         for prompts in PROMPTS:
             candidates = [c for c in ranking if (c["arm"], c["prompts"]) == (arm, prompts)]
@@ -50,12 +68,18 @@ def select(plan, evidence):
                 raise ValueError(f"Incomplete LR search for {arm}, {prompts} prompts")
             best = max(candidates, key=lambda c: (c["correct"], -c["lr"]))
             winners.append(best)
-            for seed in (2, 3):
-                name = f"confirm-{best['name']}-s{seed}"
-                cfg = recipe(base, manifest["data"]["fit"], base["data"]["test"], prompts,
-                             best["lr"], seed, CONFIRM_COMPLETIONS)
-                (plan / f"{name}.json").write_text(json.dumps(cfg, indent=2) + "\n")
-                confirm_cells.append(dict(name=name, arm=arm, prompts=prompts, lr=best["lr"], seed=seed))
+    boundary = [c["name"] for c in winners if c["lr"] in (min(rates), max(rates))]
+    if boundary:
+        raise ValueError(f"Extend the matched pilot LR grid before confirmation: {', '.join(boundary)}")
+
+    confirm_cells = []
+    for best in winners:
+        for seed in (2, 3):
+            name = f"confirm-{best['name']}-s{seed}"
+            cfg = recipe(base, manifest["data"]["fit"], base["data"]["test"], best["prompts"],
+                         best["lr"], seed, CONFIRM_COMPLETIONS)
+            (plan / f"{name}.json").write_text(json.dumps(cfg, indent=2) + "\n")
+            confirm_cells.append(dict(name=name, arm=best["arm"], prompts=best["prompts"], lr=best["lr"], seed=seed))
     result = {"ranking": ranking, "winners": winners, "cells": confirm_cells}
     tmp = plan / "confirm.partial"
     tmp.write_text(json.dumps(result, indent=2) + "\n")
@@ -67,6 +91,8 @@ def run(plan, evidence, scratch, phase, name):
     cell = next(c for c in manifest["cells"] if c["name"] == name)
     path = plan / f"{name}.json"
     cfg = json.loads(path.read_text())
+    if cfg["training"].get("record_checkpoint_time") is not True:
+        raise ValueError(f"Missing checkpoint timing in {path}")
     steps = cfg["training"]["grpo"]["max_steps"]
     expected = cfg["data"]["test"]["rows"]
     run_dir = scratch / name
@@ -95,6 +121,8 @@ def run(plan, evidence, scratch, phase, name):
         if checkpoints:
             cmd.extend(["--resume", str(checkpoints[-1])])
         subprocess.run(cmd, check=True)
+    check_training_run(run_dir / "run.json", cfg, cell["arm"])
+    (out / "run.json").write_bytes((run_dir / "run.json").read_bytes())
     state = json.loads(final.read_text())
     train = [r for r in state["log_history"] if "grad_norm" in r]
     if [r["step"] for r in train] != list(range(1, steps + 1)):
