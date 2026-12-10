@@ -47,6 +47,7 @@ Base	Knights & Knaves / Input-Aware Muon	5.42
 50	Function calling / Published	77.27
 50	MATH 1.5B / AdamW	64.86
 50	MATH 1.5B / Input-Aware Muon	49.58
+50	Knights & Knaves / Input-Aware Muon	3.82
 Trained 500	MATH 1.5B / Published	64.0
 Trained 500	MATH 4B / Published	76.66
 Trained 500	Knights & Knaves / Published	19.88

@@ -1,4 +1,4 @@
-# Ordinary GRPO on 4B Knights and Knaves
+# GRPO and checkpoint extrapolation on 4B Knights and Knaves
 
 **Input-Aware Muon raised held-out exact-match accuracy from 5.42% to 14.86% on Qwen3-4B-Base after 500 GRPO updates.** On the same 498 logic puzzles it gained 61 correct answers and lost 14, a net gain of 47 (9.44 percentage points, paired 95% interval over puzzles 6.13–12.75). The benchmark grades a puzzle correct only when the complete role assignment matches the answer key and the response meets its formatting rules. Both models scored about 15% among the assignments the grader could parse. [Regraded checkpoints and score fingerprints](iam/ordinary-checkpoints.tsv)
 
@@ -23,3 +23,15 @@
 The 1× reconstruction had the highest observed accuracy among Baseten’s seven first-update multipliers, solving **34 of 498 puzzles (6.83%)**. The six larger multipliers (3× through 500×) solved 23–30. At 1× the model repaired 16 base errors and broke nine previously correct answers. Its gain over the base was 1.41 percentage points (paired 95% interval −0.56 to +3.37). The ordinary step-500 policy solved 74, a lead of 8.03 points over 1× (4.36 to 11.70). This sweep uses the first saved parameter difference with the replication’s FP16 delta convention. Each multiplier was scored on the same test puzzles, so the observed maximum is descriptive. [Scores, paired changes and intervals at all seven multipliers](iam/first-step-scales.tsv)
 
 ![Accuracy of seven first-step multipliers with the base and ordinary 500-update policy as references](iam/first-step-scales.svg)
+
+## Extrapolating the first 75 updates
+
+**All 11 fitted-trajectory checkpoints scored below the base model’s 27 correct answers.** The six 75-update scales solved 24, 21, 19, 19, 14 and 18 puzzles at multipliers of 0.15, 0.3, 0.5, 0.75, 1 and 1.5. The best of these solved one more puzzle than the actual step-75 policy. It gained 11 and lost 10 on the same questions, a difference of 0.20 percentage points (paired 95% interval −1.60 to +2.01). Across all 18 extrapolations, the highest observed score was the 1× first-step reconstruction at 34. Ordinary training solved 74. These maxima describe the tested settings on the same puzzles and training seed. [All 21 settings and comparisons](iam/full-grid.tsv)
+
+Baseten’s procedure fits a rank-one direction to each tensor’s first 75 updates, projects its coefficient to update 500, and scales that displacement from the base weights. Applied to the Input-Aware Muon trajectory, the unscaled projection solved **14 of 498 puzzles (2.81%)**. The actual step-75 checkpoint solved **23 (4.62%)**. On the same puzzles the projection gained six correct assignments and lost 15 relative to step 75. The number of complete, scorable assignments fell from 184 to 149. [Paired outcomes and checkpoint fingerprints](iam/full-grid.tsv)
+
+At half the projected displacement, Input-Aware Muon solved **19 puzzles (3.82%)**. Baseten reported **14.26%** at this multiplier in its own training run. There was already a substantial difference before extrapolation. The actual step-75 accuracies were **4.62%** here and **12.25%** in the published run. The matched Engram AdamW arm will measure the optimizer difference under our training and evaluation setup. [Baseten’s Table 6](https://labs.baseten.co/articles/the-unreasonable-efficiency-of-a-single-gradient-step)
+
+![Accuracy on 498 logic puzzles for ordinary checkpoints and six extrapolation scales, with Baseten’s published run for context](scale-comparison.svg)
+
+Each of the 10,458 saved answers was regraded from its generation using the pinned Logic-RL grader. The table includes format failures, complete assignments, exact matches, output lengths, paired gains and losses, and file fingerprints. For the six multipliers on the 75-update fit, the cached factors reproduced every byte of the independently reconstructed unscaled checkpoint across all three weight shards. This experiment measures offline extrapolation of saved policies. An online update sized from an activation ellipsoid requires its own experiment. [Regrading code](../../knights_knaves_grid.py) · [Checkpoint verification](iam/prefix-75-cache-verification.json) · [Figure data](scale-comparison.tsv)

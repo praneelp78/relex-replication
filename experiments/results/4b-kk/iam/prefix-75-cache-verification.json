@@ -1,0 +1,19 @@
+{
+  "prefix": 75,
+  "target_step": 500,
+  "scale": 1.0,
+  "tensors": 398,
+  "factor_seconds": 1819.827559561003,
+  "build_and_hash_seconds": 81.20409579202533,
+  "model_sha256": {
+    "model-00001-of-00003.safetensors": "0f2980c66a1a83b5ab82eee3eca47ad0b1776cbc9921b7cf6a2702c12ad89780",
+    "model-00002-of-00003.safetensors": "1715b6da212497ad4cdb3170d3e3a1e34affeeb56b2db1f887268ddba8c8f81a",
+    "model-00003-of-00003.safetensors": "0a3fff827be0bda96c9ccf7e8043b3c19a6152f1e7495942f5037ef9b6dedbec"
+  },
+  "original_model_sha256": {
+    "model-00001-of-00003.safetensors": "0f2980c66a1a83b5ab82eee3eca47ad0b1776cbc9921b7cf6a2702c12ad89780",
+    "model-00002-of-00003.safetensors": "1715b6da212497ad4cdb3170d3e3a1e34affeeb56b2db1f887268ddba8c8f81a",
+    "model-00003-of-00003.safetensors": "0a3fff827be0bda96c9ccf7e8043b3c19a6152f1e7495942f5037ef9b6dedbec"
+  },
+  "evaluation_sha256": "a3984899d5b31efa92cc97f1be6dc6e82be27a72b25652b8869f185151d3591b"
+}
