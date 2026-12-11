@@ -267,6 +267,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--iam-cpu-state", action="store_true", help="stage dense matrix state in host RAM")
     parser.add_argument("--disable-vllm-custom-all-reduce", action="store_true",
                         help="use NCCL for colocated vLLM tensor-parallel reductions")
+    parser.add_argument("--gradient-checkpointing", action="store_true",
+                        help="recompute policy activations during backward to reduce peak memory")
     parser.add_argument("--stop-after", type=int, help="end after this update with the original scheduler horizon")
     parser.add_argument("--extra-resume-step", type=int, action="append", default=[],
                         help="also write full recovery state at this step")
@@ -280,6 +282,9 @@ def main(argv: list[str] | None = None) -> None:
     from trl import GRPOConfig
 
     config = load_config(args.config, args.env)
+    if args.gradient_checkpointing:
+        config["training"]["grpo"]["gradient_checkpointing"] = True
+        config["training"]["grpo"]["gradient_checkpointing_kwargs"] = {"use_reentrant": False}
     iam = None
     if args.optimizer == "input-aware-muon":
         iam = {"damping": args.iam_damping, "refresh": args.iam_refresh}
