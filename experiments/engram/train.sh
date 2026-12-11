@@ -24,7 +24,10 @@ if [ ! -x "$root/env/bin/accelerate" ]; then
 fi
 export CUDA_HOME="$root/env/lib/python3.12/site-packages/nvidia/cu13"
 export PATH="$CUDA_HOME/bin:$PATH"
-options=()
+# Use host transport on Slinky. Direct GPU collectives can hang at the first
+# reduction, and colocated vLLM otherwise bypasses the NCCL transport settings.
+export NCCL_P2P_DISABLE=1 NCCL_IB_DISABLE=1
+options=(--disable-vllm-custom-all-reduce)
 config="configs/qwen3_$MODEL_SIZE.json"
 if [ "$MODEL_SIZE" = 1.5b ]; then
   config=configs/qwen25_math_1.5b.json
