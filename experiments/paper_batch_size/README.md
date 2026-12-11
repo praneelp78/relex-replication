@@ -55,6 +55,34 @@ Reproduce from the fork root with [the diagnostic script](lr_diagnostics.py) and
 python -m experiments.paper_batch_size.lr_diagnostics /shared/sky/praneel/relex-paper-bench-20261207/figure4 experiments/paper_batch_size/results/five-seed-lr
 ```
 
+## Second-moment memory across all seven batches and five seeds
+
+**The longer of two AdamW second-moment half-lives gave lower final validation loss in 34 of 35 matched pairs.** That covers all 70 full-length runs at the two central settings. Fixed β₂ = 0.96946 remembers about 22 updates, so its memory in tokens grows with the batch. The other recipe always remembers 3.16M tokens. The better recipe changed with batch size. The sole exception to the longer-memory pattern came at batch 256, where the half-lives were closest and seed 4 favored the shorter one by 0.00108 nats/token.
+
+Mean validation loss in nats per token over five seeds. Only the second-moment fields changed within a pair.
+
+| Sequences per update | Token half-life at fixed β₂ | Loss at fixed β₂ | Loss at 3.16M tokens | Longer memory wins |
+|---:|---:|---:|---:|---:|
+| 1 | 11,442 | 4.88275 | **3.70676** | 5/5 |
+| 4 | 45,769 | 4.34910 | **3.73100** | 5/5 |
+| 16 | 183,075 | 4.01907 | **3.75502** | 5/5 |
+| 64 | 732,300 | 3.82370 | **3.75733** | 5/5 |
+| 256 | 2,929,199 | 3.77093 | **3.76900** | 4/5 |
+| 1,024 | 11,716,795 | **3.94674** | 4.01978 | 5/5 |
+| 4,096 | 46,867,180 | **5.13251** | 5.28434 | 5/5 |
+
+**The training curves can agree across all five seeds and still give the wrong answer.** At batch 64 all five favored shorter memory through the first 24M tokens. All five favored longer memory in the window ending near 100M and every window thereafter. At batch 4,096 all five favored longer memory near 23M, shorter memory near 124M, then longer memory again from 323M through final validation. Each training point averages matched, token-weighted windows of roughly 25M tokens. Positive values mean lower loss with longer memory.
+
+![Training loss differences for batches 64 and 4,096. At batch 4,096 the mean difference changes sign twice.](results/five-seed-moment-memory/reversals.svg)
+
+At batch one, all five fixed-β₂ runs exceeded the loss of a uniform vocabulary predictor after warmup. Their last above-uniform windows ended between 410M and 440M tokens. All five eventually recovered below that threshold, yet their final loss averaged 1.176 nats/token higher than the longer-memory runs. A check for finite losses alone would miss this failure.
+
+The five seeds recur across batches. These counts describe two settings on one pretraining model. They do not establish an optimal half-life across the full sweep or an optimizer ranking in GRPO. The earlier four-seed and single-seed analyses below are subsets of these runs. [Matched validation losses](results/five-seed-moment-memory/paired-seeds.tsv) · [840 per-seed training windows](results/five-seed-moment-memory/training-windows.tsv) · [Means and win counts by window](results/five-seed-moment-memory/by-window.tsv)
+
+```sh
+python -m experiments.paper_batch_size.moment_diagnostics /shared/sky/praneel/relex-paper-bench-20261207/figure4 experiments/paper_batch_size/results/five-seed-moment-memory --all-seeds
+```
+
 ## Second-moment memory across four seeds
 
 At the 158-trial readout, we had both central second-moment configurations at four matched seeds and five batch sizes (40 full runs). Only AdamW’s second-moment decay differed within each pair. One configuration fixed β₂ at 0.96946. The other kept its half-life at 3.16M training tokens as batch size changed. At each of the five batch sizes, **all four seeds favored the longer of the two memories at terminal validation**. At batch 4 the 3.16M-token setting reduced loss by 0.615 nats/token on average. At batch 1,024 the fixed decay corresponded to an 11.72M-token half-life and reduced loss by 0.074 on average. At batch 256 the two memories were close (2.93M and 3.16M), and the mean loss difference was just 0.0027. These comparisons address the central pair of settings in this pretraining model. The full hyperparameter grid is still running. [Matched endpoints for 20 seed and batch combinations](results/four-seed-moment-memory/paired-seeds.tsv) · [Seed ranges](results/four-seed-moment-memory/by-batch.tsv)

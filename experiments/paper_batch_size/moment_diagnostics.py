@@ -6,8 +6,10 @@ import math
 import subprocess
 from collections import defaultdict
 from pathlib import Path
+from statistics import mean
 
 from experiments.paper_batch_size.calibrate import TRAIN_TOKENS, UPSTREAM_REVISION
+from experiments.paper_batch_size.readout import diagnostics
 
 
 def load(path):
@@ -46,45 +48,105 @@ def paired_curves(fixed, scaled, batch):
             for rows in buckets.values()]
 
 
-def compare(root, seed, output):
+def matched_pairs(root, seed):
     manifest = load(root / "manifest.json")
     if manifest["upstream"] != UPSTREAM_REVISION:
         raise ValueError("Unexpected upstream revision")
     pairs = defaultdict(dict)
     for trial in manifest["trials"]:
         if trial["axis"] in ("b2", "t2") and trial["index"] == 6 and trial["seed"] == seed:
-            pairs[trial["batch"]][trial["axis"]] = root / "trials" / trial["id"]
-    if len(pairs) != 7 or any(set(p) != {"b2", "t2"} for p in pairs.values()):
+            pair = pairs[trial["batch"]]
+            if trial["axis"] in pair:
+                raise ValueError(f"Duplicate central setting for {trial['id']}")
+            pair[trial["axis"]] = trial
+    if set(pairs) != {1, 4, 16, 64, 256, 1024, 4096} or any(set(p) != {"b2", "t2"} for p in pairs.values()):
         raise ValueError("Missing central settings in the Figure 4 manifest")
 
-    summary, curves, single_sequence = [], [], []
     for batch, pair in sorted(pairs.items()):
-        fixed, scaled = pair["b2"], pair["t2"]
+        fixed, scaled = (root / "trials" / pair[axis]["id"] for axis in ("b2", "t2"))
         if not all((p / "result.json").exists() for p in (fixed, scaled)):
             continue
         beta, half_life = (load(p / "config.json") for p in (fixed, scaled))
         changed = {key for key in beta.keys() | half_life.keys() if beta.get(key) != half_life.get(key)}
-        if changed - {"opt.b2", "opt.t2"}:
+        if changed != {"opt.b2", "opt.t2"}:
             raise ValueError(f"Additional configuration differences at batch size {batch}")
         if (beta["opt.b2"], half_life["opt.t2"], beta["seed"], beta["opt.batch_size"]) != (0.96946, 3162278, seed, batch):
             raise ValueError(f"Unexpected pair at batch size {batch}")
         steps = TRAIN_TOKENS // (batch * beta["model.T"])
         results = [load(p / "result.json") for p in (fixed, scaled)]
-        for result in results:
+        for axis, folder, result in zip(("b2", "t2"), (fixed, scaled), results, strict=True):
             if result["upstream"] != UPSTREAM_REVISION or result["steps"] != steps:
                 raise ValueError(f"Incomplete or mismatched final evaluation at batch {batch}")
             loss = result["eval_loss"]
             if result["status"] != ("diverged" if loss is None else "complete") or (loss is not None and not math.isfinite(loss)):
                 raise ValueError(f"Invalid terminal result at batch {batch}")
+            flags = diagnostics(folder, pair[axis], result)
+            if loss is not None and flags["nonfinite_training"]:
+                raise ValueError(f"Nonfinite logged training loss in {folder}")
         left, right = (r["eval_loss"] for r in results)
         gap = None if left is None or right is None else left - right
-        summary.append(dict(seed=seed, batch=batch, steps=steps, fixed_beta2=beta["opt.b2"],
-                            implied_half_life_tokens=beta["opt.t2"], fixed_half_life_tokens=half_life["opt.t2"],
-                            implied_beta2=half_life["opt.b2"], fixed_beta2_status=results[0]["status"],
-                            fixed_half_life_status=results[1]["status"], fixed_beta2_eval_loss=left,
-                            fixed_half_life_eval_loss=right, excess_eval_loss=gap))
-        if gap is not None:
-            fixed_log, scaled_log = fixed / "history.jsonl", scaled / "history.jsonl"
+        row = dict(seed=seed, batch=batch, steps=steps, fixed_beta2=beta["opt.b2"],
+                   implied_half_life_tokens=beta["opt.t2"], fixed_half_life_tokens=half_life["opt.t2"],
+                   implied_beta2=half_life["opt.b2"], fixed_beta2_status=results[0]["status"],
+                   fixed_half_life_status=results[1]["status"], fixed_beta2_eval_loss=left,
+                   fixed_half_life_eval_loss=right, excess_eval_loss=gap)
+        yield row, fixed / "history.jsonl", scaled / "history.jsonl"
+
+
+def compare_seeds(root, output):
+    endpoints, traces = [], []
+    by_window = defaultdict(list)
+    for seed in range(5):
+        for pair, fixed, scaled in matched_pairs(root, seed):
+            batch = pair["batch"]
+            if pair["excess_eval_loss"] is None:
+                raise ValueError(f"Missing finite validation loss at batch {batch}, seed {seed}")
+            # The longer memory switches from the token-based recipe to fixed beta2 at batch 1024.
+            direction = 1 if pair["implied_half_life_tokens"] < pair["fixed_half_life_tokens"] else -1
+            gain = direction * pair["excess_eval_loss"]
+            curve = paired_curves(fixed, scaled, batch)
+            if len(curve) != 24:
+                raise ValueError(f"Expected 24 training windows at batch {batch}, seed {seed}")
+            for i, point in enumerate(curve, 1):
+                delta = direction * point["excess_training_loss"]
+                traces.append(dict(batch=batch, seed=seed, window=i, end_tokens=point["end_tokens"],
+                                   logged_tokens=point["logged_tokens"], short_minus_long_train=delta))
+                by_window[batch, point["end_tokens"]].append(delta)
+            # Save the last log window above a uniform vocabulary predictor, including recovered runs.
+            uniform = math.log(load(fixed.parent / "config.json")["model.V"])
+            last_spike = max((end for end, loss in windows(fixed) if loss > uniform), default=None)
+            endpoints.append(dict(**pair, fixed_beta2_last_above_uniform_tokens=last_spike,
+                                  short_minus_long_validation=gain))
+    if len(endpoints) != 35:
+        raise ValueError(f"Expected 35 completed pairs, found {len(endpoints)}")
+    averages = []
+    for (batch, end), losses in sorted(by_window.items()):
+        if len(losses) != 5:
+            raise ValueError(f"Misaligned seeds at batch {batch}, token {end}")
+        averages.append(dict(batch=batch, end_millions=end / 1e6,
+                             mean_short_minus_long=mean(losses), longer_wins=sum(x > 0 for x in losses)))
+    output.mkdir(exist_ok=True, parents=True)
+    write_table(output / "paired-seeds.tsv", endpoints)
+    write_table(output / "training-windows.tsv", traces)
+    write_table(output / "by-window.tsv", averages)
+    # At these two batch sizes all five seeds reverse their ranking during training.
+    selected = [dict(row, batch=f"Batch {row['batch']:,}") for row in averages if row["batch"] in (64, 4096)]
+    write_table(output / "reversals.tsv", selected)
+    subprocess.run(["kuva", "line", str(output / "reversals.tsv"), "--x", "end_millions",
+                    "--y", "mean_short_minus_long", "--color-by", "batch", "--legend",
+                    "--palette", "tol-bright", "--stroke-width", "3", "--x-min", "0", "--x-max", "600",
+                    "--x-label", "Training tokens (millions)", "--y-label", "Loss difference (nats/token)",
+                    "--title", "When does longer second-moment memory lower training loss?",
+                    "--subtitle", "Short minus long memory, averaged across five seeds. Positive values favor longer memory.",
+                    "--width", "870", "--height", "390", "-o", str(output / "reversals.svg")], check=True)
+
+
+def compare(root, seed, output):
+    summary, curves, single_sequence = [], [], []
+    for pair, fixed_log, scaled_log in matched_pairs(root, seed):
+        batch = pair["batch"]
+        summary.append(pair)
+        if pair["excess_eval_loss"] is not None:
             differences = paired_curves(fixed_log, scaled_log, batch)
             if batch == 1:
                 # The batch-one spike needs its own scale. Retain the original logging resolution.
@@ -129,6 +191,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--seed", type=int, default=0)
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--seed", type=int, default=0)
+    group.add_argument("--all-seeds", action="store_true")
     args = parser.parse_args()
-    compare(args.root, args.seed, args.output)
+    if args.all_seeds:
+        compare_seeds(args.root, args.output)
+    else:
+        compare(args.root, args.seed, args.output)
