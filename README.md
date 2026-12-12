@@ -278,6 +278,14 @@ scratch for 4B and 8B trajectories. Launch from this repository root, for exampl
 Use the same environment, GPU count and recipe for a matched AdamW run. The
 function-calling run requires access to the pinned Salesforce xLAM data.
 
+For 8B AdamW on Engram, the two BF16 moments alone require 30.51 GiB per
+replica. The launcher uses `--adamw-cpu-state` to keep them in host RAM
+between updates. After gradient clipping, PyTorch AdamW updates one parameter
+tensor at a time on CUDA. Before training, `python -m experiments.engram.check_adamw`
+checks exact agreement with a small GPU-resident AdamW run, including the
+weights, both moments and step counts after a restart. Training time includes
+the host transfers for each optimizer.
+
 The large Engram recipe evaluates all variants after training and splits them over
 the allocated GPUs at the recipe's evaluation tensor parallelism. After scoring,
 it losslessly compacts the intermediate BF16 shards relative to step 1, checking a

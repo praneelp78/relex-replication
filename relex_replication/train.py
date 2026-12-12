@@ -25,6 +25,7 @@ from torch.utils.data import Sampler
 
 from .data import DEFAULT_CONFIG, ENV_NAMES, completion_cap, load_config
 from .envs import get_env
+from .host_adamw import HostStateAdamW
 from .input_aware_muon import InputAwareMuon
 
 
@@ -161,7 +162,7 @@ def install_completion_caps(trainer, requested: int, context: int, prompt_limit:
 
 def build_trainer_class(snapshot_steps: set[int], trajectory: Path, data: Mapping, iam: dict | None = None,
                         stop_after: int | None = None, extra_resume_steps: frozenset[int] = frozenset(),
-                        record_checkpoint_time: bool = False):
+                        record_checkpoint_time: bool = False, adamw_cpu_state: bool = False):
     from transformers import TrainerCallback
     from trl import GRPOTrainer
 
@@ -174,6 +175,9 @@ def build_trainer_class(snapshot_steps: set[int], trajectory: Path, data: Mappin
 
         def create_optimizer(self, model=None):
             if iam is None:
+                if adamw_cpu_state and self.optimizer is None:
+                    self.optimizer = HostStateAdamW(super().create_optimizer(model))
+                    return self.optimizer
                 return super().create_optimizer(model)
             if self.optimizer is None:
                 opt_model = self.model if model is None else model
@@ -193,7 +197,7 @@ def build_trainer_class(snapshot_steps: set[int], trajectory: Path, data: Mappin
                 return super().compute_loss(model, inputs, *args, **kwargs)
 
         def _load_optimizer_and_scheduler(self, checkpoint):
-            if checkpoint is None or iam is None:
+            if checkpoint is None or (iam is None and not adamw_cpu_state):
                 return super()._load_optimizer_and_scheduler(checkpoint)
             # Page each matrix into its optimizer destination, avoiding an additional
             # full GPU checkpoint allocation in both resident and offloaded runs.
@@ -265,6 +269,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--iam-damping", type=float, default=1e-3)
     parser.add_argument("--iam-refresh", type=int, default=16)
     parser.add_argument("--iam-cpu-state", action="store_true", help="stage dense matrix state in host RAM")
+    parser.add_argument("--adamw-cpu-state", action="store_true", help="stage AdamW moments in host RAM")
     parser.add_argument("--disable-vllm-custom-all-reduce", action="store_true",
                         help="use NCCL for colocated vLLM tensor-parallel reductions")
     parser.add_argument("--gradient-checkpointing", action="store_true",
@@ -282,6 +287,10 @@ def main(argv: list[str] | None = None) -> None:
     from trl import GRPOConfig
 
     config = load_config(args.config, args.env)
+    if args.adamw_cpu_state:
+        if args.optimizer != "adamw" or config["training"]["grpo"]["optim"] != "adamw_torch":
+            parser.error("--adamw-cpu-state requires the PyTorch AdamW baseline")
+        config["training"]["adamw_cpu_state"] = True
     if args.gradient_checkpointing:
         config["training"]["grpo"]["gradient_checkpointing"] = True
         config["training"]["grpo"]["gradient_checkpointing_kwargs"] = {"use_reentrant": False}
@@ -324,7 +333,8 @@ def main(argv: list[str] | None = None) -> None:
     )
     trainer_class, callback_class = build_trainer_class(
         parse_steps(training["snapshot_steps"]), args.output / "trajectory", data, iam, args.stop_after,
-        frozenset(args.extra_resume_step), record_checkpoint_time=training.get("record_checkpoint_time", False))
+        frozenset(args.extra_resume_step), record_checkpoint_time=training.get("record_checkpoint_time", False),
+        adamw_cpu_state=args.adamw_cpu_state)
     with without_fused_allreduce_rms(disable_custom_all_reduce=args.disable_vllm_custom_all_reduce):
         trainer = trainer_class(
             model=str(base_path),
