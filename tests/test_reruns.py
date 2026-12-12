@@ -66,6 +66,8 @@ def test_evaluation_resume_rejects_changed_model_or_recipe(run, tmp_path):
     config = data.load_config()
     evaluate.prepare_output(config, "math", str(model), None, output)
     evaluate.prepare_output(config, "math", str(model), None, output)
+    with pytest.raises(ValueError, match="different weights or settings"):
+        evaluate.prepare_output(config, "math", str(model), None, output, disable_custom_all_reduce=True)
     altered = copy.deepcopy(config)
     altered["evaluation"]["max_output_tokens"] -= 1
     with pytest.raises(ValueError, match="different weights or settings"):
@@ -182,7 +184,8 @@ def test_rollout_caps_preserve_sampling_and_cover_long_prompts():
     assert calls[0][0] == prompts
 
 
-def test_generation_resumes_only_matching_batches(tmp_path, monkeypatch):
+@pytest.mark.parametrize("disable_custom", [False, True])
+def test_generation_resumes_only_matching_batches(tmp_path, monkeypatch, disable_custom):
     import sys
     from types import SimpleNamespace
 
@@ -198,7 +201,7 @@ def test_generation_resumes_only_matching_batches(tmp_path, monkeypatch):
 
     class LLM:
         def __init__(self, **kwargs):
-            pass
+            assert kwargs.get("disable_custom_all_reduce", False) is disable_custom
 
         def get_tokenizer(self):
             return SimpleNamespace(encode=lambda text, **kwargs: [7] * len(text))
@@ -212,7 +215,9 @@ def test_generation_resumes_only_matching_batches(tmp_path, monkeypatch):
     monkeypatch.setattr(evaluate, "get_env", lambda *args: Environment())
     config = data.load_config()
     config["evaluation"]["batch_size"] = 2
-    evaluate.generate(config, "math", "unused", None, tmp_path)
+    original = copy.deepcopy(config)
+    evaluate.generate(config, "math", "unused", None, tmp_path, disable_custom_all_reduce=disable_custom)
+    assert config == original
     assert calls == [[{"prompt_token_ids": [7]}, {"prompt_token_ids": [7, 7]}], [{"prompt_token_ids": [7, 7, 7]}]]
     assert data.read_jsonl(tmp_path / "batch_0.jsonl")[0]["response"] == "answer\u2028with separator"
     evaluate.generate(config, "math", "unused", None, tmp_path)
@@ -220,3 +225,23 @@ def test_generation_resumes_only_matching_batches(tmp_path, monkeypatch):
     evaluate.write_jsonl(tmp_path / "batch_0.jsonl", [{"question_id": 999}])
     with pytest.raises(ValueError, match="planned questions"):
         evaluate.generate(config, "math", "unused", None, tmp_path)
+
+
+def test_engram_grid_preserves_tp_and_disables_direct_reductions(tmp_path, monkeypatch):
+    import sys
+
+    from experiments.engram import evaluate as grid
+
+    calls = []
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "0,1,2,3")
+    monkeypatch.setattr(sys, "argv", ["grid", "--size", "8b", "--env", "kk", "--run", str(tmp_path),
+                                      "--output", str(tmp_path / "eval")])
+    monkeypatch.setattr(grid.subprocess, "run", lambda cmd, *, check, env: calls.append((cmd, env)))
+    grid.main()
+    assert len(calls) == 3
+    assert calls[0][0][-2:] == ["--only", "base"]
+    assert {env["CUDA_VISIBLE_DEVICES"] for _, env in calls} == {"0,1", "2,3"}
+    for cmd, env in calls:
+        assert "--disable-vllm-custom-all-reduce" in cmd
+        assert env["NCCL_P2P_DISABLE"] == env["NCCL_IB_DISABLE"] == "1"
+        assert set(Path(env["NCCL_CONF_FILE"]).read_text().splitlines()) == {"NCCL_P2P_DISABLE=1", "NCCL_IB_DISABLE=1"}

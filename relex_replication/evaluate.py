@@ -21,7 +21,8 @@ from .data import DEFAULT_CONFIG, ENV_NAMES, completion_cap, load_config, read_j
 from .envs import get_env
 
 
-def prepare_output(config: dict, env_name: str, model: str, revision: str | None, output: Path) -> None:
+def prepare_output(config: dict, env_name: str, model: str, revision: str | None, output: Path,
+                   *, disable_custom_all_reduce: bool = False) -> None:
     """Bind resumable batches to their weights and resolved recipe."""
     local = Path(model)
     if local.is_dir():
@@ -34,6 +35,8 @@ def prepare_output(config: dict, env_name: str, model: str, revision: str | None
             raise ValueError("Hub evaluation needs --revision with an immutable commit")
         identity = {"repo_id": model, "revision": revision}
     manifest = {"config": config, "env": env_name, "model": identity}
+    if disable_custom_all_reduce:
+        manifest["disable_custom_all_reduce"] = True
     path = output / "evaluation.json"
     if path.exists():
         if json.loads(path.read_text()) != manifest:
@@ -56,7 +59,8 @@ def batches(env, questions: list[dict], batch_size: int) -> list[list[dict]]:
             for start in range(0, len(group), batch_size)]
 
 
-def generate(config: dict, env_name: str, model: str, revision: str | None, output: Path) -> None:
+def generate(config: dict, env_name: str, model: str, revision: str | None, output: Path,
+             *, disable_custom_all_reduce: bool = False) -> None:
     """Generate one greedy response per question in fixed batches, resuming per batch."""
     from vllm import LLM, SamplingParams
 
@@ -76,6 +80,9 @@ def generate(config: dict, env_name: str, model: str, revision: str | None, outp
     context = evaluation["context_tokens"]
     prompt_limit = evaluation.get("max_prompt_tokens", config["data"]["max_prompt_tokens"])
     # Every arm uses the pinned base tokenizer so prompt token IDs are identical.
+    engine_options = dict(evaluation["vllm"])
+    if disable_custom_all_reduce:
+        engine_options["disable_custom_all_reduce"] = True
     llm = LLM(
         model=model,
         revision=revision,
@@ -85,7 +92,7 @@ def generate(config: dict, env_name: str, model: str, revision: str | None, outp
         trust_remote_code=False,
         seed=evaluation["seed"],
         max_model_len=context,
-        **evaluation["vllm"],
+        **engine_options,
     )
     tokenizer = llm.get_tokenizer()
     for index, batch in pending:
@@ -151,11 +158,14 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--env", choices=ENV_NAMES, default="math")
+    parser.add_argument("--disable-vllm-custom-all-reduce", action="store_true",
+                        help="Use NCCL instead of vLLM's custom tensor-parallel reduction")
     args = parser.parse_args(argv)
     config = load_config(args.config, args.env)
-    prepare_output(config, args.env, args.model, args.revision, args.output)
+    transport = {"disable_custom_all_reduce": args.disable_vllm_custom_all_reduce}
+    prepare_output(config, args.env, args.model, args.revision, args.output, **transport)
     child = multiprocessing.get_context("spawn").Process(
-        target=generate, args=(config, args.env, args.model, args.revision, args.output))
+        target=generate, args=(config, args.env, args.model, args.revision, args.output), kwargs=transport)
     child.start()
     child.join()
     if child.exitcode != 0:

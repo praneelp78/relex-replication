@@ -51,6 +51,7 @@ def main():
     parser.add_argument("--run", type=Path, required=True)
     parser.add_argument("--size", choices=["1.5b", "4b", "8b"], required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--disable-vllm-custom-all-reduce", action="store_true")
     parser.add_argument("--only", nargs="+", help="evaluate a subset, e.g. base raw-500 alpha-1000")
     args = parser.parse_args()
     manifest = json.loads((args.run / "run.json").read_text())
@@ -80,6 +81,8 @@ def main():
         else:
             model = saved if name == "released" else args.run / saved
         extra = ["--revision", "458878c19dd5abbdbf89de91f7267ad249fca00a"] if name == "released" else []
+        if args.disable_vllm_custom_all_reduce:
+            extra.append("--disable-vllm-custom-all-reduce")
         run("evaluate", "--model", model, "--env", env, "--config", config, "--output", out, *extra)
         if name != "base" and (args.output / "base/summary.json").exists():
             run("analyze", "--base", args.output / "base", "--target", out, "--json", out / "repairs.json")

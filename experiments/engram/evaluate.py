@@ -30,12 +30,19 @@ def main():
         raise ValueError(f"evaluation requires {tp} GPUs")
     groups = [devices[i:i + tp] for i in range(0, len(devices) - tp + 1, tp)]
     command = [sys.executable, "-m", "experiments.evaluate_grid", "--run", str(args.run), "--size", args.size,
-               "--output", str(args.output), "--only"]
+               "--output", str(args.output)]
+    if tp > 1:
+        command.append("--disable-vllm-custom-all-reduce")
 
     def evaluate(devices, names):
         if names:
             env = {**os.environ, "CUDA_VISIBLE_DEVICES": ",".join(devices)}
-            subprocess.run([*command, *names], check=True, env=env)
+            if tp > 1:
+                # The spawned engine on Slinky lost NCCL_P2P_DISABLE. Supply the same
+                # transport settings through NCCL's config file as well.
+                env.update(NCCL_P2P_DISABLE="1", NCCL_IB_DISABLE="1",
+                           NCCL_CONF_FILE=str(Path(__file__).resolve().with_name("nccl.conf")))
+            subprocess.run([*command, "--only", *names], check=True, env=env)
 
     # A complete shared base is needed by every paired repair analysis.
     if not (args.output / "base/summary.json").exists():
