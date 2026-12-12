@@ -1,0 +1,47 @@
+{
+  "step": 500,
+  "model_tensors": 399,
+  "model_elements": 8190735360,
+  "nonfinite_model_elements": 0,
+  "changed_model_elements": 2824126225,
+  "relative_weight_displacement": 0.015089332217126251,
+  "optimizer_tensor_counts": {
+    "step": 147,
+    "exp_avg": 147,
+    "exp_avg_sq": 147,
+    "master": 252,
+    "factor": 252
+  },
+  "optimizer_elements": {
+    "step": 147,
+    "exp_avg": 1244967936,
+    "exp_avg_sq": 1244967936,
+    "master": 6945767424,
+    "factor": 9059696640
+  },
+  "nonfinite_optimizer_elements": {
+    "step": 0,
+    "exp_avg": 0,
+    "exp_avg_sq": 0,
+    "master": 0,
+    "factor": 0
+  },
+  "minimum_factor_diagonal": 0.0003735429490916431,
+  "invalid_factor_diagonals": 0,
+  "nonfinite_training_metrics": [],
+  "model_sha256_by_file": {
+    "resume/checkpoint-500/model.safetensors": "b644ac72e5194c956154ed16bbb1880624b3313d6d56cd5ee232b759c1184a0f",
+    "trajectory/global_step_500/model.safetensors": "b644ac72e5194c956154ed16bbb1880624b3313d6d56cd5ee232b759c1184a0f"
+  },
+  "source_sha256": {
+    "job3-run.json": "25a8ad4c19111c5e22d36ab23da33d783e50f17f6a8919d7ea004e51dab53860",
+    "trainer-state-40.json": "1c887de176d6a6a02d614a49c29b478a78c49bb94ecde7e02d93cd556ea73e9e",
+    "trainer-state-500.json": "b074d4e0bcaa788053ebc2428eab20562906f999c84ded00911a5dba1e80ecd5",
+    "job3-sky.log": "b5ad1235f435b421737200210db333f3a752cd238ce94e387250c4d740e8de67",
+    "job4-sky-live.log": "d0de5b4f10400ea223198a70b4b39d33b8ecde418c3df02d0bed063476c38a55",
+    "iam-500.json": "46e81a4d7c61e13779222d5b4a4c3cf002c1edd4151f5ae8dbdbeb77eca809e9",
+    "accepted-prefix-55.tsv": "53caefc3917980c64d5898fe7d40c013b3ec0b30178eb4e850534cd5e77175bc",
+    "milestone-500-model.sha256": "bfeb1b4e2f09000525890d84e19b150656e24b69d35561891eb885d82e097917",
+    "milestones/global_step_500/SHA256SUMS": "e0c5f9635e00a8e1f24b90b2a70e5610d51a159fe08003dcb371c731d642130b"
+  }
+}

@@ -4,6 +4,17 @@ import pytest
 
 from experiments.knights_knaves_costs import account, blocks
 from experiments.knights_knaves_refresh import compare
+from experiments.knights_knaves_training_accuracy import compatible_assignments, summarize
+
+
+def test_scorable_and_correct_counts_can_move_in_opposite_directions():
+    # Both reward histograms have the same first two moments.
+    for rewards in ([-3] * 14 + [-0.5] * 96, [-1] * 105 + [3] * 5):
+        pairs = compatible_assignments(len(rewards), statistics.mean(rewards), statistics.stdev(rewards))
+        assert pairs == [(0, 96), (5, 5)]
+        row = summarize("example", [(1, 110, pairs), (2, 4, [(1, 3)])])
+        assert (row["correct_min"], row["correct_max"]) == (1, 6)
+        assert (row["scorable_min"], row["scorable_max"]) == (8, 99)
 
 
 def metrics(step, rewards):
