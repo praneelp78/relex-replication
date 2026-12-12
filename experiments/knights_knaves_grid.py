@@ -1,14 +1,14 @@
-"""Regrade the complete 4B Knights and Knaves grid and compare checkpoints on identical puzzles."""
+"""Regrade the Knights and Knaves grid and compare checkpoints on identical puzzles."""
 import argparse
 import json
 import math
 from pathlib import Path
 
 from experiments.evaluate_grid import variants
-from experiments.knights_knaves_outcomes import write_table
+from experiments.knights_knaves_outcomes import ordinary_checkpoints, write_table
 from experiments.paired_results import records
 from relex_replication.analyze import compare, load
-from relex_replication.data import load_config, sha256_file
+from relex_replication.data import CONFIGS, load_config, sha256_file
 from relex_replication.envs import KnightsKnaves
 
 
@@ -22,11 +22,12 @@ def paired_counts(scores, reference):
                 paired_95_lo=100 * (delta - 1.96 * se), paired_95_hi=100 * (delta + 1.96 * se))
 
 
-def summarize(root):
-    config = load_config(Path(__file__).resolve().parents[1] / 'configs/qwen3_4b.json', 'kk')
+def summarize(root, size='4b'):
+    config = load_config(CONFIGS / f'qwen3_{size}.json', 'kk')
     env = KnightsKnaves()
     gold = {row['question_id']: row for row in env.test_rows(config)}
-    names = [name for name, _, _ in variants('4b', 'kk')]
+    names = [name for name, _, _ in variants(size, 'kk')]
+    references = ordinary_checkpoints(size)
     all_scores = {name: records(root / name / 'scores.jsonl') for name in names}
     base = load(root / 'base')
     # Logic-RL assigns -0.5 to a complete, incorrect role assignment and +3 to an exact match.
@@ -67,7 +68,7 @@ def summarize(root):
                    correct_on_base_parseable=on_parsed, correct_on_base_unparseable=correct - on_parsed,
                    mean_held_out_reward=sum(s['reward'] for s in scores.values()) / n,
                    cap_hit_pct=100 * cap_rate, mean_output_tokens=mean_tokens)
-        for ref in ('base', 'raw-75', 'raw-500'):
+        for ref in references:
             row.update({f'{ref}_{field}': v for field, v in paired_counts(scores, all_scores[ref]).items()})
         for file in ('scores.jsonl', 'generations.jsonl', 'evaluation.json'):
             row[f'{Path(file).stem}_sha256'] = sha256_file(folder / file)
@@ -79,5 +80,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('eval_dir', type=Path)
     parser.add_argument('output_tsv', type=Path)
+    parser.add_argument('--size', choices=('4b', '8b'), default='4b')
     args = parser.parse_args()
-    write_table(args.output_tsv, summarize(args.eval_dir))
+    write_table(args.output_tsv, summarize(args.eval_dir, args.size))

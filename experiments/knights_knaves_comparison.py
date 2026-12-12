@@ -1,13 +1,15 @@
 """Compare two regraded runs by whether both policies supplied a complete role assignment."""
 import argparse
 import csv
+from functools import cache
 import math
 from pathlib import Path
 import statistics
 import subprocess
 
+from experiments.evaluate_grid import variants
 from experiments.knights_knaves_grid import paired_counts
-from experiments.knights_knaves_outcomes import write_table
+from experiments.knights_knaves_outcomes import ordinary_checkpoints, write_table
 from experiments.paired_results import records
 from relex_replication.data import sha256_file
 
@@ -17,7 +19,7 @@ def outcomes(path):
         rows = list(csv.DictReader(f, delimiter='\t'))
     items = {row['question_id']: row for row in rows}
     if len(items) != len(rows) or len(items) != 498:
-        raise ValueError(f'Expected 498 distinct 4B puzzles in {path}')
+        raise ValueError(f'Expected 498 distinct puzzles in {path}')
     return items
 
 
@@ -32,8 +34,8 @@ def scores(items, tag):
     return result
 
 
-def scale_gains(root, evaluations):
-    """Pair each projection with its own step 75 before comparing the two effects."""
+def scale_gains(root, evaluations, size='4b'):
+    """Compare scale changes against the fitted prefix and horizon changes against actual training."""
     arms = ('iam', 'adamw')
     digests = {}
     for arm in arms:
@@ -41,23 +43,24 @@ def scale_gains(root, evaluations):
             for row in csv.DictReader(stream, delimiter='\t'):
                 digests[arm, row['setting']] = row['scores_sha256']
 
+    @cache
     def checked(arm, tag):
         path = evaluations / arm / tag / 'scores.jsonl'
         if sha256_file(path) != digests[arm, tag]:
             raise ValueError(f'Scores differ from the regraded grid at {path}')
         return records(path)
 
-    base = {arm: checked(arm, 'raw-75') for arm in arms}
-    keys = base['iam'].keys()
-    results = []
-    for scale in ('0.15', '0.3', '0.5', '0.75', '1', '1.5'):
-        tag = 'prefix-75' if scale == '1' else 'scale-' + scale
+    # The unit-scale projection to step 500 is already part of each evaluation grid.
+    reference, unit = {'4b': ('raw-75', 'prefix-75'), '8b': ('raw-55', 'horizon-500')}[size]
+    keys = checked('iam', reference).keys()
+
+    def gain(before_tag, after_tag, **setting):
         changes = {}
-        row = dict(scale=scale, puzzles=len(keys))
+        row = dict(**setting, puzzles=len(keys))
         for arm in arms:
-            before, after = base[arm], checked(arm, tag)
+            before, after = checked(arm, before_tag), checked(arm, after_tag)
             if len(keys) != 498 or before.keys() != keys or after.keys() != keys:
-                raise ValueError(f'Unmatched puzzles for {arm}/{tag}')
+                raise ValueError(f'Unmatched puzzles for {arm}/{before_tag} and {after_tag}')
             changes[arm] = {k: int(after[k]['correct']) - int(before[k]['correct']) for k in keys}
             common = [k for k in keys if before[k]['reward'] in (-0.5, 3) and after[k]['reward'] in (-0.5, 3)]
             row[arm + '_net'] = sum(changes[arm].values())
@@ -68,16 +71,25 @@ def scale_gains(root, evaluations):
         diff = 100 * statistics.mean(deltas)
         half = 1.96 * 100 * statistics.stdev(deltas) / math.sqrt(len(keys))
         row.update(adamw_minus_iam_gain_pp=diff, paired_95_lo=diff - half, paired_95_hi=diff + half)
-        results.append(row)
+        return row
+
+    names = [name for name, _, _ in variants(size, 'kk')]
+    scales = {name.removeprefix('scale-'): name for name in names if name.startswith('scale-')}
+    scales['1'] = unit
+    results = [gain(reference, scales[scale], scale=scale) for scale in sorted(scales, key=float)]
+    horizons = [name.removeprefix('horizon-') for name in names if name.startswith('horizon-')]
+    matched = [gain(f'raw-{step}', f'horizon-{step}', horizon=step) for step in horizons]
     write_table(root / 'scale-gains.tsv', results)
+    if matched:
+        write_table(root / 'horizon-gains.tsv', matched)
 
 
-def compare(root):
+def compare(root, size='4b'):
     iam, adam = (outcomes(root / arm / 'puzzle-outcomes.tsv') for arm in ('iam', 'adamw'))
     if iam.keys() != adam.keys() or any(iam[k]['gold_roles'] != adam[k]['gold_roles'] for k in iam):
         raise ValueError('Runs have different puzzles or answer keys')
     rows, components = [], []
-    for tag in ('base', 'raw-75', 'raw-500'):
+    for tag in ordinary_checkpoints(size):
         left, right = scores(iam, tag), scores(adam, tag)
         both = {k for k in iam if left[k]['parsed'] and right[k]['parsed']}
         one = {k for k in iam if left[k]['parsed'] != right[k]['parsed']}
@@ -102,7 +114,7 @@ def compare(root):
     write_table(path, components)
     subprocess.run([
         'kuva', 'bar', str(path), '--label-col', 'GRPO checkpoint', '--y', 'Only one scorable,Both scorable',
-        '--title', 'Where did AdamW gain correct answers?',
+        '--title', 'Where did AdamW gain correct answers?' if size == '4b' else 'Difference in puzzles solved by checkpoint',
         '--subtitle', 'AdamW minus Input-Aware Muon on 498 logic puzzles, grouped by answer completeness',
         '--y-label', 'Net additional puzzles solved', '--palette', 'wong', '--bar-width', '0.65',
         '--width', '850', '--height', '395', '--na-strategy', 'error', '-o', str(root / 'gap-components.svg')
@@ -113,7 +125,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('results', type=Path)
     parser.add_argument('--evaluations', type=Path, help='Directory containing iam/ and adamw/ evaluation files')
+    parser.add_argument('--size', choices=('4b', '8b'), default='4b')
     args = parser.parse_args()
-    compare(args.results)
+    compare(args.results, args.size)
     if args.evaluations:
-        scale_gains(args.results, args.evaluations)
+        scale_gains(args.results, args.evaluations, args.size)

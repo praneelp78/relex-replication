@@ -8,10 +8,15 @@ from pathlib import Path
 
 import numpy as np
 
+from experiments.evaluate_grid import variants
 from experiments.paired_results import records
 from relex_replication._vendor.logic_rl import kk
-from relex_replication.data import load_config, sha256_file
+from relex_replication.data import CONFIGS, load_config, sha256_file
 from relex_replication.envs import KK_PREFIX, KnightsKnaves, quietly
+
+
+def ordinary_checkpoints(size):
+    return [name for name, _, _ in variants(size, 'kk') if name == 'base' or name.startswith('raw-')]
 
 
 def write_table(path, rows):
@@ -50,15 +55,15 @@ def shuffled_roles(items, tag):
     return dict(shuffled_expected_correct=expected, shuffled_95_low=int(lo), shuffled_95_high=int(hi))
 
 
-def analyze(root, output):
+def analyze(root, output, size='4b'):
     env = KnightsKnaves()
-    config = load_config(Path(__file__).resolve().parents[1] / 'configs/qwen3_4b.json', 'kk')
+    config = load_config(CONFIGS / f'qwen3_{size}.json', 'kk')
     puzzles = {r['question_id']: r for r in env.test_rows(config)}
     order = {qid: positions(r) for qid, r in puzzles.items()}
     items = {qid: dict(question_id=qid, people=len(names), gold_roles=gold)
              for qid, (names, gold) in order.items()}
     summary, cohorts = [], []
-    for tag in ('base', 'raw-75', 'raw-500'):
+    for tag in ordinary_checkpoints(size):
         folder = root / tag
         scores, gens = (records(folder / f) for f in ('scores.jsonl', 'generations.jsonl'))
         evaluation = json.loads((folder / 'evaluation.json').read_text())
@@ -117,5 +122,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('eval_dir', type=Path)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--size', choices=('4b', '8b'), default='4b')
     args = parser.parse_args()
-    analyze(args.eval_dir, args.output)
+    analyze(args.eval_dir, args.output, args.size)
