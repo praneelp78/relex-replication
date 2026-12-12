@@ -3,6 +3,7 @@ import statistics
 import pytest
 
 from experiments.knights_knaves_costs import account, blocks
+from experiments.knights_knaves_refresh import compare
 
 
 def metrics(step, rewards):
@@ -54,3 +55,32 @@ def test_preempted_work_counts_toward_cost_only():
     direct = account(run, state, uninterrupted)
     assert [r["retained_seconds"] for r in direct] == [5, 4, 6]
     assert all(r["discarded_seconds"] == r["discarded_completions"] == 0 for r in direct)
+    assert not any(r["metric_refresh"] for r in direct)
+
+    training["input_aware_muon"] = {"refresh": 2}
+    iam = account(run, state, resumed, preemption=(first, restored))
+    assert [r["metric_refresh"] for r in iam] == [1, 0, 1]
+    # Charge all eight lost seconds but compare the accepted updates on their own clocks.
+    final = compare(iam, direct, 4)[-1]
+    assert final["refresh_interval_seconds"] == 11
+    assert final["iam_excluding_refresh_h100_hours"] == pytest.approx((8 + 4) * 4 / 3600)
+    assert final["adamw_h100_hours"] == pytest.approx(15 * 4 / 3600)
+    assert final["nonrefresh_iam_slower"] == 0
+    with pytest.raises(ValueError, match="update 1"):
+        compare(direct, iam, 4)
+    with pytest.raises(ValueError, match="update 2"):
+        compare(iam, [direct[0], direct[2]], 4)
+
+
+def test_nonrefresh_cost_with_shorter_answers():
+    baseline = dict(completions=4, prompt_tokens=12, generated_tokens=10,
+                    retained_seconds=8, discarded_seconds=0, metric_refresh=0)
+    adam = [dict(baseline, update=i) for i in (1, 2)]
+    iam = [dict(row, generated_tokens=7, retained_seconds=9) for row in adam]
+    iam[0]["metric_refresh"] = 1
+    first, second = compare(iam, adam, 4)
+    assert first["nonrefresh_iam_slower_with_fewer_tokens"] == 0
+    assert second["nonrefresh_iam_slower_with_fewer_tokens"] == 1
+    adam[1]["prompt_tokens"] += 1
+    with pytest.raises(ValueError, match="update 2"):
+        compare(iam, adam, 4)

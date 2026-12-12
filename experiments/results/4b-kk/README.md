@@ -27,6 +27,16 @@ At update 75 the runs had generated similar token counts, yet IAM had already us
 
 Time is the trainer’s elapsed progress clock multiplied by four H100s. It includes rollout generation, training and intervening checkpoint writes. IAM used CPU storage for its activation factors. The measured cost ratio therefore depends on this implementation and on how each policy changed response length. Each final audit verified 4,022,468,096 finite model elements and finite optimizer state. All 252 IAM factors had positive diagonals. Each final model’s native, trajectory and evaluated weights matched by SHA-256. [IAM checkpoint audit](iam/checkpoint-audit.json) · [AdamW checkpoint audit](adamw/checkpoint-audit.json)
 
+### Would faster activation updates close the cost gap?
+
+**Speeding up the activation refresh alone cannot close the gap on these trajectories.** IAM recomputed its input metric at updates 1, 17, 33 and every 16 updates thereafter. These were the 32 longest updates. Together they took 30.72 H100-hours, or 44.1% of IAM training time. That includes generating answers and training the policy on those updates. Even assigning them zero time leaves **38.91 H100-hours**, 44.6% more than AdamW used for all 500 updates. The bound holds the other updates fixed. It does not predict what changing the refresh frequency would do to learning.
+
+![IAM used 69.63 H100-hours. Excluding all 32 refresh intervals leaves 38.91 hours, above AdamW at 26.90.](refresh-costs.svg)
+
+IAM took longer at **all 468 updates between refreshes** than AdamW at the same update number. The first 75 updates provide a useful check on response length. Over the 70 intervals without a refresh, IAM generated 14.03M tokens and AdamW generated 14.40M. IAM produced fewer tokens on 40 of those 70 updates and still took longer on each. Even excluding the five refresh intervals leaves 6.30 H100-hours for IAM versus 4.98 for AdamW through update 75. The policies solved 23 and 58 held-out puzzles respectively.
+
+Each interval ends at the first progress timestamp for the completed update. This includes intervening saves and excludes the final checkpoint write. The clocks cannot separate decoding, host transfers and optimizer computation. Prompt token totals agreed at each update, which alone cannot establish identical prompts. We checked both 500-update histories against their console logs, the published reward moments, all ten training blocks and both checkpoint budgets. [IAM intervals](iam/training-updates.tsv) · [AdamW intervals](adamw/training-updates.tsv) · [Cost bounds](refresh-costs.tsv) · [Clock reconciliation](../../knights_knaves_costs.py) · [Calculation and figure](../../knights_knaves_refresh.py)
+
 ## Evaluation controls
 
 The two greedy evaluations of the initial model used identical weight hashes, configuration and 498 puzzles. They yielded 27 correct answers for the IAM run and 30 for the AdamW run. Only 144 response texts were byte-identical. Fifteen puzzles were correct only in the AdamW base evaluation and 12 only in IAM’s. This observed variability matters for small differences. The main comparison pairs the two trained policies directly by puzzle ID.

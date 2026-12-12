@@ -37,6 +37,7 @@ def account(run, state, log, *, preemption=None):
     config = run["config"]["training"]
     batch = config["completions_per_update"]
     horizon = config["grpo"]["max_steps"]
+    iam = config.get("input_aware_muon")
     end = state["global_step"]
     history = state["log_history"]
     if (
@@ -82,6 +83,7 @@ def account(run, state, log, *, preemption=None):
                 generated_tokens=int(tokens),
                 prompt_tokens=int(prompts),
                 retained_seconds=seconds,
+                metric_refresh=int(iam is not None and (step - 1) % iam["refresh"] == 0),
                 discarded_completions=lost_steps * batch if restarted else 0,
                 discarded_seconds=lost_seconds if restarted else 0,
             )
