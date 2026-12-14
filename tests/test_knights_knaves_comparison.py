@@ -5,8 +5,23 @@ import pytest
 from experiments.evaluate_grid import variants
 from experiments.knights_knaves_comparison import scale_gains
 from experiments.knights_knaves_outcomes import ordinary_checkpoints, write_table
+from experiments.knights_knaves_progress import transitions
 from relex_replication.data import sha256_file
 from relex_replication.evaluate import write_jsonl
+
+
+def test_checkpoint_transitions_separate_newly_scorable_answers():
+    correct = dict(parsed=True, correct=True)
+    wrong = dict(parsed=True, correct=False)
+    missing = dict(parsed=False, correct=False)
+    before = {1: missing, 2: wrong, 3: correct, 4: wrong}
+    after = {4: wrong, 3: wrong, 2: correct, 1: correct}
+    full, both = transitions({'base': before, 'raw-500': after})
+    assert (full['puzzles'], full['repairs'], full['regressions']) == (4, 2, 1)
+    assert (both['puzzles'], both['repairs'], both['regressions']) == (3, 1, 1)
+    assert (full['difference_pp'], both['difference_pp']) == (25, 0)
+    with pytest.raises(ValueError, match='Too few'):
+        list(transitions({'base': before, 'raw-500': dict.fromkeys(after, missing)}))
 
 
 def test_8b_projection_references(tmp_path):

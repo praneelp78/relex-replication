@@ -102,7 +102,8 @@ def analyze(root, output, size='4b'):
                             strict_format=sum(r[tag + '_strict_format'] for r in rows),
                             strict_correct=sum(r[tag + '_strict_format'] * r[tag + '_correct'] for r in rows),
                             mean_output_tokens=raw['mean_output_tokens'], cap_hit_rate=raw['cap_hit_rate'],
-                            most_common_answer_prefix=common_prefix, prefix_count=frequency,
+                            # When all prefixes are unique, none represents a repeated response pattern.
+                            most_common_answer_prefix=common_prefix if frequency > 1 else '', prefix_count=frequency,
                             scores_sha256=sha256_file(folder / 'scores.jsonl'),
                             generations_sha256=sha256_file(folder / 'generations.jsonl'),
                             **shuffled_roles(rows, tag)))

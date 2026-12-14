@@ -16,7 +16,7 @@ The final block took 14.16 H100-hours for Input-Aware Muon and 4.91 for AdamW. T
 
 ### 8B training through update 500
 
-Input-Aware Muon on Qwen3-8B-Base went from **213–243 correct training completions out of 2,560 (8.32–9.49%)** over updates 1–10 to **585 out of 2,560 (22.85%)** over updates 101–110. Across the final 100 updates, **14,699–14,759 of 25,600 completions (57.42–57.65%)** gave the correct full assignment. Late gains occurred even as fewer responses were scorable. These are different on-policy rollout batches at a learning rate of 0.00001. The matched 8B AdamW run and the held-out 8B scores are pending. [Counts and denominators](blocks.tsv) · [8B dynamics, cost and audit](../8b-kk/README.md)
+Input-Aware Muon on Qwen3-8B-Base went from **213–243 correct training completions out of 2,560 (8.32–9.49%)** over updates 1–10 to **585 out of 2,560 (22.85%)** over updates 101–110. Across the final 100 updates, **14,699–14,759 of 25,600 completions (57.42–57.65%)** gave the correct full assignment. Late gains occurred even as fewer responses were scorable. These are different on-policy rollout batches at a learning rate of 0.00001. On the 498 held-out puzzles, exact assignments under the same relaxed grader rose from 104 at the base to 310 at update 500. The matched 8B AdamW run is pending. [Counts and denominators](blocks.tsv) · [8B dynamics, cost and audit](../8b-kk/README.md)
 
 ### How the bounds work
 

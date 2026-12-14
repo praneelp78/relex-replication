@@ -1,6 +1,34 @@
 # Input-Aware Muon on 8B Knights and Knaves
 
-**Input-Aware Muon learned to produce more correct assignments under GRPO.** The share of sampled training completions that solved the entire puzzle rose from **15.87–16.71%** in the first 100 updates to **57.42–57.65%** in the last 100. Each block contains 25,600 answers. These are on-policy training samples from one seed. Held-out accuracy and the matched 8B AdamW comparison are pending.
+**After 500 GRPO updates with Input-Aware Muon (IAM), Qwen3-8B-Base solved 310 of 498 held-out puzzles (62.25%), up from 104 (20.88%).** The final model fixed 229 base errors and lost 23 previously correct answers. The gain was **41.37 percentage points** with a paired 95% interval of 36.28–46.45 points over puzzles. This shows learning on this task in one training run. The 8B AdamW comparison and the extrapolation grid are still pending.
+
+**Scoring matters.** The replication accepts a missing closing `</think>` tag if inserting it before `<answer>` makes the response structurally valid. Every correct answer still has to assign every role correctly. The original strict tag check accepted **zero of 3,486 responses** across all seven checkpoints. All accuracies below use the replication’s relaxed grader. [Scoring code](../../../relex_replication/envs.py) · [Grader checks](iam/ordinary-checkpoints.tsv)
+
+## Did the model improve beyond formatting?
+
+**Yes.** On the 339 puzzles where the grader could parse both the base and final answers, the number solved rose from 99 to 229. That accounts for 130 of the 206 net additional solutions. The other 76 came from puzzles with only one scorable response across the two checkpoints.
+
+![Scorable assignments rose quickly at the start. Between updates 300 and 500 they rose from 477 to 481 while correct answers rose from 200 to 310.](iam/held-out-counts.svg)
+
+| GRPO update | Solved | Accuracy | Scorable | Fixed vs. base | Lost vs. base |
+|---|---:|---:|---:|---:|---:|
+| Base | 104 | 20.88% | 354 | — | — |
+| 55 | 148 | 29.72% | 436 | 85 | 41 |
+| 100 | 157 | 31.53% | 461 | 100 | 47 |
+| 200 | 185 | 37.15% | 477 | 124 | 43 |
+| 300 | 200 | 40.16% | 477 | 133 | 37 |
+| 400 | 263 | 52.81% | 468 | 184 | 25 |
+| 500 | 310 | 62.25% | 481 | 229 | 23 |
+
+Early gains depended more on getting a complete assignment. At update 100, 37 of 53 net new solutions were on puzzles where the base returned no scorable assignment. **Between updates 300 and 500, 101 of 110 net gains came on the 462 puzzles scorable at both updates.** On those puzzles, 137 wrong answers became correct and 36 correct answers became wrong. These subsets describe the observed changes and depend on both checkpoints. [Checkpoint comparisons](iam/checkpoint-transitions.tsv) · [Base answer groups](iam/base-parsing-cohorts.tsv)
+
+The gain extended across puzzle sizes. For puzzles with three, four, five, six and seven people, the base solved 37, 27, 19, 13 and 8 respectively. At 500 updates IAM solved 86, 71, 57, 53 and 43. The three-person set contains 98 puzzles and each other set contains 100. [Individual role assignments by puzzle](iam/puzzle-outcomes.tsv)
+
+We generated one greedy answer per puzzle at each checkpoint with a 2,048-token output cap. We regraded every response and checked all six comparisons with the base against the saved evaluation reports. None of the 498 test prompts matched any of the 4,500 GRPO training prompts exactly, even after replacing participant names with their positions in the introduction. This check does not exclude related puzzle structures or prior exposure during pretraining. The paired intervals use the sample standard error of per-puzzle changes and do not account for training-seed variation. [Regrading](../../knights_knaves_outcomes.py) · [Paired analysis and chart](../../knights_knaves_progress.py)
+
+## Sampled training answers
+
+The share of sampled training completions that solved the entire puzzle rose from **15.87–16.71%** in the first 100 updates to **57.42–57.65%** in the last 100. Each block contains 25,600 answers.
 
 ![The lower bound on correct assignments rose in each block, including the last two blocks when the lower bound on scorable assignments decreased.](../kk-training-accuracy/8b-training.svg)
 
@@ -12,7 +40,7 @@
 | 301–400 | 24,562–24,835 | 11,433–11,448 | 46.04–46.61% | 915 | 27.19 |
 | 401–500 | 23,424–24,516 | 14,699–14,759 | 59.96–63.01% | 955 | 29.93 |
 
-**The late gains came from better answers even as fewer responses could be scored.** From updates 201–300 to 401–500, the grader could parse at least 421 fewer full assignments, yet counted at least 5,275 more correct solutions. The fraction correct among scorable responses increased by at least 22 percentage points. Training batches and response lengths also changed. Generalization needs a separate evaluation on the 498 held-out puzzles.
+**The late gains came from better answers even as fewer responses could be scored.** From updates 201–300 to 401–500, the grader could parse at least 421 fewer full assignments, yet counted at least 5,275 more correct solutions. The fraction correct among scorable responses increased by at least 22 percentage points. Training batches and response lengths also changed.
 
 The scorer accepts some missing closing think tags. A scorable answer earns −0.5 for an incorrect assignment or +3 for a correct one. We enumerated all integer reward counts consistent with each logged mean and sample standard deviation. The ranges reflect ambiguity in those moments. For each update the smallest compatible correct count coincides with the largest scorable count, and conversely. This makes the ratio endpoints attainable. [Bounds and grader](../kk-training-accuracy/README.md#how-the-bounds-work) · [Counts](../kk-training-accuracy/blocks.tsv) · [Training blocks](iam/training-blocks.tsv) · [Per-update data](iam/training-updates.tsv)
 
