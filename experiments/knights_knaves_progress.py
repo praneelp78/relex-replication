@@ -23,10 +23,43 @@ def transitions(checkpoints):
                        **paired_counts(last, first))
 
 
+def role_accuracy(items, tags):
+    """Keep the same scorable puzzles and individual roles at every selected step."""
+    common = [row for row in items.values() if all(row[t + '_roles'] for t in tags)]
+    people = sum(len(row['gold_roles']) for row in common)
+    if not people:
+        raise ValueError('No assignments scorable throughout the selected checkpoints')
+    for tag in tags:
+        errors = [sum(a != b for a, b in zip(r[tag + '_roles'], r['gold_roles'], strict=True))
+                  for r in common]
+        yield {'Update': 0 if tag == 'base' else int(tag.removeprefix('raw-')),
+               'Puzzles': len(common), 'People': people, 'Solved': errors.count(0),
+               'One error': errors.count(1), 'Roles correct': people - sum(errors),
+               'Whole puzzle': 100 * errors.count(0) / len(common),
+               'Individual role': 100 * (people - sum(errors)) / people}
+
+
+def plot_roles(root, items, checkpoints):
+    rows = list(role_accuracy(items, checkpoints))
+    table = root / 'role-accuracy.tsv'
+    write_table(table, rows)
+    subset = rows[0]
+    subprocess.run([
+        'kuva', 'line', str(table), '--x', 'Update', '--y', 'Whole puzzle,Individual role', '--legend',
+        '--title', 'Accuracy on puzzles scorable at every checkpoint',
+        '--subtitle', f"The same {subset['Puzzles']} puzzles and {subset['People']:,} roles throughout training",
+        '--x-label', 'GRPO updates', '--y-label', 'Correct (%)', '--x-min', '0', '--x-max', '500',
+        '--y-min', '0', '--y-max', '100', '--stroke-width', '3', '--palette', 'wong',
+        '--width', '850', '--height', '405', '--na-strategy', 'error',
+        '-o', str(root / 'role-accuracy.svg')
+    ], check=True)
+
+
 def report(root, size):
     items = outcomes(root / 'puzzle-outcomes.tsv')
     checkpoints = {tag: scores(items, tag) for tag in ordinary_checkpoints(size)}
     write_table(root / 'checkpoint-transitions.tsv', list(transitions(checkpoints)))
+    plot_roles(root, items, checkpoints)
     rows = []
     for tag, scored in checkpoints.items():
         step = 0 if tag == 'base' else int(tag.removeprefix('raw-'))

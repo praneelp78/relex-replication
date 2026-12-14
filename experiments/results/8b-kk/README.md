@@ -26,6 +26,34 @@ The gain extended across puzzle sizes. For puzzles with three, four, five, six a
 
 We generated one greedy answer per puzzle at each checkpoint with a 2,048-token output cap. We regraded every response and checked all six comparisons with the base against the saved evaluation reports. None of the 498 test prompts matched any of the 4,500 GRPO training prompts exactly, even after replacing participant names with their positions in the introduction. This check does not exclude related puzzle structures or prior exposure during pretraining. The paired intervals use the sample standard error of per-puzzle changes and do not account for training-seed variation. [Regrading](../../knights_knaves_outcomes.py) · [Paired analysis and chart](../../knights_knaves_progress.py)
 
+## Why did exact accuracy jump after update 300?
+
+**The number of correct role labels rose more steadily than the number of solved puzzles.** On the 258 puzzles with complete assignments at every checkpoint, the model got 47 more individual roles right between updates 200 and 300, for 10 more complete solutions. From 300 to 400, it got 40 more roles right, for 40 more complete solutions. The location of the remaining errors matters because one wrong role loses the whole puzzle. These are net changes across the same 1,214 roles. The subset selects for consistent formatting and is separate from the full test score.
+
+![Accuracy on the same 258 puzzles. Correct individual roles rose from 69.6% to 73.5% to 76.8% between updates 200, 300 and 400. Complete solutions rose from 44.6% to 48.4% to 64.0%.](iam/role-accuracy.svg)
+
+There was also a real improvement in individual roles. Restricting only to the 462 puzzles scorable at 300 and 500, the number of correct roles rose from 1,609 to 1,862 out of 2,300 (69.96% to 80.96%). Whole puzzles solved rose from 198 to 299 (42.86% to 64.72%). The largest puzzles contributed substantially. Across **all** six- and seven-person puzzles, the model solved 43 at 300 and 96 at 500, accounting for 53 of the 110 net additional solutions. [Fixed-set counts](iam/role-accuracy.tsv) · [Role assignments](iam/puzzle-outcomes.tsv)
+
+## Did the update direction change abruptly?
+
+The largest gain in test accuracy was between updates 300 and 400. **We see no comparable break in how the hidden layers moved.** On a fixed input distribution, the RMS change in layer outputs grew by about 9% relative to the previous 100 updates, while the number of additional puzzles solved went from 15 to 63. The direction cosine with the preceding interval held close to −0.35.
+
+| Updates | Net new solutions | Hidden weight change (Frobenius norm) | Layer output RMS × 10⁴ | Weight cosine vs. previous interval | Output cosine vs. previous interval |
+|---|---:|---:|---:|---:|---:|
+| 0–100 | 53 | 11.62 | 2.09 | — | — |
+| 100–200 | 28 | 17.05 | 3.35 | −0.006 | −0.328 |
+| 200–300 | 15 | 18.16 | 4.03 | −0.007 | −0.352 |
+| 300–400 | 63 | 18.27 | 4.40 | −0.008 | −0.351 |
+| 400–500 | 47 | 18.31 | 4.57 | −0.008 | −0.352 |
+
+**Weight distance can be misleading.** In the 300–400 interval, 57.36% of squared hidden weight movement came from the first attention layer’s query projection. On the input probes, that same matrix accounted for only 0.058% of total squared output change. Excluding it leaves the rest of the hidden weights moving just 0.29% farther than in 200–300. This is a local measurement and cannot establish which parameters caused the added solutions.
+
+We measured the policy weights actually used for generation, saved in BF16. For each of the 252 hidden matrices, we applied the weight difference between two checkpoints to the same 128 Gaussian probes transformed by that matrix’s damped input factor from update 497. We pooled the 1,400,832 output coordinates per probe before taking the RMS. This measures the individual linear maps on a common, late-training distribution. It cannot tell us how the whole network’s logits moved on the rollouts at each update. Each row covers 100 updates and measures the net change between endpoints.
+
+The two halves of the probe sample gave RMS estimates within 0.22% of one another in each interval. We checked that the rounded FP32 master matched the final hidden policy, and that the number of changed entries and relative displacement matched the original full-model audit. [Interval measurements](iam/checkpoint-movement.tsv) · [Weight products](iam/weight-grams.json) · [Probe products](iam/response-grams.json) · [Summary calculation](../../summarize_checkpoint_movement.py)
+
+Adjacent changes include the same rounded checkpoint with opposite signs. With a 100-update gap, the cosine between movement from 0 to 200 and movement from 300 to 400 was only −0.058. The negative adjacent cosine is weak evidence for systematically undoing earlier learning. [Precision and shared-endpoint checks on the smaller MATH model](../rl-stability/README.md#does-reversal-persist-across-a-checkpoint-gap)
+
 ## Sampled training answers
 
 The share of sampled training completions that solved the entire puzzle rose from **15.87–16.71%** in the first 100 updates to **57.42–57.65%** in the last 100. Each block contains 25,600 answers.
