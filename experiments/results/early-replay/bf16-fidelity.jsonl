@@ -1,0 +1,8 @@
+{"recipient": 100, "fraction": 50, "metric": 33, "relative_error": 0.40145333814897244, "cosine": 0.9280100067724228, "applied_over_target_rms": 1.0775672044618199}
+{"recipient": 100, "fraction": 50, "metric": 497, "relative_error": 0.5065255129158902, "cosine": 0.8920260622237404, "applied_over_target_rms": 1.120671182270284}
+{"recipient": 500, "fraction": 50, "metric": 33, "relative_error": 0.41152693657162215, "cosine": 0.9247533408350677, "applied_over_target_rms": 1.0813520665950265}
+{"recipient": 500, "fraction": 50, "metric": 497, "relative_error": 0.51912760410993, "cosine": 0.887484670461923, "applied_over_target_rms": 1.126487828712654}
+{"recipient": 100, "fraction": 25, "metric": 33, "relative_error": 0.9313042173071991, "cosine": 0.7317994833786013, "applied_over_target_rms": 1.3665104640992463}
+{"recipient": 100, "fraction": 25, "metric": 497, "relative_error": 0.8000880535484087, "cosine": 0.7809231051766832, "applied_over_target_rms": 1.2809048944747277}
+{"recipient": 500, "fraction": 25, "metric": 33, "relative_error": 0.9519658051236473, "cosine": 0.7242921408043608, "applied_over_target_rms": 1.3806746507447751}
+{"recipient": 500, "fraction": 25, "metric": 497, "relative_error": 0.817431152354754, "cosine": 0.774271711671197, "applied_over_target_rms": 1.2916597404602932}

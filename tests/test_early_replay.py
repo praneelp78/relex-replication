@@ -1,0 +1,75 @@
+from types import SimpleNamespace
+
+import pytest
+import torch
+
+from experiments.query_ablation import replace_query
+from experiments.remove_early_component import fidelity
+from experiments.replay_early_updates import eigenbasis, mean_and_ridge, replay
+from experiments.replay_network import low_filter, measure
+from relex_replication.input_aware_muon import metric_factor
+
+
+def test_rotated_future_moment_keeps_initial_eigenspace_and_cross_terms():
+    first = metric_factor(torch.diag(torch.tensor([4., .01, 1., .1], dtype=torch.float64)), .001)
+    x = torch.tensor([[1., 4., 0., 0.], [0., 0., 2., 1.], [1., -1., 2., 0.]], dtype=torch.float64)
+    last = metric_factor(x.T @ x / len(x), .001)
+    d = torch.tensor([[1., 2., 0., -1.], [0., 1., 3., 2.]], dtype=torch.float64)
+    future = d.flip(1)
+    rows = list(replay(d, future, eigenbasis(first), last, .001))
+    for row, keep in zip(rows, [[0, 1, 2, 3], [1], [1, 3]], strict=True):
+        sub = torch.zeros_like(d)
+        sub[:, keep] = d[:, keep]
+        assert row['response_sq'] == pytest.approx((x @ sub.T).square().sum().item() / len(x))
+        assert row['complement_sq'] == pytest.approx((x @ (d - sub).T).square().sum().item() / len(x))
+        assert row['future_dot'] == pytest.approx(((x @ sub.T) * (x @ future.T)).sum().item() / len(x))
+        assert row['input_trace'] == pytest.approx(x[:, keep].square().sum().item() / len(x))
+    assert rows[0]['response_sq'] != pytest.approx(rows[-1]['response_sq'] + rows[-1]['complement_sq'])
+
+
+def test_paired_probe_identity_and_filter():
+    variance = torch.tensor([0., .001, 1., 6.], dtype=torch.float64)
+    f = metric_factor(variance.diag(), .001)
+    mean, ridge = mean_and_ridge(f, .001)
+    assert mean == pytest.approx(variance.mean().item())
+    d = torch.tensor([[1., 2., 0., -1.], [0., 1., 3., 2.]], dtype=torch.float64)
+    low = low_filter(d.T, f, ridge)
+    ref = d * (ridge / (variance + ridge))
+    torch.testing.assert_close(low.T, ref)
+    w, r = measure(low, f, ridge)
+    torch.testing.assert_close(w.sum(), ref.square().sum())
+    torch.testing.assert_close(r.sum(), (ref.square() * variance).sum())
+    assert fidelity(d, d, f, .001)['cosine'] == pytest.approx(1)
+
+
+def test_query_hook_replaces_only_local_queries():
+    q = torch.tensor([[1., 2., 3.], [0., 0., .001]])
+    x = torch.tensor([[1., 0., 1.], [0., 1., 1.]], dtype=torch.bfloat16)
+    fused = torch.arange(12, dtype=x.dtype).view(2, 6)
+    result, bias = replace_query(SimpleNamespace(replayed_query=q), (x,), (fused, None))
+    assert bias is None
+    torch.testing.assert_close(result[:, :2], (x.float() @ q.T).bfloat16())
+    torch.testing.assert_close(result[:, 2:], fused[:, 2:])
+
+
+def test_removal_effect_is_paired_within_puzzle():
+    from experiments.query_ablation.effects import interval
+
+    result = interval([0, -1, 0, 1, -1])
+    assert result['effect_pp'] == pytest.approx(-20)
+    assert result['lo_pp'] < -20 < result['hi_pp']
+
+
+def test_pooled_rms_counts_output_coordinates():
+    from experiments.summarize_early_replay import summarize
+
+    rows = [dict(matrix=name, arm='iam', metric=step, band=band, half=h, outputs=width, weight_sq=1,
+                 response_sq=step * h * (1 if band == 'low' else 4))
+            for name, width in [('a', 1), ('b', 5)] for step in [1, 4]
+            for h in [1, 2] for band in ['all', 'low']]
+    pooled = list(summarize(rows, 2, (1, 4), ('iam',)))
+    assert pooled[0]['rms'] == pytest.approx(2 ** .5)
+    assert pooled[1]['filtered_ratio'] == pytest.approx(2)
+    assert pooled[1]['energy_percent'] == pytest.approx(25)
+    with pytest.raises(ValueError):
+        list(summarize(rows[:-1], 2, (1, 4), ('iam',)))
