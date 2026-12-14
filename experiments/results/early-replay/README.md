@@ -1,8 +1,8 @@
 # Do early updates become more useful on later inputs?
 
-**Some initially quiet directions have a larger response on later training batches. The size of that increase depends on how we pick directions, and the measured component remains small.** These are local responses of individual linear maps. They do not directly measure a change in reward, logits or held-out accuracy.
+**Some initially quiet directions have a larger response on later training batches. The size of that increase depends on how we pick directions, and the measured component remains small.** The [held-out intervention](#testing-whether-the-directions-helped-solve-puzzles) found no reliable loss of accuracy when we removed those directions in the first query projection at update 500. The other linear-map measurements alone cannot establish a change in reward or accuracy.
 
-We froze the change in the actual BF16 policy between the base and update 100. We also isolated a single update made on a refresh batch, update 33 on Qwen3-8B-Base Knights and Knaves and update 1 on Qwen2.5-Math-1.5B. Both GRPO runs used seed 1. For 1.5B we applied IAM and AdamW changes to **the same IAM input distributions**. This holds the inputs constant across optimizers. It does not tell us what AdamW encountered on its own rollouts. The 8B AdamW training run is pending.
+We froze the change in the actual BF16 policy between the base and update 100. We also isolated a single update made on a refresh batch, update 33 on Qwen3-8B-Base Knights and Knaves and update 1 on Qwen2.5-Math-1.5B. Both GRPO runs used seed 1. For 1.5B we applied IAM and AdamW changes to **the same IAM input distributions**. This holds the inputs constant across optimizers. It does not tell us what AdamW encountered on its own rollouts. The 8B AdamW training run is in progress.
 
 ## All hidden matrices
 
@@ -53,9 +53,24 @@ We selected the first attention query on 8B and the first MLP gate and up projec
 
 For the 8B first query projection the intervention subtracts the bottom half or quarter of the **base-to-100** weight change from the update-100 and update-500 policies. The matched control subtracts zero. Recasting the edited weights to BF16 produced a 52% relative response error for the bottom half at update 500 on the 497 metric. Instead the [vLLM plugin](../../query_ablation/model.py) computes this one query with FP32 weights before rounding the query output in all arms. Keys, values and all other weights remain unchanged.
 
-The six runs use the same 498 held-out puzzles and generation settings. The primary comparison is removal minus control for the bottom half, paired by puzzle, at each checkpoint. A more negative effect at 500 than at 100 would support increased dependence. The lowest quarter is a sensitivity check. This intervention tests dependence at evaluation time, without retraining. The replication accepts a missing closing think tag when inserting it makes the response valid. Strict formatting accepted zero ordinary 8B responses. Results are pending.
+**Removing the low-variance half at update 500 changed 94 puzzle outcomes, with 48 gains and 46 losses.** The model solved 311 instead of 309 puzzles. A large, consistent benefit from retaining these directions would predict fewer solutions after removal. We found no such drop. The response of the first query alone cannot establish whether other layers depend on their early updates.
 
-[BF16 check](bf16-fidelity.jsonl) · [Component extraction](../../remove_early_component.py) · [Control and intervention preparation](../../query_ablation/prepare.py) · [Paired analysis](../../query_ablation/effects.py) · [Ordinary held-out runs](../8b-kk/README.md)
+| Early directions removed | GRPO step | Control | After removal | Fixed / lost | Removal effect, percentage points | Paired 95% interval |
+|---|---:|---:|---:|---:|---:|---:|
+| Lowest half | 100 | 144 | 157 | 54 / 41 | +2.61 | −1.22 to +6.44 |
+| Lowest half | 500 | 309 | 311 | 48 / 46 | +0.40 | −3.42 to +4.22 |
+| Lowest quarter | 100 | 144 | 149 | 46 / 41 | +1.00 | −2.67 to +4.68 |
+| Lowest quarter | 500 | 309 | 327 | 53 / 35 | +3.61 | −0.07 to +7.30 |
+
+**Did the model depend more on these directions later?** The primary comparison subtracts the effect of removal at 100 from its effect at 500 within each puzzle. For the lowest half, the estimate was −2.21 points (95% interval −7.53 to +3.12). The lowest quarter gave +2.61 points (−2.38 to +7.60). Both intervals include zero. The results leave room for smaller effects of either sign.
+
+**The quarter result is exploratory.** At update 500 it improved the count by 18. All 18 net gains occurred among the 459 puzzles with scorable assignments under both conditions. The two-sided exact McNemar test gives p = 0.069 before adjusting for the additional comparisons. We would need independent confirmation before treating removal as an improvement.
+
+**Why the controls differ from the ordinary checkpoints.** Evaluating the unchanged weights with the same FP32 query computation used in the intervention produced 144 and 309 solves, versus 157 and 310 in the standard evaluation. Text changed for 443 and 416 puzzles respectively. Greedy decoding can amplify arithmetic differences. We compare removal with its matched control at each step. Neither control perfectly reproduces the original trajectory's generations.
+
+All six settings used the same 498 held-out puzzles and greedy decoding. We verified the policy and component fingerprints, checked both tensor-parallel ranks, and regraded all 2,988 answers. The scorer allows a missing closing think tag when inserting it makes the response valid. The original strict tag check accepted zero answers. Paired intervals use the sample standard error of per-puzzle changes. They do not capture training-seed variability. This is a test of dependence at evaluation time. It cannot rule out a training benefit from taking the early steps.
+
+[Paired effects](iam-query-effects.tsv) · [Scores, controls and hashes](iam-query-audit.tsv) · [BF16 check](bf16-fidelity.jsonl) · [Component extraction](../../remove_early_component.py) · [Control and intervention preparation](../../query_ablation/prepare.py) · [Paired analysis](../../query_ablation/effects.py) · [Ordinary held-out runs](../8b-kk/README.md)
 
 ## Reproduction notes
 
@@ -65,3 +80,9 @@ Use the same evaluated BF16 weights and saved IAM optimizer states. Each native 
 - Run `python -m experiments.replay_network BASE OUTPUT --arm iam EARLY --metrics NATIVE...` for the smooth filter. For 8B use only the first and last metric. On 1.5B specify the four arms in order, iam and adamw for update 100, iam1 and adamw1 for update 1.
 - Run `python -m experiments.summarize_early_replay experiments/results/early-replay --plot` to pool the two network files. Half zero uses all probes.
 - To prepare the matched 8B AdamW query intervention, run `python -m experiments.remove_early_component ADAMW_RUN IAM_NATIVE_40 ADAMW_PARTS --metric-run IAM_RUN` before compacting the update-100 policy. The script checks the two runs' task, model and base query weights. It projects AdamW's own change from the base to update 100 onto the same IAM input directions used for IAM. Run `python -m experiments.query_ablation.prepare ADAMW_RUN ADAMW_EVALUATIONS ADAMW_PARTS DESTINATION` on the policy filesystem after verifying the raw evaluations. The prepared directories share the original weights and require the vLLM plugin during evaluation.
+
+### Recovering the same input directions for the AdamW control
+
+The original step-40 optimizer archive containing the step-33 input moments became unavailable after the IAM measurements. We retained the logged IAM responses and both intervention matrices. For a projected change C = D P, the row space of C lies in the range of P. When the numerical rank of C equals the dimension of the intended subspace, its right singular vectors recover that subspace. We verified ranks 1,024 and 2,048, a clear spectral gap, and nesting of the two spaces. Reprojecting the original change reproduced both stored matrices with relative error below 2.5 × 10⁻⁸. This recovers the two projectors for the matched query removal. The archive's full second moments, including other layers, cannot be obtained from them.
+
+Run `python -m experiments.query_ablation.recover BASE IAM_100 IAM_PARTS BASES.pt` and use `BASES.pt` in place of `IAM_NATIVE_40` with `--recovered-bases` in the extraction command above. This path provides only the late-metric fidelity checks. [Recovery code](../../query_ablation/recover.py) · [Spectral checks](recovered-subspaces.json)

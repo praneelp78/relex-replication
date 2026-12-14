@@ -55,8 +55,11 @@ def test_query_hook_replaces_only_local_queries():
 
 
 def test_removal_effect_is_paired_within_puzzle():
-    from experiments.query_ablation.effects import interval
+    from experiments.query_ablation.effects import discordance, interval
 
+    assert discordance([0] * 10)['exact_p'] == 1.
+    assert discordance([1] * 5 + [0] * 10) == dict(fixed=5, lost=0, exact_p=.0625)
+    assert discordance([1, -1])['exact_p'] == 1.
     result = interval([0, -1, 0, 1, -1])
     assert result['effect_pp'] == pytest.approx(-20)
     assert result['lo_pp'] < -20 < result['hi_pp']
@@ -102,6 +105,29 @@ def test_adamw_uses_iam_basis_and_its_own_displacement(tmp_path):
     for cut, mask in [(25, [0, 1, 0, 0]), (50, [0, 1, 1, 0])]:
         projected = torch.load(out / f'low{cut}.pt', weights_only=True)
         torch.testing.assert_close(projected, delta * torch.tensor(mask))
+    saved = tmp_path / 'basis.pt'
+    eye = torch.eye(4, dtype=torch.float64)
+    torch.save({25: eye[:, [1]], 50: eye[:, [1, 2]]}, saved)
+    alternate = tmp_path / 'recovered'
+    extract(adam, saved, alternate, iam, recovered=True)
+    for name in ['low25.pt', 'low50.pt']:
+        torch.testing.assert_close(torch.load(out / name, weights_only=True),
+                                   torch.load(alternate / name, weights_only=True))
     policy(iam / 'base_model', base + 1)
     with pytest.raises(ValueError, match='base query'):
         extract(adam, initial, tmp_path / 'mismatch', iam)
+
+
+def test_recovered_query_subspace_needs_full_rank_and_the_correct_policy():
+    from experiments.query_ablation.recover import recover_basis
+
+    delta = torch.tensor([[1., 2., 3., 4.], [4., -2., 2., 3.], [1., 0., 1., 0.]], dtype=torch.float64)
+    basis = torch.tensor([[1., 1.], [1., -1.], [1., 1.], [1., -1.]], dtype=torch.float64) / 2
+    component = (delta @ basis) @ basis.T
+    recovered, info = recover_basis(delta, component.float().double(), 2)
+    torch.testing.assert_close(recovered @ recovered.T, basis @ basis.T)
+    assert info['rank'] == 2
+    with pytest.raises(ValueError, match='Cannot identify'):
+        recover_basis(delta, component, 3)
+    with pytest.raises(ValueError, match='disagrees'):
+        recover_basis(2 * delta, component, 2)

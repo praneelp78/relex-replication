@@ -1,0 +1,18 @@
+{
+  "checks": {
+    "25": {
+      "rank": 1024,
+      "smallest_retained": 0.0023795219281992326,
+      "largest_discarded": 1.4289132949430508e-16,
+      "relative_error": 2.3783844499795747e-08
+    },
+    "50": {
+      "rank": 2048,
+      "smallest_retained": 0.0011916690840546966,
+      "largest_discarded": 1.4445856079721159e-16,
+      "relative_error": 2.4089800497352953e-08
+    },
+    "nested_overlap": 0.9999999999999999
+  },
+  "basis_sha256": "22847b62607c87f7e67ac7abd4a693c8937fc9df8ed1c1fab75414da8386f203"
+}

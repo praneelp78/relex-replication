@@ -25,14 +25,15 @@ def fidelity(intended, actual, factor, damping):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('run', type=Path)
-    parser.add_argument('initial', type=Path)
+    parser.add_argument('initial', type=Path, help='Native IAM checkpoint, or a basis file with --recovered-bases')
+    parser.add_argument('--recovered-bases', action='store_true', help='Use the verified query_ablation.recover output')
     parser.add_argument('output', type=Path)
     parser.add_argument('--metric-run', type=Path, help='Paired IAM run supplying the metrics for an AdamW policy')
     args = parser.parse_args()
-    extract(args.run, args.initial, args.output, args.metric_run)
+    extract(args.run, args.initial, args.output, args.metric_run, args.recovered_bases)
 
 
-def extract(run, initial, output, metric_run=None):
+def extract(run, initial, output, metric_run=None, recovered=False):
     # Both arms use the same projection, but each removes its own early change.
     base = read(TensorStore(run / 'base_model'), QUERY)
     if metric_run is not None:
@@ -46,18 +47,31 @@ def extract(run, initial, output, metric_run=None):
     final = read(TensorStore(run / 'trajectory/global_step_500'), QUERY).double()
     delta = early - base.double()
     factors = []
-    for d in [initial, metric_run / 'resume/checkpoint-500']:
+    directories = [metric_run / 'resume/checkpoint-500']
+    if not recovered:
+        directories.insert(0, initial)
+    for d in directories:
         step, group, state = metric(d)
         first = state[group['params'][0]]
         if not torch.equal(read(TensorStore(d), QUERY), first['master'].bfloat16()):
             raise ValueError('First optimizer matrix is not the first query')
         factors.append((step, first['factor'].double(), group['damping']))
-    if [step for step, _, _ in factors] != [33, 497]:
-        raise ValueError('Expected IAM metrics from updates 33 and 497')
-    basis = eigenbasis(factors[0][1])
+    if [step for step, _, _ in factors] != ([497] if recovered else [33, 497]):
+        raise ValueError('Unexpected IAM metric collection steps')
+    if recovered:
+        bases = torch.load(initial, weights_only=True, map_location='cpu')
+        for cut in (25, 50):
+            basis = bases[cut]
+            n = delta.size(1)
+            if basis.shape != (n, n * cut // 100) or basis.dtype != torch.float64:
+                raise ValueError('Unexpected recovered subspace dimensions or precision')
+            torch.testing.assert_close(basis.T @ basis, torch.eye(basis.size(1), dtype=basis.dtype))
+    else:
+        basis = eigenbasis(factors[0][1])
+        bases = {cut: basis[:, :len(basis) * cut // 100] for cut in (25, 50)}
     output.mkdir(exist_ok=False)
     for fraction in (50, 25):
-        low = basis[:, :len(basis) * fraction // 100]
+        low = bases[fraction]
         component = (delta @ low) @ low.T
         torch.save(component.float(), output / f'low{fraction}.pt')
         for recipient, weights in [(100, early), (500, final)]:
