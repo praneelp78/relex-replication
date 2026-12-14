@@ -4,6 +4,7 @@ import pytest
 
 from experiments.evaluate_grid import variants
 from experiments.knights_knaves_comparison import scale_gains
+from experiments.knights_knaves_horizons import contrast
 from experiments.knights_knaves_outcomes import ordinary_checkpoints, write_table
 from experiments.knights_knaves_progress import transitions
 from relex_replication.data import sha256_file
@@ -59,3 +60,16 @@ def test_8b_projection_references(tmp_path):
     (evaluations / "iam/raw-300/scores.jsonl").write_text("")
     with pytest.raises(ValueError, match="Scores differ"):
         scale_gains(results, evaluations, "8b")
+
+
+def test_projection_gains_preserve_pairing_and_scorability():
+    right = dict(correct=True, reward=3.)
+    wrong = dict(correct=False, reward=-.5)
+    invalid = dict(correct=False, reward=-1.)
+    projected = {1: right, 2: wrong, 3: right, 4: right}
+    trained = {4: wrong, 3: invalid, 2: right, 1: wrong}
+    row = contrast(projected, trained)
+    assert (row['repairs'], row['regressions'], row['difference_pp']) == (3, 1, 50)
+    assert (row['both_scorable'], row['net_both_scorable'], row['net_one_scorable']) == (3, 1, 1)
+    with pytest.raises(ValueError, match='Mismatched'):
+        contrast(projected, {1: wrong})

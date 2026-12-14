@@ -1,8 +1,34 @@
 # Input-Aware Muon on 8B Knights and Knaves
 
-**After 500 GRPO updates with Input-Aware Muon (IAM), Qwen3-8B-Base solved 310 of 498 held-out puzzles (62.25%), up from 104 (20.88%).** The final model fixed 229 base errors and lost 23 previously correct answers. The gain was **41.37 percentage points** with a paired 95% interval of 36.28–46.45 points over puzzles. This shows learning on this task in one training run. The 8B AdamW comparison and the extrapolation grid are still pending.
+**After 500 GRPO updates with Input-Aware Muon (IAM), Qwen3-8B-Base solved 310 of 498 held-out puzzles (62.25%), up from 104 (20.88%).** The final model fixed 229 base errors and lost 23 previously correct answers. The gain was **41.37 percentage points** with a paired 95% interval of 36.28–46.45 points over puzzles. This shows learning on this task in one training run. The projection fitted to updates 1–55 solved only 157 puzzles at target 500. The 8B AdamW comparison is pending.
 
-**Scoring matters.** The replication accepts a missing closing `</think>` tag if inserting it before `<answer>` makes the response structurally valid. Every correct answer still has to assign every role correctly. The original strict tag check accepted **zero of 3,486 responses** across all seven checkpoints. All accuracies below use the replication’s relaxed grader. [Scoring code](../../../relex_replication/envs.py) · [Grader checks](iam/ordinary-checkpoints.tsv)
+**Scoring matters.** The replication accepts a missing closing `</think>` tag if inserting it before `<answer>` makes the response structurally valid. Every correct answer still has to assign every role correctly. The original strict tag check accepted **zero of 8,964 responses** across all 18 settings. All accuracies below use the replication’s relaxed grader. [Scoring code](../../../relex_replication/envs.py) · [Grader checks](iam/grid-format.tsv)
+
+## Can 55 updates predict the late gains?
+
+**The projection recovered 9 of the 162 net additional solutions that continued training produced after update 55.** The actual checkpoint at 55 solved 148 puzzles. At target 500, RELEX solved 157 (31.53%) and continued GRPO solved 310 (62.25%). The projection fixed 68 errors relative to step 55 and lost 59 correct answers. The resulting gain of 1.81 percentage points has a paired 95% interval of −2.63 to +6.24 points over puzzles.
+
+![RELEX solved 139 to 157 puzzles across the five horizons, while continued GRPO rose from 157 to 310.](iam/horizons.svg)
+
+| Target update | Continued GRPO | RELEX | RELEX minus GRPO | Paired 95% interval in points |
+|---|---:|---:|---:|---:|
+| 100 | 157 | 141 | −3.21 pp | −7.93 to +1.51 |
+| 200 | 185 | 141 | −8.84 pp | −13.53 to −4.14 |
+| 300 | 200 | 139 | −12.25 pp | −17.00 to −7.50 |
+| 400 | 263 | 145 | −23.69 pp | −28.77 to −18.62 |
+| 500 | 310 | 157 | −30.72 pp | −35.92 to −25.53 |
+
+At target 500, continued training solved 187 puzzles the projection missed and the projection solved 34 that training missed. **140 of the 153 net losses occurred on the 449 puzzles with scorable assignments from both policies.** Formatting changes account for little of this gap. The projection matched the total at the actual update 100, but each solved 68 puzzles the other missed.
+
+### Did shrinking the projection help?
+
+The six smaller multipliers solved 114, 142, 139, 134, 145 and 147 puzzles at 0.05, 0.1, 0.15, 0.2, 0.3 and 0.5 respectively. All fell below the 148 solved by the original update-55 checkpoint. The unit multiplier was the best observed setting. These are descriptive comparisons on the same test set, with no correction for choosing among settings.
+
+![No tested multiplier below one improved on the 55-update checkpoint.](iam/scales.svg)
+
+All projections used the same first 55 saved policies. For each tensor, RELEX fits a rank-one direction to weight changes from the base and extrapolates its coefficient linearly. The scale sweep multiplies the projected displacement to 500. **This tests ordinary RELEX on an IAM trajectory.** Projecting in an activation-dependent metric and [removing early low-variance components](../early-replay/README.md) are separate experiments.
+
+We regraded all answers, compared each saved repair analysis with the underlying generations, and checked that all 18 evaluation manifests recorded distinct weight fingerprints. The derived projections have no independent weight archive for a second hash check. Intervals describe paired variation over puzzles in this one run. [Full grid and hashes](iam/full-grid.tsv) · [Horizon pairs](iam/horizons.tsv) · [Scale pairs](iam/scales.tsv) · [Regrading](../../knights_knaves_grid.py) · [Analysis and plots](../../knights_knaves_horizons.py)
 
 ## Did the model improve beyond formatting?
 
