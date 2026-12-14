@@ -1,10 +1,12 @@
+import json
 from types import SimpleNamespace
 
 import pytest
 import torch
+from safetensors.torch import save_file
 
 from experiments.query_ablation import replace_query
-from experiments.remove_early_component import fidelity
+from experiments.remove_early_component import QUERY, extract, fidelity
 from experiments.replay_early_updates import eigenbasis, mean_and_ridge, replay
 from experiments.replay_network import low_filter, measure
 from relex_replication.input_aware_muon import metric_factor
@@ -73,3 +75,33 @@ def test_pooled_rms_counts_output_coordinates():
     assert pooled[1]['energy_percent'] == pytest.approx(25)
     with pytest.raises(ValueError):
         list(summarize(rows[:-1], 2, (1, 4), ('iam',)))
+
+
+def test_adamw_uses_iam_basis_and_its_own_displacement(tmp_path):
+    adam, iam = tmp_path / 'adamw', tmp_path / 'iam'
+    base = torch.ones(2, 4)
+
+    def policy(folder, weights):
+        folder.mkdir(parents=True, exist_ok=True)
+        save_file({QUERY: weights.bfloat16()}, folder / 'model.safetensors')
+
+    for arm in (adam, iam):
+        policy(arm / 'base_model', base)
+        (arm / 'run.json').write_text(json.dumps(dict(env='kk', config=dict(model='qwen'))))
+    delta = torch.tensor([[1., 2., 3., 4.], [5., 6., 7., 8.]])
+    policy(adam / 'trajectory/global_step_100', base + delta)
+    policy(adam / 'trajectory/global_step_500', base + 2 * delta)
+    initial, final = iam / 'native-40', iam / 'resume/checkpoint-500'
+    for step, folder, diagonal in [(40, initial, [3., 1., 2., 4.]), (500, final, [1., 4., 3., 2.])]:
+        policy(folder, base)
+        factor = metric_factor(torch.tensor(diagonal).diag(), .001)
+        group = dict(params=[1], step_index=step, refresh=16, iam=True, damping=.001)
+        torch.save(dict(param_groups=[group], state={1: dict(master=base, factor=factor)}), folder / 'optimizer.pt')
+    out = tmp_path / 'parts'
+    extract(adam, initial, out, iam)
+    for cut, mask in [(25, [0, 1, 0, 0]), (50, [0, 1, 1, 0])]:
+        projected = torch.load(out / f'low{cut}.pt', weights_only=True)
+        torch.testing.assert_close(projected, delta * torch.tensor(mask))
+    policy(iam / 'base_model', base + 1)
+    with pytest.raises(ValueError, match='base query'):
+        extract(adam, initial, tmp_path / 'mismatch', iam)
