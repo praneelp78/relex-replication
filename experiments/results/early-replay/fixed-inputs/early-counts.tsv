@@ -1,0 +1,3 @@
+run	first_update	last_update	completions	correct_min	correct_max	exact_updates	scorable_min	scorable_max	prompt_tokens	generated_tokens	mean_reward
+iam	1	32	8192	799	929	6	1913	4279	2243456	5192211	-0.767333984375
+adamw	1	32	8192	2013	2033	28	6772	7136	2243456	6043853	0.20062255859375

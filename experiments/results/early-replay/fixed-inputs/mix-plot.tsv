@@ -1,0 +1,4 @@
+Frozen change	Embedding and norm only	Token mix only
+IAM 1–32	7.268	122.719
+AdamW 1–32	1.735	127.124
+IAM 1–100	1.108	126.544

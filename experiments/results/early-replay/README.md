@@ -2,6 +2,8 @@
 
 **Some initially quiet directions have a larger response on later training batches. The size of that increase depends on how we pick directions, and the measured component remains small.** The [held-out intervention](#testing-whether-the-directions-helped-solve-puzzles) found no reliable loss of accuracy when we removed those directions in the first query projection at update 500. The other linear-map measurements alone cannot establish a change in reward or accuracy.
 
+**[What changed on held-out answers?](fixed-inputs/README.md)** For the low-variance half of the first 100 IAM query updates, changing only the generated text raised the response by 126.5%. Changing only the embedding and normalization weights raised it by 1.1%. Early AdamW and IAM query changes showed similar sensitivity to the same token frequencies. The two optimizers differed sharply in how far their hidden layers moved over the first 32 updates.
+
 We froze the change in the actual BF16 policy between the base and update 100. We also isolated a single update made on a refresh batch, update 33 on Qwen3-8B-Base Knights and Knaves and update 1 on Qwen2.5-Math-1.5B. Both GRPO runs used seed 1. For 1.5B we applied IAM and AdamW changes to **the same IAM input distributions**. This holds the inputs constant across optimizers. It does not tell us what AdamW encountered on its own rollouts. The 8B AdamW training run is in progress.
 
 ## All hidden matrices

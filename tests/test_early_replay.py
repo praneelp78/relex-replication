@@ -6,10 +6,59 @@ import torch
 from safetensors.torch import save_file
 
 from experiments.query_ablation import replace_query
+from experiments.query_ablation.fixed_inputs import normalized_inputs, responses
+from experiments.query_ablation.text_mix import compare
 from experiments.remove_early_component import QUERY, extract, fidelity
 from experiments.replay_early_updates import eigenbasis, mean_and_ridge, replay
 from experiments.replay_network import low_filter, measure
 from relex_replication.input_aware_muon import metric_factor
+
+
+def test_fixed_query_inputs_match_first_block(tmp_path):
+    from transformers import Qwen3Config, Qwen3ForCausalLM
+
+    config = Qwen3Config(vocab_size=13, hidden_size=8, num_hidden_layers=1, intermediate_size=16,
+                         num_attention_heads=2, num_key_value_heads=1, head_dim=4, rms_norm_eps=1e-5)
+    model = Qwen3ForCausalLM(config).bfloat16().eval()
+    captured = []
+    model.model.layers[0].self_attn.q_proj.register_forward_pre_hook(
+        lambda _, args: captured.append(args[0].detach()))
+    ids = torch.tensor([8, 1, 8, 2])
+    with torch.inference_mode():
+        model(ids[None, :])
+    save_file({key: value for key, value in model.state_dict().items()
+               if key in ('model.embed_tokens.weight', 'model.layers.0.input_layernorm.weight')},
+              tmp_path / 'model.safetensors')
+    actual = normalized_inputs(tmp_path, ids, config.rms_norm_eps)
+    torch.testing.assert_close(actual, captured[0][0].double(), atol=0, rtol=0)
+
+
+def test_fixed_query_replay_matches_repeated_tokens_and_unregularized_moment():
+    x = torch.tensor([[1., 3., 2.], [-1., .5, 3.], [4., 0., 1.]], dtype=torch.float64)
+    left = torch.tensor([[1., 0., 1.], [2., 3., 0.]], dtype=torch.float64)
+    right = left.flip(1) * -2
+    raw = x[[0, 2, 2, 2]]
+    ridge = .4
+    factor = torch.linalg.cholesky(raw.T @ raw / len(raw) + ridge * torch.eye(3, dtype=x.dtype))
+    counts = {'test': torch.tensor([1, 0, 3])}
+    rows = list(responses(left, right, {32: x}, counts, factor, ridge))
+    assert [row[:3] for row in rows] == [(32, 'test', 4), (497, 'training', '')]
+    a, b = raw @ left.T, raw @ right.T
+    expected = (a.square().sum() / len(raw), b.square().sum() / len(raw), (a * b).sum() / (a.norm() * b.norm()))
+    for row in rows:
+        assert row[3] == pytest.approx(tuple(float(x) for x in expected))
+    with pytest.raises(ValueError, match='histogram'):
+        list(responses(left, right, {32: x}, {'bad': torch.zeros(3)}, factor, ridge))
+
+
+def test_text_mix_separates_token_frequency_from_puzzle_weighting():
+    top, row = compare(torch.tensor([4., 1., 1.], dtype=torch.float64),
+                       torch.tensor([[0, 1, 0], [0, 0, 1]]), torch.tensor([[3, 0, 0], [0, 0, 1]]))
+    assert top == 0 and row['increased'] == 1
+    assert row['pooled_ratio'] == pytest.approx(3.25 ** .5)
+    assert row['equal_puzzle_ratio'] == pytest.approx(2.5 ** .5)
+    assert row['other_ratio'] == 1
+    assert row['top_delta_sq'] == 3
 
 
 def test_rotated_future_moment_keeps_initial_eigenspace_and_cross_terms():
