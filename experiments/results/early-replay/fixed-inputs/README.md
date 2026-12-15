@@ -4,6 +4,8 @@
 
 ![The lowest-variance half responds much more to later token frequencies than to later embeddings in three comparisons.](mix.svg)
 
+**[How the first 55 updates add up](first-55.md).** IAM made the larger change on 21 of the last 23 updates. Its steps partly cancelled earlier movement, while AdamW’s tended to reinforce it.
+
 **[Both optimizers through 100 updates](first-100.md).** Changing only the text increased the first query’s low-variance response by 2.265× for IAM and 2.274× for AdamW. Across the whole network, AdamW’s lead in cumulative response magnitude narrowed from 37.05× to 19.26×.
 
 ## Change one thing at a time

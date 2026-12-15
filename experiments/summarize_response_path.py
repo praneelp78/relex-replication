@@ -89,4 +89,5 @@ if __name__ == '__main__':
     with args.output.open('x') as f:
         writer = csv.DictWriter(f, fieldnames=results[0], delimiter='\t', lineterminator='\n')
         writer.writeheader()
-        writer.writerows(results)
+        # Early steps have no prior displacement to compare with.
+        writer.writerows({k: 'NA' if v is None else v for k, v in row.items()} for row in results)
