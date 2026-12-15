@@ -35,7 +35,9 @@ def main():
     if spec["share"]:
         argv.append("--iam-share-metrics")
     argv += ["--iam-gpu-gram-mb", str(spec["gram"]), "--iam-gpu-master-mb", str(spec["master"])]
-    train.main(argv, callbacks=[UpdateClock(spec["timing"], spec["start"])], local_base=True)
+    argv += ["--iam-gram-chunk", str(spec.get("gram_chunk", 1))]
+    clock = UpdateClock(spec["timing"], spec["start"], spec.get("horizon", 1000))
+    train.main(argv, callbacks=[clock], local_base=True)
 
 
 if __name__ == "__main__":

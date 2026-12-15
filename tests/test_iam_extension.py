@@ -248,3 +248,80 @@ def test_resume_skips_inside_the_right_distributed_epoch(monkeypatch, batch):
         shard = prepare_data_loader(loader, num_processes=4, process_index=rank)
         actual.append(trainer.__new__(trainer)._run_epoch(None, 3, shard))
     torch.testing.assert_close(torch.cat(actual), expected)
+
+
+@pytest.mark.parametrize("size,batch", [("4b", 2), ("8b", 1)])
+def test_continue_past_1000_without_overwriting_the_parent(tmp_path, size, batch):
+    from experiments.iam_extension.continue_training import prepare as extend
+
+    def state_at(folder, step):
+        ckpt = folder / "long" / "resume" / f"checkpoint-{step}"
+        ckpt.mkdir(parents=True)
+        (ckpt / "trainer_state.json").write_text(json.dumps(dict(global_step=step, log_history=[{}] * step)))
+        for f in ["optimizer.pt", "scheduler.pt", "model.safetensors", *(f"rng_state_{i}.pth" for i in range(4))]:
+            (ckpt / f).write_bytes(b"state")
+        return ckpt
+
+    parent = tmp_path / size
+    dest = tmp_path / "next"
+    original = state_at(parent, 1000)
+    (parent / "long/base_model").mkdir()
+    cfg = branch_recipe(size, True, 8192 if size == "4b" else 0, 0, batch)
+    run = parent / "long/run.json"
+    run.write_text(json.dumps(manifest(cfg)))
+    with pytest.raises(ValueError):
+        extend(parent, dest, size, 1000)
+    with pytest.raises(ValueError):
+        extend(parent, dest, "8b" if size == "4b" else "4b", 1500)
+    path = extend(parent, dest, size, 1500, chunk=8)
+    spec = json.loads(path.read_text())
+    assert spec["start"] == 1000 and spec["end"] == spec["horizon"] == 1500
+    assert spec["gram_chunk"] == 8 and spec["batch"] == batch
+    assert json.loads(run.read_text()) == manifest(cfg)
+    assert (path.parent / "resume/checkpoint-1000/optimizer.pt").samefile(original / "optimizer.pt")
+    next_train = json.loads((path.parent / "run.json").read_text())["config"]["training"]
+    assert next_train["snapshot_steps"] == "1100,1200,1300,1400,1500"
+    assert next_train["grpo"]["learning_rate"] == cfg["training"]["grpo"]["learning_rate"]
+    with pytest.raises(FileExistsError):
+        extend(parent, dest, size, 1500)
+    state_at(dest, 1150)
+    with pytest.raises(ValueError):
+        extend(parent, dest, size, 1500, restart=1150, chunk=16)
+    again = extend(parent, dest, size, 1500, restart=1150, chunk=8)
+    assert json.loads(again.read_text())["start"] == 1150
+    state_at(dest, 1500)
+    path = extend(dest, tmp_path / "last", size, 1700)
+    assert json.loads(path.read_text())["gram_chunk"] == 8
+
+
+def test_gram_trial_with_trainer_events(tmp_path, monkeypatch):
+    import torch
+    from transformers import TrainerControl
+    from transformers.trainer_callback import CallbackHandler, DefaultFlowCallback
+
+    from experiments.iam_extension.gram_trial import Clock
+
+    model = torch.nn.Sequential(torch.nn.Embedding(4, 2), torch.nn.Linear(2, 2))
+    model.get_input_embeddings = lambda: model[0]
+    monkeypatch.setattr(torch.cuda, "get_device_name", lambda: "NVIDIA H100 PCIe")
+    monkeypatch.setattr(torch.cuda, "synchronize", lambda: None)
+    monkeypatch.setattr(torch.cuda, "reset_peak_memory_stats", lambda: None)
+    monkeypatch.setattr(torch.cuda, "max_memory_reserved", lambda: 1024)
+    monkeypatch.setattr(torch.cuda, "max_memory_allocated", lambda: 512)
+    args = SimpleNamespace(world_size=1, gradient_accumulation_steps=32, per_device_train_batch_size=2)
+    state, control = TrainerState(), TrainerControl()
+    cb = Clock(tmp_path, 64)
+    handler = CallbackHandler([DefaultFlowCallback, cb], model, None, None, None)
+    handler.on_train_begin(args, state, control)
+    handler.on_step_begin(args, state, control)
+    handler.on_pre_optimizer_step(args, state, control)
+    state.global_step = 1
+    # Avoid the default scheduling callback, which expects the full TrainingArguments.
+    handler.remove_callback(DefaultFlowCallback)
+    handler.on_step_end(args, state, control)
+    logs = dict(loss=0, reward=0.5, reward_std=0.3, grad_norm=3, num_tokens=512)
+    logs["completions/mean_length"] = 2
+    handler.on_log(args, state, control, logs)
+    handler.on_train_end(args, state, control)
+    assert json.loads((tmp_path / "measurements.json").read_text())[0]["generated"] == 128
+    assert json.loads((tmp_path / "final.json").read_text())["steps"] == 1

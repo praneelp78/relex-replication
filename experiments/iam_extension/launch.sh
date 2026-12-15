@@ -49,6 +49,16 @@ if [[ ${PHASE:-baseline} = baseline ]]; then
         python -m experiments.iam_extension.run "$root" 4b bootstrap
     fi
     python -m experiments.iam_extension.run "$root" "$MODEL_SIZE" baseline
+elif [[ $PHASE = extend ]]; then
+    # Keep the original rotation tree intact, even when resuming this extension.
+    [[ ${END_STEP:?} =~ ^[1-9][0-9]*$ ]]
+    parent_run="${PARENT_RUN:-$MODEL_SIZE}"
+    [[ $parent_run = "$MODEL_SIZE" || $parent_run =~ ^${MODEL_SIZE}-[1-9][0-9]*$ ]]
+    extra=()
+    if [[ -n ${RESTART_STEP:-} ]]; then extra+=(--restart "$RESTART_STEP"); fi
+    if [[ -n ${GRAM_CHUNK:-} ]]; then extra+=(--gram-chunk "$GRAM_CHUNK"); fi
+    python -m experiments.iam_extension.continue_training "$MODEL_SIZE" "$root/$parent_run" \
+        "$root/$MODEL_SIZE-$END_STEP" "$END_STEP" "${extra[@]}"
 else
     python -m experiments.iam_extension.sweep "$root" "$MODEL_SIZE" "$PHASE"
 fi

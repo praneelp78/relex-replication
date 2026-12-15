@@ -25,12 +25,13 @@ def mfu(tokens, params, seconds, ranks, peak):
 
 
 class UpdateClock(TrainerCallback):
-    def __init__(self, path, start):
+    def __init__(self, path, start, horizon=1000):
         self.path = Path(path)
         self.start = start
+        self.horizon = horizon
 
     def on_train_begin(self, args, state, control, model, optimizer, **kwargs):
-        if state.global_step != self.start or state.max_steps != 1000:
+        if state.global_step != self.start or state.max_steps != self.horizon:
             raise ValueError(f"Wrong restart or horizon: {state.global_step}, {state.max_steps}")
         if any(g["step_index"] != self.start or g["refresh"] != 16 for g in optimizer.param_groups):
             raise ValueError("IAM step or refresh phase disagrees with Trainer")

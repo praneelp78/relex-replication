@@ -159,13 +159,14 @@ def tune(root, size):
     print("Selected", winner, flush=True)
 
 
-def evaluate(folder, size):
+def evaluate(folder, size, *, steps=None):
     cfg = branch_recipe(size, False, 0, 0, 1)
     tp = cfg["evaluation"]["vllm"]["tensor_parallel_size"]
     devices = os.environ.get("CUDA_VISIBLE_DEVICES", "0,1,2,3").split(",")
     if len(devices) != 4 or tp != 2:
         raise ValueError("Expected two independent TP2 evaluation groups")
-    steps = cfg["training"]["snapshot_steps"].split(",")
+    if steps is None:
+        steps = cfg["training"]["snapshot_steps"].split(",")
 
     def score(group):
         env = dict(
