@@ -34,6 +34,8 @@ class UpdateClock(TrainerCallback):
 
     def check_optimizer(self, optimizer, step):
         if self.adamw:
+            if step == 0 and not optimizer.state:
+                return  # AdamW initializes both moments on the first update.
             count = sum(len(group["params"]) for group in optimizer.param_groups)
             if not count or len(optimizer.state) != count or any(
                 float(s["step"]) != step for s in optimizer.state.values()

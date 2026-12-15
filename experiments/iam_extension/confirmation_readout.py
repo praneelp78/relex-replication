@@ -16,7 +16,7 @@ from relex_replication.data import load_config
 from relex_replication.envs import KnightsKnaves
 
 
-def costs(name, rows, metrics, total_seconds):
+def costs(name, rows, metrics, total_seconds, *, adamw=False):
     """Reconcile per-step clocks with the independent rollout log and timing of the training subprocess."""
     elapsed = 0
     for i, (r, m) in enumerate(zip(rows, metrics["log_history"], strict=True), 1):
@@ -25,7 +25,8 @@ def costs(name, rows, metrics, total_seconds):
             raise ValueError(f"Mismatched update {i}")
         if any(r[k] != m[k] for k in ("reward", "reward_std", "grad_norm", "loss", "learning_rate")):
             raise ValueError("Training clocks disagree with probe")
-        if r["refresh"] != ((i - 1) % 16 == 0) or r["ranks"] != 4 or not 0 < r["optimizer_seconds"] <= r["seconds"]:
+        refresh = not adamw and (i - 1) % 16 == 0
+        if r["refresh"] != refresh or r["ranks"] != 4 or not 0 < r["optimizer_seconds"] <= r["seconds"]:
             raise ValueError("Invalid timing or refresh phase")
         if not elapsed < r["elapsed"] <= total_seconds or not math.isfinite(total_seconds):
             raise ValueError("Invalid elapsed time")

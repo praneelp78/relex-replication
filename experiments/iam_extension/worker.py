@@ -33,7 +33,7 @@ def main():
         argv.append("--gradient-checkpointing")
     if spec["start"]:
         argv.extend(["--resume", str(Path(spec["output"]) / "resume" / f"checkpoint-{spec['start']}")])
-    else:
+    elif spec["size"] == "4b":
         argv.extend(["--extra-resume-step", "10"])
     if not adamw:
         if spec["share"]:

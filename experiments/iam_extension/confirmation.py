@@ -178,8 +178,9 @@ def verify_training(dest, receipt):
     return files
 
 
-def score(root, name, step, devices, files):
-    model = root / name / CHECKPOINTS[step]
+def score(root, name, step, devices, files, *, model=None):
+    if model is None:
+        model = root / name / CHECKPOINTS[step]
     out = root / "dev" / name / f"raw-{step}"
     env = dict(
         os.environ,
