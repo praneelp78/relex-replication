@@ -1,0 +1,52 @@
+2.13.0+cu130 NVIDIA H100 PCIe
+{"width": 9728, "tokens": 2112, "batches": 32, "chunk": 1, "repeat": 0, "seconds": 8.389931611018255, "extra_gpu_bytes": 466747392, "exact": true}
+{"width": 9728, "tokens": 2112, "batches": 32, "chunk": 4, "repeat": 0, "seconds": 2.841288442024961, "extra_gpu_bytes": 846331904, "exact": true}
+{"width": 9728, "tokens": 2112, "batches": 32, "chunk": 8, "repeat": 0, "seconds": 1.9894650769419968, "extra_gpu_bytes": 846331904, "exact": true}
+{"width": 9728, "tokens": 2112, "batches": 32, "chunk": 16, "repeat": 0, "seconds": 1.5910888549406081, "extra_gpu_bytes": 846331904, "exact": true}
+{"width": 9728, "tokens": 2112, "batches": 32, "chunk": 16, "repeat": 1, "seconds": 1.5965408950578421, "extra_gpu_bytes": 846331904, "exact": true}
+{"width": 9728, "tokens": 2112, "batches": 32, "chunk": 8, "repeat": 1, "seconds": 2.020179832004942, "extra_gpu_bytes": 846331904, "exact": true}
+{"width": 9728, "tokens": 2112, "batches": 32, "chunk": 4, "repeat": 1, "seconds": 2.8702213580254465, "extra_gpu_bytes": 846331904, "exact": true}
+{"width": 9728, "tokens": 2112, "batches": 32, "chunk": 1, "repeat": 1, "seconds": 8.051779694971628, "extra_gpu_bytes": 466747392, "exact": true}
+{"width": 9728, "tokens": 2112, "batches": 32, "chunk": 1, "repeat": 2, "seconds": 8.023705094004981, "extra_gpu_bytes": 466747392, "exact": true}
+{"width": 9728, "tokens": 2112, "batches": 32, "chunk": 4, "repeat": 2, "seconds": 2.832189798937179, "extra_gpu_bytes": 846331904, "exact": true}
+{"width": 9728, "tokens": 2112, "batches": 32, "chunk": 8, "repeat": 2, "seconds": 1.9283489979570732, "extra_gpu_bytes": 846331904, "exact": true}
+{"width": 9728, "tokens": 2112, "batches": 32, "chunk": 16, "repeat": 2, "seconds": 1.5568355059949681, "extra_gpu_bytes": 846331904, "exact": true}
+{"width": 9728, "tokens": 2112, "batches": 32, "chunk": 16, "repeat": 3, "seconds": 1.5425741170765832, "extra_gpu_bytes": 846331904, "exact": true}
+{"width": 9728, "tokens": 2112, "batches": 32, "chunk": 8, "repeat": 3, "seconds": 1.9165287809446454, "extra_gpu_bytes": 846331904, "exact": true}
+{"width": 9728, "tokens": 2112, "batches": 32, "chunk": 4, "repeat": 3, "seconds": 2.728605724987574, "extra_gpu_bytes": 846331904, "exact": true}
+{"width": 9728, "tokens": 2112, "batches": 32, "chunk": 1, "repeat": 3, "seconds": 7.790996083058417, "extra_gpu_bytes": 466747392, "exact": true}
+median 9728 {1: 8.023705094004981, 4: 2.832189798937179, 8: 1.9283489979570732, 16: 1.5568355059949681}
+{"width": 12288, "tokens": 1280, "batches": 64, "chunk": 1, "repeat": 0, "seconds": 24.637840503943153, "extra_gpu_bytes": 673185792, "exact": true}
+{"width": 12288, "tokens": 1280, "batches": 64, "chunk": 4, "repeat": 0, "seconds": 7.054294442059472, "extra_gpu_bytes": 1277165568, "exact": true}
+{"width": 12288, "tokens": 1280, "batches": 64, "chunk": 8, "repeat": 0, "seconds": 4.270092381979339, "extra_gpu_bytes": 1277165568, "exact": true}
+{"width": 12288, "tokens": 1280, "batches": 64, "chunk": 16, "repeat": 0, "seconds": 3.0128604440251365, "extra_gpu_bytes": 1277165568, "exact": true}
+{"width": 12288, "tokens": 1280, "batches": 64, "chunk": 16, "repeat": 1, "seconds": 3.055932546965778, "extra_gpu_bytes": 1277165568, "exact": true}
+{"width": 12288, "tokens": 1280, "batches": 64, "chunk": 8, "repeat": 1, "seconds": 4.197043447056785, "extra_gpu_bytes": 1277165568, "exact": true}
+{"width": 12288, "tokens": 1280, "batches": 64, "chunk": 4, "repeat": 1, "seconds": 6.889368616975844, "extra_gpu_bytes": 1277165568, "exact": true}
+{"width": 12288, "tokens": 1280, "batches": 64, "chunk": 1, "repeat": 1, "seconds": 24.161988932988606, "extra_gpu_bytes": 673185792, "exact": true}
+{"width": 12288, "tokens": 1280, "batches": 64, "chunk": 1, "repeat": 2, "seconds": 24.086164418025874, "extra_gpu_bytes": 673185792, "exact": true}
+{"width": 12288, "tokens": 1280, "batches": 64, "chunk": 4, "repeat": 2, "seconds": 6.8301825830712914, "extra_gpu_bytes": 1277165568, "exact": true}
+{"width": 12288, "tokens": 1280, "batches": 64, "chunk": 8, "repeat": 2, "seconds": 4.159444949007593, "extra_gpu_bytes": 1277165568, "exact": true}
+{"width": 12288, "tokens": 1280, "batches": 64, "chunk": 16, "repeat": 2, "seconds": 3.06969674595166, "extra_gpu_bytes": 1277165568, "exact": true}
+{"width": 12288, "tokens": 1280, "batches": 64, "chunk": 16, "repeat": 3, "seconds": 3.028007332002744, "extra_gpu_bytes": 1277165568, "exact": true}
+{"width": 12288, "tokens": 1280, "batches": 64, "chunk": 8, "repeat": 3, "seconds": 4.241091149044223, "extra_gpu_bytes": 1277165568, "exact": true}
+{"width": 12288, "tokens": 1280, "batches": 64, "chunk": 4, "repeat": 3, "seconds": 6.7415757639100775, "extra_gpu_bytes": 1277165568, "exact": true}
+{"width": 12288, "tokens": 1280, "batches": 64, "chunk": 1, "repeat": 3, "seconds": 24.148428843007423, "extra_gpu_bytes": 673185792, "exact": true}
+median 12288 {1: 24.148428843007423, 4: 6.8301825830712914, 8: 4.197043447056785, 16: 3.055932546965778}
+{"width": 4096, "tokens": 1280, "batches": 64, "chunk": 1, "repeat": 0, "seconds": 2.7841229380574077, "extra_gpu_bytes": 90177536, "exact": true}
+{"width": 4096, "tokens": 1280, "batches": 64, "chunk": 4, "repeat": 0, "seconds": 0.8063133829273283, "extra_gpu_bytes": 157286400, "exact": true}
+{"width": 4096, "tokens": 1280, "batches": 64, "chunk": 8, "repeat": 0, "seconds": 0.47000525798648596, "extra_gpu_bytes": 157286400, "exact": true}
+{"width": 4096, "tokens": 1280, "batches": 64, "chunk": 16, "repeat": 0, "seconds": 0.3024786500027403, "extra_gpu_bytes": 157286400, "exact": true}
+{"width": 4096, "tokens": 1280, "batches": 64, "chunk": 16, "repeat": 1, "seconds": 0.301813535974361, "extra_gpu_bytes": 157286400, "exact": true}
+{"width": 4096, "tokens": 1280, "batches": 64, "chunk": 8, "repeat": 1, "seconds": 0.463787624030374, "extra_gpu_bytes": 157286400, "exact": true}
+{"width": 4096, "tokens": 1280, "batches": 64, "chunk": 4, "repeat": 1, "seconds": 0.8045118800364435, "extra_gpu_bytes": 157286400, "exact": true}
+{"width": 4096, "tokens": 1280, "batches": 64, "chunk": 1, "repeat": 1, "seconds": 2.819887313991785, "extra_gpu_bytes": 90177536, "exact": true}
+{"width": 4096, "tokens": 1280, "batches": 64, "chunk": 1, "repeat": 2, "seconds": 2.760821072035469, "extra_gpu_bytes": 90177536, "exact": true}
+{"width": 4096, "tokens": 1280, "batches": 64, "chunk": 4, "repeat": 2, "seconds": 0.7970203689765185, "extra_gpu_bytes": 157286400, "exact": true}
+{"width": 4096, "tokens": 1280, "batches": 64, "chunk": 8, "repeat": 2, "seconds": 0.46867908106651157, "extra_gpu_bytes": 157286400, "exact": true}
+{"width": 4096, "tokens": 1280, "batches": 64, "chunk": 16, "repeat": 2, "seconds": 0.30334360897541046, "extra_gpu_bytes": 157286400, "exact": true}
+{"width": 4096, "tokens": 1280, "batches": 64, "chunk": 16, "repeat": 3, "seconds": 0.3035337289329618, "extra_gpu_bytes": 157286400, "exact": true}
+{"width": 4096, "tokens": 1280, "batches": 64, "chunk": 8, "repeat": 3, "seconds": 0.4668372180312872, "extra_gpu_bytes": 157286400, "exact": true}
+{"width": 4096, "tokens": 1280, "batches": 64, "chunk": 4, "repeat": 3, "seconds": 0.794758633011952, "extra_gpu_bytes": 157286400, "exact": true}
+{"width": 4096, "tokens": 1280, "batches": 64, "chunk": 1, "repeat": 3, "seconds": 2.802879062946886, "extra_gpu_bytes": 90177536, "exact": true}
+median 4096 {1: 2.802879062946886, 4: 0.7970203689765185, 8: 0.4668372180312872, 16: 0.30334360897541046}
