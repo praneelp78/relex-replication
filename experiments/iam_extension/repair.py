@@ -12,7 +12,7 @@ from collections import Counter
 from pathlib import Path
 
 import torch
-from tokenizers import Tokenizer
+from transformers import AutoTokenizer
 
 from experiments.iam_extension.sweep import write_json
 from experiments.knights_knaves_outcomes import positions
@@ -83,12 +83,13 @@ def plan(base):
         raise ValueError("Invalid split")
     if {r["prompt"] for r in fit} & {r["prompt"] for r in score}:
         raise ValueError("Overlapping training and development prompts")
-    tok = Tokenizer.from_file(str(base / "tokenizer.json"))
-    tok.no_truncation()
-    tok.no_padding()
+    # Qwen's base tokenizer needs the Transformers pre-tokenizer configuration.
+    # Encoding tokenizer.json directly produces different lengths on the pinned base.
+    tok = AutoTokenizer.from_pretrained(base, local_files_only=True)
     order = torch.randperm(len(fit), generator=torch.Generator().manual_seed(1)).tolist()[: STEPS * PROMPTS]
     ids = [fit[i]["question_id"] for i in order]
-    lengths = [len(x.ids) for x in tok.encode_batch([fit[i]["prompt"] for i in order], add_special_tokens=False)]
+    tokens = tok([fit[i]["prompt"] for i in order], add_special_tokens=False)["input_ids"]
+    lengths = [len(ids) for ids in tokens]
     totals = [sum(lengths[j : j + PROMPTS]) * SAMPLES for j in range(0, len(order), PROMPTS)]
     return dict(
         dev=dev,
