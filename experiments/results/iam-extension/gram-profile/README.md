@@ -2,6 +2,8 @@
 
 The [follow-up profile](../grpo-profile/) separates policy work from rollout generation and checks the first update against an unchanged repeat.
 
+The [8B production profile](../8b-profile/) covers three refresh cycles and the host transfer cost of collecting the input moments.
+
 ## Four-GPU production profile
 
 One live Qwen3-4B-Base GRPO run on four H100 PCIe GPUs, 256 completions per update, 64 per rank, microbatch two. IAM updates the input moment every 16 steps. The selected [production recipe](../speed) already shares identical input moments and caches some moments and FP32 master weights on device.

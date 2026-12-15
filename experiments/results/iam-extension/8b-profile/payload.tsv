@@ -1,0 +1,5 @@
+chunk	gram_d2h_gib	gram_h2d_gib	bf16_row_traffic_bound_gib	bf16_pending_bound_gib
+1	6912.0	108.0	0	0.0
+4	1728.0	1728.0	1056.1640625	81.0
+8	864.0	864.0	1056.1640625	189.0
+16	432.0	432.0	1056.1640625	405.0
