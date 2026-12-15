@@ -4,6 +4,8 @@
 
 ![The lowest-variance half responds much more to later token frequencies than to later embeddings in three comparisons.](mix.svg)
 
+**[Both optimizers through 100 updates](first-100.md).** Changing only the text increased the first query’s low-variance response by 2.265× for IAM and 2.274× for AdamW. Across the whole network, AdamW’s lead in cumulative response magnitude narrowed from 37.05× to 19.26×.
+
 ## Change one thing at a time
 
 We froze the first query's BF16 weight difference from the base to each endpoint. We kept the lowest-variance half of input directions from IAM's step-33 training batch, using the [recovered projectors](../README.md#recovering-the-same-input-directions-for-the-adamw-control). Both optimizers used the **same IAM inputs**. This measures their changes on a common distribution. AdamW's own generations will differ.
