@@ -6,8 +6,8 @@ from collections import defaultdict
 from pathlib import Path
 
 
-def compatible_assignments(n, mean, sample_std):
-    """Return (fully correct, scorable) pairs in increasing order of correct count."""
+def compatible_histograms(n, mean, sample_std):
+    """Return (correct, wrong, missing, invalid) counts compatible with the reward moments."""
     # Twice the reward is integer-valued: -6 invalid format, -2 missing assignment,
     # -1 wrong assignment, +6 correct. Recover the integer first and second sums.
     total = 2 * n * mean
@@ -24,10 +24,33 @@ def compatible_assignments(n, mean, sample_std):
         missing = five_invalid_plus_missing - 5 * invalid
         wrong = n - invalid - missing - correct
         if remainder == 0 and min(invalid, missing, wrong) >= 0:
-            feasible.append((correct, correct + wrong))
+            feasible.append((correct, wrong, missing, invalid))
     if not feasible:
         raise ValueError(f"No feasible reward histogram for batch of {n}: {mean}, {sample_std}")
     return feasible
+
+
+def compatible_assignments(n, mean, sample_std):
+    """Return (fully correct, scorable) pairs in increasing order of correct count."""
+    return [(c, c + w) for c, w, _, _ in compatible_histograms(n, mean, sample_std)]
+
+
+def unanimous_bounds(counts, group_size, uniform):
+    """Min and max groups entirely in the first category, given the number with one reward."""
+    if group_size < 2 or not counts or min(counts) < 0 or sum(counts) % group_size:
+        raise ValueError("Invalid reward group counts")
+    groups = sum(counts) // group_size
+    if not isinstance(uniform, int) or not 0 <= uniform <= groups:
+        raise ValueError("Invalid reward group counts")
+    # Each mixed group can contain at most group_size - 1 of any one category.
+    # This is sufficient too. Deal the remaining rewards cyclically to the mixed
+    # groups, one category at a time. Each group fills, and none can be uniform.
+    capacity = (groups - uniform) * (group_size - 1)
+    lower = [max(0, (n - capacity + group_size - 1) // group_size) for n in counts]
+    upper = [n // group_size for n in counts]
+    if any(a > b for a, b in zip(lower, upper, strict=True)) or not sum(lower) <= uniform <= sum(upper):
+        return None
+    return max(lower[0], uniform - sum(upper[1:])), min(upper[0], uniform - sum(lower[1:]))
 
 
 def compatible_correct_counts(n, mean, sample_std):
