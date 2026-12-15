@@ -76,6 +76,30 @@ def test_probe_sign_and_prompt_guard(tmp_path):
         callback.on_log(args, state, None, logs=logs)
 
 
+def test_role_shuffle_respects_name_order_and_excludes_unscorable_answers():
+    from experiments.iam_extension.repair_readout import role_checks
+
+    truth = "Alice is a knight\nBob is a knave"
+    questions = {
+        i: dict(
+            prompt=f"<|im_start|>user\nYou meet 2 inhabitants: {people}.", ground_truth={"solution_text_format": truth}
+        )
+        for i, people in enumerate(["Alice and Bob", "Bob and Alice", "Bob and Alice"])
+    }
+    answers = {
+        i: dict(response=f"<answer>{truth}</answer>" if i < 2 else "", output_tokens=n)
+        for i, n in enumerate([98, 128, 190])
+    }
+    scores = {i: KnightsKnaves().score(q, answers[i]["response"]) for i, q in questions.items()}
+    result = role_checks("iam", questions, scores, answers)
+    assert result["correct"] == result["scorable"] == 2
+    assert result["median_length"] == 128 and result["at_most_128_tokens"] == 2
+    assert result["shuffled_expected_correct"] == 1
+    scores[0]["correct"] = False
+    with pytest.raises(ValueError, match="Role assignment"):
+        role_checks("iam", questions, scores, answers)
+
+
 def test_paired_treatments_and_interaction():
     from experiments.iam_extension.repair_readout import by_base_outcome, factorial, pairs
 

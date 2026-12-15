@@ -5,15 +5,17 @@ import json
 import math
 from itertools import combinations
 from pathlib import Path
-from statistics import mean, stdev
+from statistics import mean, median, stdev
 
 from experiments.iam_extension.compare import audit, weight_digest
 from experiments.iam_extension.repair import ARMS, DEV_PER_SIZE, PROMPTS, SAMPLES, STEPS, config, verify_history
 from experiments.knights_knaves_grid import paired_counts
 from experiments.knights_knaves_groups import estimate
-from experiments.knights_knaves_outcomes import write_table
+from experiments.knights_knaves_outcomes import positions, shuffled_roles, write_table
+from experiments.paired_results import records
+from relex_replication._vendor.logic_rl import kk
 from relex_replication.data import sha256_file
-from relex_replication.envs import KnightsKnaves
+from relex_replication.envs import KK_PREFIX, KnightsKnaves, quietly
 
 # Both ranks independently reproduced this design against the pinned base before training.
 BASE_WEIGHTS = "e33d21a2e1cb1d06bbb208cdbc6d86b763fb4a0c91eb5ed8d532f3f7ffb3bef5"
@@ -96,6 +98,30 @@ def by_base_outcome(answers):
             )
 
 
+def role_checks(name, questions, scores, generations):
+    """Hold puzzle size and the predicted role distribution fixed while shuffling pairings."""
+    items = []
+    for qid, puzzle in questions.items():
+        names, gold = positions(puzzle)
+        score = scores[qid]
+        answer, _ = quietly(kk.extract_solution, KK_PREFIX + generations[qid]["response"])
+        parsed = quietly(kk.parse_model_answer, answer, names) if score["format_valid"] and answer else None
+        roles = "".join("1" if parsed[n] == "knight" else "0" for n in names) if parsed else ""
+        if (roles == gold) != score["correct"] or bool(roles) != (score["reward"] in (-0.5, 3)):
+            raise ValueError(f"Role assignment and score disagree for {qid}")
+        items.append(dict(people=len(names), gold_roles=gold, predicted_roles=roles))
+    lengths = [generations[q]["output_tokens"] for q in questions]
+    return dict(
+        arm=name,
+        questions=len(items),
+        scorable=sum(bool(r["predicted_roles"]) for r in items),
+        correct=sum(row["correct"] for row in scores.values()),
+        median_length=median(lengths),
+        at_most_128_tokens=sum(n <= 128 for n in lengths),
+        **shuffled_roles(items, "predicted"),
+    )
+
+
 def factorial(answers):
     # Difference in differences is paired within puzzle. These are descriptive,
     # unadjusted intervals over puzzles with a single training seed.
@@ -118,7 +144,7 @@ def report(root, out):
     if sha256_file(root / "plan.json") != PLAN:
         raise ValueError("Development plan differs from the preflight receipt")
     plan = json.loads((root / "plan.json").read_text())
-    scores, rows, dynamics = {}, [], []
+    scores, rows, dynamics, roles = {}, [], [], []
     for name in ["base", *ARMS]:
         result = root / f"{name}-result.json"
         if not result.exists():
@@ -157,6 +183,7 @@ def report(root, out):
             dynamics.extend(training(name, json.loads((dest / "metrics.json").read_text()), plan))
         questions = {r["question_id"]: r for r in KnightsKnaves().test_rows(cfg)}
         row, scores[name] = audit(folder, cfg, questions, expected=5 * DEV_PER_SIZE)
+        roles.append(role_checks(name, questions, scores[name], records(folder / "generations.jsonl")))
         row.update(
             arm=name,
             checkpoint=0 if name == "base" else STEPS,
@@ -169,6 +196,7 @@ def report(root, out):
     out.mkdir(parents=True, exist_ok=False)
     for label, values in (
         ("development", rows),
+        ("roles", roles),
         ("training", dynamics),
         ("pairs", list(pairs(scores))),
         ("by-base-outcome", list(by_base_outcome(scores))),
