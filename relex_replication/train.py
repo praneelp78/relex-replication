@@ -294,7 +294,7 @@ def build_trainer_class(snapshot_steps: set[int], trajectory: Path, data: Mappin
     return SnapshotTrainer, SaveAtSnapshots
 
 
-def main(argv: list[str] | None = None, *, callbacks=(), local_base=False, observe_loss_inputs=None) -> None:
+def main(argv: list[str] | None = None, *, callbacks=(), local_base=False, observe_loss_inputs=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--env", choices=ENV_NAMES, default="math")
@@ -406,6 +406,7 @@ def main(argv: list[str] | None = None, *, callbacks=(), local_base=False, obser
             callbacks=[callback_class(), *callbacks],
         )
     trainer.train(resume_from_checkpoint=str(args.resume) if args.resume else None)
+    return trainer
 
 
 if __name__ == "__main__":

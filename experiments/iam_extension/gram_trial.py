@@ -13,6 +13,7 @@ from transformers import TrainerCallback
 from experiments.iam_extension.clock import mfu, peak_tflops
 from experiments.iam_extension.gram_profile import PhaseProfile
 from experiments.iam_extension.gram_trace import GramTrace
+from experiments.iam_extension.pair_replay import replay
 from experiments.iam_extension.run import branch_recipe
 from experiments.iam_extension.sweep import write_json
 from relex_replication import train
@@ -91,9 +92,9 @@ class Clock(TrainerCallback):
         write_json(self.dest / "final.json", dict(steps=len(self.history), policy_sha256=digest.hexdigest()))
 
 
-def main(root, base, chunk, batch, steps, *, trace=False, profile=False):
-    if trace and profile:
-        raise ValueError("Tracing invalidates profiling")
+def main(root, base, chunk, batch, steps, *, trace=False, profile=False, pair_replay=False):
+    if sum((trace, profile, pair_replay)) > 1:
+        raise ValueError("Select one diagnostic at a time")
     dest = root / f"chunk-{chunk}"
     dest.mkdir()
     (dest / "base_model").symlink_to(base, target_is_directory=True)
@@ -135,9 +136,13 @@ def main(root, base, chunk, batch, steps, *, trace=False, profile=False):
         probe = GramTrace(dest)
         callbacks.append(probe)
         print("Tracing GRPO updates. Exclude measurement times from speed comparisons.", flush=True)
-    train.main(args, callbacks=callbacks, local_base=True, observe_loss_inputs=probe.observe if probe else None)
+    trainer = train.main(
+        args, callbacks=callbacks, local_base=True, observe_loss_inputs=probe.observe if probe else None
+    )
     if json.loads((dest / "final.json").read_text())["steps"] != steps:
         raise ValueError("Incomplete timing")
+    if pair_replay:
+        replay(trainer, dest / "pairing.json")
 
 
 if __name__ == "__main__":
@@ -150,6 +155,7 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--trace", action="store_true", help="compare update hashes, invalidates timing")
     mode.add_argument("--profile", action="store_true", help="measure phase times, PSI, and post-trim padding")
+    mode.add_argument("--pair-replay", action="store_true", help="compare gradients on the final fixed rollout")
     args = parser.parse_args()
     main(
         args.root.resolve(),
@@ -159,4 +165,5 @@ if __name__ == "__main__":
         args.steps,
         trace=args.trace,
         profile=args.profile,
+        pair_replay=args.pair_replay,
     )
