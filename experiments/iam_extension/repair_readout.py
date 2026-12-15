@@ -75,6 +75,27 @@ def pairs(answers):
         )
 
 
+def by_base_outcome(answers):
+    """Separate gains on previously missed puzzles from retention of base solves."""
+    if "base" not in answers:
+        return
+    base = answers["base"]
+    for solved in (False, True):
+        ids = [q for q, row in base.items() if bool(row["correct"]) == solved]
+        if len(ids) < 2:
+            continue
+        group = {name: {q: rows[q] for q in ids} for name, rows in answers.items() if name != "base"}
+        for comparison in pairs(group):
+            ref, arm = comparison["reference"], comparison["arm"]
+            yield dict(
+                base_correct=solved,
+                questions=len(ids),
+                reference_correct=sum(r["correct"] for r in group[ref].values()),
+                arm_correct=sum(r["correct"] for r in group[arm].values()),
+                **comparison,
+            )
+
+
 def factorial(answers):
     # Difference in differences is paired within puzzle. These are descriptive,
     # unadjusted intervals over puzzles with a single training seed.
@@ -150,6 +171,7 @@ def report(root, out):
         ("development", rows),
         ("training", dynamics),
         ("pairs", list(pairs(scores))),
+        ("by-base-outcome", list(by_base_outcome(scores))),
         ("factorial", list(factorial(scores))),
     ):
         if values:

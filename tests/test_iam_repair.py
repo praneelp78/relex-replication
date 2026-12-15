@@ -77,10 +77,16 @@ def test_probe_sign_and_prompt_guard(tmp_path):
 
 
 def test_paired_treatments_and_interaction():
-    from experiments.iam_extension.repair_readout import factorial, pairs
+    from experiments.iam_extension.repair_readout import by_base_outcome, factorial, pairs
 
     def scores(values):
         return {i: dict(correct=bool(v), reward=3 if v else -0.5) for i, v in enumerate(values)}
+
+    trial = {"base": scores([0, 0, 1, 1]), "adamw": scores([1, 1, 0, 1]), "iam": scores([1, 0, 1, 1])}
+    missed, solved = by_base_outcome(trial)
+    assert not missed["base_correct"] and solved["base_correct"]
+    assert (missed["reference_correct"], missed["arm_correct"], missed["regressions"]) == (2, 1, 1)
+    assert (solved["reference_correct"], solved["arm_correct"], solved["repairs"]) == (1, 2, 1)
 
     answers = {"iam": scores([0, 0, 0, 0]), "iam-x8": scores([0, 1, 0, 0]), "iam-m90": scores([0, 0, 1, 0])}
     assert not list(factorial(answers))
@@ -208,3 +214,20 @@ def test_evaluation_retry_reuses_only_finished_arm(tmp_path, monkeypatch):
     (dest / "training.json").unlink()
     with pytest.raises(FileExistsError):
         repair.train_or_reuse(*args)
+
+
+def test_larger_weight_change_can_move_fixed_inputs_less():
+    from experiments.iam_extension.repair_geometry import layer_products, summarize
+
+    x = torch.tensor([[0.0, 4.0]])
+    y = torch.tensor([[2.0, 0.0]])
+    p = torch.diag(torch.tensor([1.0, 0.125]))
+    layer = layer_products(x, y, p.repeat(1, 2))
+    raw = summarize([layer["weights"]])
+    fixed = summarize([layer["responses_1"], layer["responses_2"]])
+    assert raw["arm_over_adamw"] == 2
+    assert fixed["arm_over_adamw"] == 0.25
+    assert fixed["arm_rms"] == pytest.approx(0.5 / 2**0.5) and fixed["cosine"] == 0
+    assert summarize([layer_products(x, -x, p)["weights"]])["cosine"] == -1
+    with pytest.raises(ValueError, match="odd"):
+        layer_products(x, y, p[:, :1])
