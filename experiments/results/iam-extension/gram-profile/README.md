@@ -17,6 +17,22 @@ Useful MFU here estimates 8 × non-embedding parameters × prompt-plus-completio
 
 [pressure.tsv](pressure.tsv) includes a separate 8B AdamW window on another node. The models and devices differed, so this window only provides host pressure context. Archive traffic was active during profiling. The sampler field rss is the cgroup memory.current counter, which includes file cache.
 
+## How much does refresh cost over a long run?
+
+On updates 12–331 of the same run, **five updates took a median of 345 seconds without a refresh and 572 seconds with one**. These are the 216 and 100 respective overlapping windows, measured on the synchronized clocks. Over the full 320 updates, wall throughput including checkpointing was **3,219 tokens/s**, of which **2,396 tokens/s** were generated. Estimated useful MFU was **3.09%** on that wall clock.
+
+| Synchronized training clocks | Updates | Seconds per update | Optimizer seconds per update | Generated tokens per update | Total tokens/s | Useful MFU |
+|---|---:|---:|---:|---:|---:|---:|
+| Ordinary | 300 | 68.97 | 18.98 | 203,096 | 3,956 | 3.80% |
+| Refresh | 20 | 298.51 | 32.41 | 201,555 | 910 | 0.87% |
+| All | 320 | 83.32 | 19.82 | 203,000 | 3,274 | 3.15% |
+
+Across twenty cycles, compare each refresh to the mean of the other 15 updates in its cycle. Of the extra 229.54 seconds per refresh, **94.1% fell outside the optimizer call**. That time includes input collection, rollout generation, forward and backward passes, and synchronization. Response counts vary, so the comparison alone cannot isolate the hooks. We sampled PSI and GPU activity only during the shorter window above.
+
+Removing the entire observed excess while holding everything else fixed would save 16.9% of wall time, equivalent to **1.20× throughput**. This is a projection. Even a perfect fix for the periodic cost would leave the ordinary updates as the largest opportunity. They account for 76% of the observed wall time.
+
+[Clock records](cycles.jsonl) include step 11 as the elapsed-time origin and the planned prompt totals for validation. Run `python cycles.py` from this folder to regenerate the [pooled timing table](cycles.tsv) on standard output. The window and projection statistics go to standard error.
+
 ## Isolated input moments
 
 For CPU-resident accumulators, keep up to 15 microbatches of compact valid input rows in their original dtype on the host. Replay each product on the GPU in the original order with the same FP32 additions, then transfer the running sum. This trades host buffering and a temporary GPU accumulator for fewer large transfers. The default remains one microbatch.
