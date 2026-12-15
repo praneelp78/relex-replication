@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import re
 import subprocess
 import sys
@@ -132,6 +133,9 @@ def evaluate(root, name, model):
             str(out),
             "--disable-vllm-custom-all-reduce",
         ],
+        # Use the same sampler as the main evaluation grid. The FlashInfer JIT
+        # cannot compile sampling with this cluster's installed CUDA headers.
+        env=dict(os.environ, VLLM_USE_FLASHINFER_SAMPLER="0"),
         check=True,
     )
     res = json.loads((out / "summary.json").read_text())
@@ -156,6 +160,54 @@ def verify_history(state, receipt):
         prev = r["num_tokens"]
 
 
+def train_or_reuse(root, base, name, cfg, receipt):
+    dest = root / name
+    manifest = dict(config=cfg, env="kk", world_size=2)
+    timing = dest / "training.json"
+    if not timing.exists():
+        start = time.monotonic()
+        dest.mkdir()
+        (dest / "base_model").symlink_to(base, target_is_directory=True)
+        write_json(dest / "run.json", manifest)
+        subprocess.run(
+            [
+                "accelerate",
+                "launch",
+                "--multi_gpu",
+                "--main_process_port",
+                "0",
+                "--num_machines",
+                "1",
+                "--num_processes",
+                "2",
+                "--mixed_precision",
+                "bf16",
+                "--dynamo_backend",
+                "no",
+                "-m",
+                "experiments.iam_extension.repair_worker",
+                str(root),
+                name,
+            ],
+            check=True,
+        )
+        elapsed = time.monotonic() - start
+    else:
+        elapsed = json.loads(timing.read_text())["training_seconds"]
+        if not math.isfinite(elapsed) or elapsed <= 0:
+            raise ValueError("Invalid training time")
+    if json.loads((dest / "run.json").read_text()) != manifest:
+        raise ValueError("Training identity changed")
+    verify_history(json.loads((dest / "metrics.json").read_text()), receipt)
+    model = dest / "resume" / f"checkpoint-{STEPS}"
+    state = json.loads((model / "trainer_state.json").read_text())
+    if state["global_step"] != STEPS or not (model / "model.safetensors").stat().st_size:
+        raise ValueError("Incomplete trained policy")
+    if not timing.exists():
+        write_json(timing, dict(training_seconds=elapsed))
+    return model, elapsed
+
+
 def run(root, base, names):
     root.mkdir(parents=True, exist_ok=True)
     if (root / "plan.json").exists():
@@ -168,41 +220,12 @@ def run(root, base, names):
         cfg = config(base, receipt["dev"], name)
         if load_config(root / f"{name}.json", "kk") != cfg:
             raise ValueError("Changed recipe")
-        start = time.monotonic()
-        model = base
+        if (root / f"{name}-result.json").exists():
+            raise FileExistsError(f"Arm {name} already completed")
+        model, elapsed = base, 0.0
         if name != "base":
-            dest = root / name
-            dest.mkdir()
-            (dest / "base_model").symlink_to(base, target_is_directory=True)
-            manifest = dict(config=cfg, env="kk", world_size=2)
-            write_json(dest / "run.json", manifest)
-            subprocess.run(
-                [
-                    "accelerate",
-                    "launch",
-                    "--multi_gpu",
-                    "--main_process_port",
-                    "0",
-                    "--num_machines",
-                    "1",
-                    "--num_processes",
-                    "2",
-                    "--mixed_precision",
-                    "bf16",
-                    "--dynamo_backend",
-                    "no",
-                    "-m",
-                    "experiments.iam_extension.repair_worker",
-                    str(root),
-                    name,
-                ],
-                check=True,
-            )
-            model = dest / "resume" / f"checkpoint-{STEPS}"
-            if json.loads((dest / "run.json").read_text()) != manifest:
-                raise ValueError("Training identity changed")
-            verify_history(json.loads((dest / "metrics.json").read_text()), receipt)
-        elapsed = time.monotonic() - start
+            model, elapsed = train_or_reuse(root, base, name, cfg, receipt)
+        start = time.monotonic()
         print("Scoring", name, "after", elapsed, "seconds", flush=True)
         result = evaluate(root, name, model)
         write_json(
@@ -211,7 +234,7 @@ def run(root, base, names):
                 name=name,
                 training_seconds=elapsed,
                 summary=result,
-                evaluation_seconds=time.monotonic() - start - elapsed,
+                evaluation_seconds=time.monotonic() - start,
             ),
         )
         print("Complete", name, result, flush=True)

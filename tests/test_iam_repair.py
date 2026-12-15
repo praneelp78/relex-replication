@@ -138,3 +138,54 @@ def test_sharded_model_identity():
     assert weight_digest({"model.safetensors": "d"}) == "d"
     with pytest.raises(ValueError):
         weight_digest({"tokenizer.json": "t"})
+
+
+def test_evaluation_retry_reuses_only_finished_arm(tmp_path, monkeypatch):
+    from experiments.iam_extension import repair
+
+    dest = tmp_path / "adamw"
+    model = dest / "resume" / "checkpoint-32"
+    dev = tmp_path / "dev" / "adamw"
+    plan = dict(prompt_tokens=[64] * STEPS)
+    calls = []
+
+    def fake_run(argv, **kwargs):
+        calls.append(argv[0])
+        if argv[0] == "accelerate":
+            assert "env" not in kwargs
+            model.mkdir(parents=True)
+            (model / "model.safetensors").write_bytes(b"weights")
+            rows = [
+                dict(
+                    step=i,
+                    num_tokens=128 * i,
+                    learning_rate=1e-5,
+                    loss=0,
+                    grad_norm=1,
+                    reward=0,
+                    reward_std=0,
+                    **{"completions/mean_length": 1},
+                )
+                for i in range(1, STEPS + 1)
+            ]
+            state = dict(global_step=STEPS, log_history=rows)
+            repair.write_json(dest / "metrics.json", state)
+            repair.write_json(model / "trainer_state.json", state)
+        else:
+            assert kwargs["env"]["VLLM_USE_FLASHINFER_SAMPLER"] == "0"
+            dev.mkdir(parents=True)
+            repair.write_json(dev / "summary.json", dict(questions=320))
+
+    monkeypatch.setattr(repair.subprocess, "run", fake_run)
+    args = (tmp_path, tmp_path / "seed", "adamw", {}, plan)
+    first = repair.train_or_reuse(*args)
+    assert first[0] == model
+    assert repair.train_or_reuse(*args) == first
+    assert calls == ["accelerate"]
+    assert repair.evaluate(tmp_path, "adamw", model) == dict(questions=320)
+    repair.write_json(dest / "run.json", {})
+    with pytest.raises(ValueError, match="identity"):
+        repair.train_or_reuse(*args)
+    (dest / "training.json").unlink()
+    with pytest.raises(FileExistsError):
+        repair.train_or_reuse(*args)
