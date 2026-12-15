@@ -39,6 +39,8 @@ Memory limits the group size. With four ranks and a 4,096-token cap, the additio
 
 The [training samples](training.tsv) show 9,137–9,162 correct answers out of 15,360 (59.49–59.65%) in updates 441–500 and 10,046 of 15,360 (65.40%) in 501–560. Mean completion length changed from 945 to 950 tokens. The bounds reflect all answer counts compatible with the logged reward mean and sample standard deviation. These windows used different training prompts. Measuring the performance ceiling requires scoring the same held-out questions at successive checkpoints.
 
+The [reward group analysis](../reward-groups/) checks how often GRPO could compare a correct assignment to an incorrect one through step 575.
+
 ## Reproduce
 
 From the repository root, run `PYTHONPATH=. python experiments/results/iam-extension/8b-profile/report.py`. It validates the [clock records](steps.jsonl) against planned prompt totals and the [compressed samples](samples.jsonl.gz) against their uncompressed SHA-256. It also reads the [earlier training history](../../8b-kk/iam/training-updates.tsv) and regenerates the four tables.
