@@ -1,8 +1,8 @@
 """Compare Qwen3-8B RELEX projections with continued GRPO and the fitted endpoint."""
 import argparse
 import csv
-from pathlib import Path
 import subprocess
+from pathlib import Path
 
 from experiments.evaluate_grid import variants
 from experiments.knights_knaves_grid import paired_counts
@@ -59,7 +59,7 @@ def report(evaluations, output):
             'kuva', 'line', str(table), '--x', axis, '--y', 'GRPO,RELEX', '--legend',
             '--title', title, '--subtitle', f'8B Knights and Knaves   /   GRPO reference at {reference}',
             '--x-label', label, '--y-label', 'Solved out of 498', '--stroke-width', '3',
-            '--y-min', '0', '--y-max', '350' if stem == 'horizons' else '180',
+            '--y-min', '0', '--y-max', '500' if stem == 'horizons' else '250',
             '--width', '850', '--height', '405', '--palette', 'wong', '--na-strategy', 'error',
             '-o', str(output / f'{stem}.svg'),
         ], check=True)

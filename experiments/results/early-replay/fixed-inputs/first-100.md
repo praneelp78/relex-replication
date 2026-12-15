@@ -1,6 +1,6 @@
 # What changed over the first 100 GRPO updates?
 
-**AdamW's early lead persisted after most IAM answers became scorable.** During updates 56–100 of Qwen3-8B-Base on Knights and Knaves, at least 83% of IAM samples supplied a complete role assignment. Among scorable samples, IAM got 24.77–25.05% right and AdamW got 60.04–67.68% right. These are on-policy training samples. The paired held-out AdamW evaluation is pending.
+**AdamW's early lead persisted after most IAM answers became scorable.** During updates 56–100 of Qwen3-8B-Base on Knights and Knaves, at least 83% of IAM samples supplied a complete role assignment. Among scorable samples, IAM got 24.77–25.05% right and AdamW got 60.04–67.68% right. These are on-policy training samples. See the [paired held-out results](../../8b-kk/README.md).
 
 ## Are longer generations enough to explain the difference?
 

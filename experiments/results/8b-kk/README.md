@@ -1,12 +1,59 @@
-# Input-Aware Muon on 8B Knights and Knaves
+# IAM and AdamW on 8B Knights and Knaves
 
-**After 500 GRPO updates with Input-Aware Muon (IAM), Qwen3-8B-Base solved 310 of 498 held-out puzzles (62.25%), up from 104 (20.88%).** The final model fixed 229 base errors and lost 23 previously correct answers. The gain was **41.37 percentage points** with a paired 95% interval of 36.28–46.45 points over puzzles. This shows learning on this task in one training run. The projection fitted to updates 1–55 solved only 157 puzzles at target 500. The held-out AdamW comparison is pending. In [training updates 151–200](groups-200/README.md), AdamW got all eight samples right on at least 520 prompt groups, compared with at most 277 for IAM.
+**Continued GRPO favored AdamW. At 500 updates it solved 478 of 498 held-out puzzles (95.98%), compared with 310 (62.25%) for Input-Aware Muon (IAM).** AdamW’s lead peaked at 251 puzzles at update 300 and narrowed to 168 at 500. From 400 to 500, IAM gained 47 and AdamW gained 12. That makes longer training worth measuring. Neither curve establishes IAM’s eventual ceiling.
 
-**Scoring matters.** The replication accepts a missing closing `</think>` tag if inserting it before `<answer>` makes the response structurally valid. Every correct answer still has to assign every role correctly. The original strict tag check accepted **zero of 8,964 responses** across all 18 settings. All accuracies below use the replication’s relaxed grader. [Scoring code](../../../relex_replication/envs.py) · [Grader checks](iam/grid-format.tsv)
+**Projecting directly from the first 55 updates to 500 reversed the ranking.** Ordinary RELEX produced 157 solves with IAM and 55 with AdamW. IAM gained just nine over stopping at 55. AdamW lost 160. The main difference was how much damage the long projection did to AdamW.
 
-## Can 55 updates predict the late gains?
+![On 498 puzzles, continuing GRPO outperforms extrapolation at every target for each optimizer. The projection curves cross between 300 and 400.](projection-comparison.svg)
 
-**The projection recovered 9 of the 162 net additional solutions that continued training produced after update 55.** The actual checkpoint at 55 solved 148 puzzles. At target 500, RELEX solved 157 (31.53%) and continued GRPO solved 310 (62.25%). The projection fixed 68 errors relative to step 55 and lost 59 correct answers. The resulting gain of 1.81 percentage points has a paired 95% interval of −2.63 to +6.24 points over puzzles.
+| Update | IAM trained | AdamW trained | IAM projected | AdamW projected |
+|---:|---:|---:|---:|---:|
+| 55 | 148 | 215 | — | — |
+| 100 | 157 | 322 | 141 | 190 |
+| 200 | 185 | 423 | 141 | 202 |
+| 300 | 200 | 451 | 139 | 174 |
+| 400 | 263 | 466 | 145 | 126 |
+| 500 | 310 | 478 | 157 | 55 |
+
+Each column counts exact assignments under the relaxed Logic-RL grader. We evaluated one greedy answer per puzzle and setting. The grader allows a missing closing `</think>` tag if inserting it before `<answer>` restores the required structure. **Zero of 17,928 responses passed the original strict tag check.** We regraded all 18 settings per optimizer and checked all 17 non-base repair reports per arm. The two greedy base evaluations differed (104 for IAM, 99 for AdamW) despite the same recorded weights. All intervals below describe variation across matched puzzles in this single seed. They exclude training and decoding variability.
+
+[Scoring code](../../../relex_replication/envs.py) · [IAM grader checks](iam/grid-format.tsv) · [AdamW grader checks](adamw/grid-format.tsv) · [All 18 paired results](paired-grid.tsv) · [Comparison code](../../knights_knaves_comparison.py)
+
+## What changes when we extrapolate?
+
+- **After 500 real updates**, AdamW solved 175 puzzles IAM missed and IAM solved seven that AdamW missed. The gap was 33.73 percentage points (paired 95% interval 29.32 to 38.15). Among the 472 puzzles where both supplied complete role assignments, AdamW still led by 152 solves.
+- **After projecting to 500**, IAM solved 123 that AdamW missed and AdamW solved 21 that IAM missed. IAM led by 20.48 points (16.11 to 24.85). Relative to each model at 55, the change favored IAM by 33.94 points (27.74 to 40.14), pairing all four outcomes per puzzle.
+- **Why did AdamW lose 160 solves?** The projection fixed 13 errors and lost 173 correct answers. Changes in whether an assignment could be scored accounted for 113 net losses. On the 218 puzzles scorable both before and after projection it lost another 47 net. Restricting further to the 181 puzzles scorable across both optimizers at 55 and after projection, AdamW went from 85 to 45 and IAM from 59 to 64. This subset depends on the outputs and is descriptive.
+- **Smaller displacements limited AdamW’s losses.** At half scale, AdamW solved 198 and IAM 147. None of the six smaller scales (0.05 through 0.5) beat either optimizer’s own update-55 score. These are observations across the grid, with no scale selected for deployment.
+
+The projections use ordinary rank-one RELEX fitted separately to the two training trajectories. This experiment leaves open whether activation-aware extrapolation helps or whether early changes in low-variance directions contribute to later gains.
+
+[Gap by answer completeness](gap-components.svg) · [Matched counts](matched-ordinary.tsv) · [Scale changes from 55](scale-gains.tsv) · [Projection versus training](horizon-gains.tsv) · [AdamW scale sweep](adamw/scales.tsv) · [AdamW horizons](adamw/horizons.tsv) · [AdamW grid](adamw/full-grid.tsv)
+
+## What did the two training runs cost?
+
+Both used Qwen3-8B-Base, seed 1, a constant learning rate of 0.00001, 32 prompts per update and eight completions per prompt. Prompt token counts matched at each accepted update. The two policies sampled their own answers.
+
+| Through update 500 | IAM | AdamW |
+|---|---:|---:|
+| Accepted completions | 128,000 | 128,000 |
+| Generated tokens | 107,112,921 | 135,046,567 |
+| H100-hours on retained updates | 135.79 | 59.25 |
+| H100-hours including discarded updates | 136.48 | 76.61 |
+
+These clocks measure training progress on four H100s and exclude startup, idle time, final checkpoint writing and evaluation. AdamW’s retained 53,325 seconds covered 224 IAM updates. The nearest evaluated IAM checkpoints were 200 (185 solves) and 300 (200). There is no measured score at 224.
+
+A node failure lost the original AdamW training state after update 250. Its old logs continued to 400. The comparison uses the replay from the full update-250 checkpoint and counts those original 150 discarded updates separately. We matched the replay’s exported weights at 300, 400 and 500 to evaluation digests and verified the native checkpoint at 500 against the export. The original IAM restart is detailed below. The projected policies are supported by evaluation manifests and regraded generations. Their weights were not independently rehashed.
+
+[Time and tokens](budgets.tsv) · [Budget brackets](brackets.tsv) · [Paired checkpoint comparisons](paired-budgets.tsv) · [Recompute from the published tables](../../knights_knaves_budgets.py) · [AdamW training records](adamw/training-updates.tsv) · [IAM training records](iam/training-updates.tsv)
+
+## IAM trajectory in detail
+
+IAM improved from 104 to 310 correct. It fixed 229 base errors and lost 23 previously correct answers, a gain of 41.37 percentage points (paired 95% interval 36.28 to 46.45). The following sections describe IAM alone.
+
+### Can 55 updates predict the late gains?
+
+**The projection gained 9 solves over step 55. Continuing training gained 162.** The actual checkpoint at 55 solved 148 puzzles. At target 500, RELEX solved 157 (31.53%) and continued GRPO solved 310 (62.25%). The projection fixed 68 errors relative to step 55 and lost 59 correct answers. The resulting gain of 1.81 percentage points has a paired 95% interval of −2.63 to +6.24 points over puzzles.
 
 ![RELEX solved 139 to 157 puzzles across the five horizons, while continued GRPO rose from 157 to 310.](iam/horizons.svg)
 
@@ -98,7 +145,7 @@ The share of sampled training completions that solved the entire puzzle rose fro
 
 The scorer accepts some missing closing think tags. A scorable answer earns −0.5 for an incorrect assignment or +3 for a correct one. We enumerated all integer reward counts consistent with each logged mean and sample standard deviation. The ranges reflect ambiguity in those moments. For each update the smallest compatible correct count coincides with the largest scorable count, and conversely. This makes the ratio endpoints attainable. [Bounds and grader](../kk-training-accuracy/README.md#how-the-bounds-work) · [Counts](../kk-training-accuracy/blocks.tsv) · [Training blocks](iam/training-blocks.tsv) · [Per-update data](iam/training-updates.tsv)
 
-## Run and verification
+## IAM run and verification
 
 Qwen3-8B-Base used seed 1, a constant learning rate of 0.00001, 32 prompts per update and eight sampled completions per prompt. Input-Aware Muon updated 252 hidden matrices with damping 0.001 and refreshed the input metric every 16 updates. AdamW updated the remaining 147 tensors. The run used four H100s, host memory for the IAM state, non-reentrant gradient checkpointing and tensor parallelism of two for generation. The [4B runs](../4b-kk/README.md) used a different learning rate, so these results cannot isolate model size.
 

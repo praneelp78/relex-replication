@@ -54,7 +54,7 @@ Across the first 32 accepted updates each arm sampled 8,192 answers. The logged 
 
 The ranges include every integer histogram compatible with the logged reward mean and sample standard deviation at each update. They reflect ambiguity in the logs. They do not quantify sampling uncertainty. We checked each native AdamW record against the progress log. The scorer accepts a missing closing think tag if inserting it makes the response valid. This relaxation matters because the strict check accepted zero responses in the prior IAM held-out interventions.
 
-Even the smallest compatible AdamW lead was **13.23 percentage points**. IAM also produced far fewer scorable assignments, which makes it difficult to attribute the gap to reasoning alone. The large difference in net movement is a candidate explanation for the slow start. Testing it requires a controlled change to the update scale. This is a single-seed, fixed-rate training comparison. AdamW held-out accuracy and its paired removal experiment are pending.
+Even the smallest compatible AdamW lead was **13.23 percentage points**. IAM also produced far fewer scorable assignments, which makes it difficult to attribute the gap to reasoning alone. The large difference in net movement is a candidate explanation for the slow start. Testing it requires a controlled change to the update scale. This is a single-seed, fixed-rate training comparison. The [AdamW held-out scores](../../8b-kk/README.md) are available. The paired removal experiment is pending.
 
 [Training counts](early-counts.tsv) · [AdamW per update](early-adamw.tsv) · [IAM per update](../../8b-kk/iam/training-updates.tsv) · [Reward constraints](../../../knights_knaves_training_accuracy.py)
 

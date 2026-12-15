@@ -1,11 +1,11 @@
 """Compare two regraded runs by whether both policies supplied a complete role assignment."""
 import argparse
 import csv
-from functools import cache
 import math
-from pathlib import Path
 import statistics
 import subprocess
+from functools import cache
+from pathlib import Path
 
 from experiments.evaluate_grid import variants
 from experiments.knights_knaves_grid import paired_counts
@@ -82,6 +82,42 @@ def scale_gains(root, evaluations, size='4b'):
     write_table(root / 'scale-gains.tsv', results)
     if matched:
         write_table(root / 'horizon-gains.tsv', matched)
+        # Use one common subset for both optimizers when separating parse failures from changes in answers.
+        pairs = []
+        prefix = {arm: checked(arm, reference) for arm in arms}
+        for tag in names:
+            iam, adamw = (checked(arm, tag) for arm in arms)
+            if iam.keys() != keys or adamw.keys() != keys:
+                raise ValueError(f'Unmatched puzzles at {tag}')
+            policies = (iam, adamw, *prefix.values())
+            common = [k for k in keys if all(r[k]['reward'] in (-0.5, 3) for r in policies)]
+            row = dict(setting=tag, **paired_counts(adamw, iam), four_scorable=len(common))
+            for arm, policy in zip(arms, (iam, adamw), strict=True):
+                row[arm + '_correct'] = sum(r['correct'] for r in policy.values())
+                row[arm + '_common'] = sum(policy[k]['correct'] for k in common)
+                row[arm + '_prefix_common'] = sum(prefix[arm][k]['correct'] for k in common)
+            pairs.append(row)
+        write_table(root / 'paired-grid.tsv', pairs)
+
+
+def plot_horizons(root):
+    with (root / 'paired-grid.tsv').open() as f:
+        scores = {r['setting']: r for r in csv.DictReader(f, delimiter='\t')}
+    rows = []
+    for step in range(100, 501, 100):
+        trained, projected = scores[f'raw-{step}'], scores[f'horizon-{step}']
+        rows.append({'Target': step, 'IAM trained': trained['iam_correct'], 'AdamW trained': trained['adamw_correct'],
+                     'IAM projected': projected['iam_correct'], 'AdamW projected': projected['adamw_correct']})
+    path = root / 'projection-comparison.tsv'
+    write_table(path, rows)
+    subprocess.run([
+        'kuva', 'line', str(path), '--x', 'Target', '--y', ','.join(list(rows[0])[1:]), '--legend',
+        '--title', 'Continuing GRPO versus projecting from 55 updates',
+        '--subtitle', 'Qwen3-8B-Base   /   Knights and Knaves   /   greedy decoding',
+        '--x-label', 'Target update', '--y-label', 'Puzzles solved out of 498',
+        '--stroke-width', '3', '--y-min', '0', '--y-max', '500', '--palette', 'category10',
+        '--width', '930', '--height', '435', '--na-strategy', 'error', '-o', str(path.with_suffix('.svg')),
+    ], check=True)
 
 
 def compare(root, size='4b'):
@@ -112,9 +148,10 @@ def compare(root, size='4b'):
     write_table(root / 'matched-ordinary.tsv', rows)
     path = root / 'gap-components.tsv'
     write_table(path, components)
+    title = 'Where did AdamW gain correct answers?' if size == '4b' else 'Difference in puzzles solved by checkpoint'
     subprocess.run([
         'kuva', 'bar', str(path), '--label-col', 'GRPO checkpoint', '--y', 'Only one scorable,Both scorable',
-        '--title', 'Where did AdamW gain correct answers?' if size == '4b' else 'Difference in puzzles solved by checkpoint',
+        '--title', title,
         '--subtitle', 'AdamW minus Input-Aware Muon on 498 logic puzzles, grouped by answer completeness',
         '--y-label', 'Net additional puzzles solved', '--palette', 'wong', '--bar-width', '0.65',
         '--width', '850', '--height', '395', '--na-strategy', 'error', '-o', str(root / 'gap-components.svg')
@@ -130,3 +167,5 @@ if __name__ == '__main__':
     compare(args.results, args.size)
     if args.evaluations:
         scale_gains(args.results, args.evaluations, args.size)
+        if args.size == '8b':
+            plot_horizons(args.results)

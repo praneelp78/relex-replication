@@ -1,0 +1,22 @@
+checkpoint	subset	puzzles	iam_correct	adamw_correct	iam_only	adamw_only	adamw_net
+base	All puzzles	498	104	99	49	44	-5
+base	One scorable	100	16	14	16	14	-2
+base	Both scorable	307	88	85	33	30	-3
+raw-55	All puzzles	498	148	215	46	113	67
+raw-55	One scorable	92	6	16	6	16	10
+raw-55	Both scorable	400	142	199	40	97	57
+raw-100	All puzzles	498	157	322	30	195	165
+raw-100	One scorable	92	9	22	9	22	13
+raw-100	Both scorable	397	148	300	21	173	152
+raw-200	All puzzles	498	185	423	8	246	238
+raw-200	One scorable	55	5	17	5	17	12
+raw-200	Both scorable	439	180	406	3	229	226
+raw-300	All puzzles	498	200	451	4	255	251
+raw-300	One scorable	59	4	20	4	20	16
+raw-300	Both scorable	439	196	431	0	235	235
+raw-400	All puzzles	498	263	466	4	207	203
+raw-400	One scorable	39	1	25	1	25	24
+raw-400	Both scorable	457	262	441	3	182	179
+raw-500	All puzzles	498	310	478	7	175	168
+raw-500	One scorable	26	1	17	1	17	16
+raw-500	Both scorable	472	309	461	6	158	152

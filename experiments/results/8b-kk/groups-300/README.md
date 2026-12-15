@@ -1,5 +1,7 @@
 # When did AdamW pass IAM's 500-update training total?
 
+This analysis uses the original AdamW logs through 300. After a node failure, the [held-out comparison](../README.md) resumed from update 250. The two runs diverge after that checkpoint.
+
 By update **278**, AdamW had produced at least **47,553** correct samples on the 8B Knights and Knaves training run. Input-Aware Muon (IAM) produced at most **47,351** by update 500. The first crossover lies between updates 276 and 278. This counts every correct completion, including repeats on the same puzzle.
 
 | Comparison point | Updates | Prompt and generated tokens | Correct training completions |

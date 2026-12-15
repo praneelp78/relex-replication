@@ -1,0 +1,6 @@
+Target	IAM trained	AdamW trained	IAM projected	AdamW projected
+100	157	322	141	190
+200	185	423	141	202
+300	200	451	139	174
+400	263	466	145	126
+500	310	478	157	55

@@ -4,7 +4,7 @@
 
 ![The lower bound for AdamW exceeds the upper bound for IAM in all five ten-update intervals.](bounds.svg)
 
-Both runs used Qwen3-8B-Base on Knights and Knaves with a constant learning rate of 0.00001, 32 prompts per update and eight samples per prompt. We verified the same prompt token totals at each of the first 200 updates. Each policy sampled its own continuations. The comparison uses one seed and the original IAM run through step 500. It excludes the later speed experiments. **These results measure training behavior.** The matched held-out AdamW evaluations are pending.
+Both runs used Qwen3-8B-Base on Knights and Knaves with a constant learning rate of 0.00001, 32 prompts per update and eight samples per prompt. We verified the same prompt token totals at each of the first 200 updates. Each policy sampled its own continuations. The comparison uses one seed and the original IAM run through step 500. It excludes the later speed experiments. **These results measure training behavior.** See the [matched held-out results](../README.md).
 
 ## Why the difference matters for GRPO
 
