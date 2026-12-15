@@ -131,9 +131,14 @@ class KnightsKnaves(JsonTruthEnv):
     def rows(self, config: dict, split: str) -> list[dict]:
         data = config["data"]
         rows = []
+        # A development run partitions the pinned training puzzles and never opens the official test split.
+        dev = set(data.get("dev_question_ids", []))
+        source_split = "train" if dev else split
         for people in data["people"]:
-            for position, row in enumerate(self.source(data, people, split)):
-                source_id = f"{people}ppl/{split}/{position}"
+            for position, row in enumerate(self.source(data, people, source_split)):
+                source_id = f"{people}ppl/{source_split}/{position}"
+                if dev and (source_id in dev) != (split == "test"):
+                    continue
                 if source_id not in data["test_exclude"]:
                     rows.append({"question_id": source_id, "prompt": row["prompt"][0]["content"],
                                  "ground_truth": dict(row["reward_model"]["ground_truth"])})

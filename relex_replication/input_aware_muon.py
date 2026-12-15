@@ -99,9 +99,11 @@ class InputAwareMuon(torch.optim.Optimizer):
 
     def __init__(self, model, decay_names, *, lr, weight_decay, betas=(0.9, 0.999), eps=1e-8,
                  damping=1e-3, refresh=16, cpu_state=False, gpu_gram_budget_mb=0,
-                 gpu_master_budget_mb=0, share_metrics=False):
+                 gpu_master_budget_mb=0, share_metrics=False, hidden_lr_scale=1.0, momentum=0.0):
         if not isfinite(damping) or damping <= 0 or refresh < 1:
             raise ValueError("damping and refresh must be positive")
+        if not isfinite(hidden_lr_scale) or hidden_lr_scale <= 0 or not 0 <= momentum < 1:
+            raise ValueError("expected positive hidden_lr_scale and momentum in [0, 1)")
         if any(type(n) is not int or n < 0 for n in (gpu_gram_budget_mb, gpu_master_budget_mb)):
             raise ValueError("GPU budgets must be nonnegative integers in MiB")
         if not cpu_state and (gpu_gram_budget_mb or gpu_master_budget_mb or share_metrics):
@@ -119,6 +121,9 @@ class InputAwareMuon(torch.optim.Optimizer):
                 key = (param in matrices, weight_decay if name in decay_names else 0.0)
                 grouped.setdefault(key, []).append(param)
         groups = [dict(params=params, iam=iam, weight_decay=decay) for (iam, decay), params in grouped.items()]
+        for group in groups:
+            if group["iam"]:
+                group.update(hidden_lr_scale=hidden_lr_scale, momentum=momentum)
         super().__init__(groups, dict(lr=lr, step_index=0, refresh=refresh, damping=damping))
         auxiliary = [g for g in self.param_groups if not g["iam"]]
         self.adam = torch.optim.AdamW(auxiliary, lr=lr, betas=betas, eps=eps) if auxiliary else None
@@ -230,6 +235,9 @@ class InputAwareMuon(torch.optim.Optimizer):
         for group in self.param_groups:
             if not group["iam"]:
                 continue
+            # Older checkpoints predate the two optional hidden-matrix ablations.
+            scale = group.get("hidden_lr_scale", 1.0)
+            momentum = group.get("momentum", 0.0)
             for p in group["params"]:
                 if p.grad is None:
                     continue
@@ -249,7 +257,22 @@ class InputAwareMuon(torch.optim.Optimizer):
                 if state["factor"] is not last_factor:
                     factor = state["factor"].to(p.device)
                     last_factor = state["factor"]
-                delta = dualize(p.grad.float(), factor)
+                if momentum:
+                    # Accumulate raw gradients in a common basis across metric
+                    # refreshes. The polar map removes any positive scalar bias
+                    # correction. The first update is identical to plain IAM.
+                    if "momentum_buffer" not in state:
+                        direction = p.grad.to(dtype=torch.float32, copy=True)
+                        state["momentum_buffer"] = direction.cpu() if self.cpu_state else direction
+                    else:
+                        buffer = state["momentum_buffer"]
+                        direction = buffer.to(p.device).mul_(momentum).add_(p.grad)
+                        if direction is not buffer:
+                            buffer.copy_(direction)
+                    delta = dualize(direction, factor)
+                    del direction
+                else:
+                    delta = dualize(p.grad.float(), factor)
                 # BF16 recipe rates can be below one weight ULP. Preserve successive increments.
                 if p.dtype == torch.float32:
                     master = p
@@ -258,7 +281,7 @@ class InputAwareMuon(torch.optim.Optimizer):
                         destination = "cpu" if self.cpu_state and p not in self._device_masters else p.device
                         state["master"] = p.detach().to(device=destination, dtype=torch.float32, copy=True)
                     master = state["master"].to(p.device)
-                master.mul_(1 - group["lr"] * group["weight_decay"]).add_(delta, alpha=-group["lr"])
+                master.mul_(1 - group["lr"] * group["weight_decay"]).add_(delta, alpha=-group["lr"] * scale)
                 if master is not p:
                     p.copy_(master)
                     if master is not state["master"]:

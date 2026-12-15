@@ -223,3 +223,59 @@ def test_shared_qwen_metrics_and_host_budgets_match_full_state(tmp_path, device)
     assert resumed.adam.state[fresh.lm_head.weight]["step"].item() == 5
     torch.testing.assert_close(reference.state_dict(), fresh.state_dict(), atol=0, rtol=0)
     torch.testing.assert_close(base.state_dict(), resumed.state_dict(), check_device=False, atol=0, rtol=0)
+
+
+@pytest.mark.parametrize("host", [True, False])
+def test_gradient_momentum_before_whitening_and_hidden_only_scale(host):
+    torch.manual_seed(97)
+    layer = nn.Linear(6, 4)
+    opt = InputAwareMuon(layer, set(), lr=1e-3, weight_decay=0, refresh=1,
+                         cpu_state=host, hidden_lr_scale=8, momentum=0.9)
+    reference = copy.deepcopy(layer)
+    aux = torch.optim.AdamW([reference.bias], lr=1e-3, weight_decay=0)
+    velocity = torch.zeros_like(layer.weight)
+    mask = torch.ones(3, 4, dtype=torch.bool)
+    for _ in range(3):
+        x = torch.randn(3, 4, 6)
+        opt.zero_grad()
+        with opt.observe(mask):
+            layer(x).square().sum().backward()
+        reference.bias.grad = layer.bias.grad.clone()
+        gradient = layer.weight.grad.clone()
+        velocity = velocity * 0.9 + gradient
+        factor = metric_factor(x[mask].T @ x[mask] / mask.sum(), 1e-3)
+        expected = layer.weight.detach().clone().add_(dualize(velocity, factor), alpha=-8e-3)
+        opt.step()
+        aux.step()
+        torch.testing.assert_close(layer.weight.grad, gradient, rtol=0, atol=0)
+        torch.testing.assert_close(layer.weight, expected)
+        torch.testing.assert_close(layer.bias, reference.bias, rtol=0, atol=0)
+        torch.testing.assert_close(opt.state[layer.weight]["momentum_buffer"], velocity)
+
+
+def test_hidden_options_round_trip_and_default_has_no_buffer():
+    torch.manual_seed(3)
+    layer = nn.Linear(7, 3).bfloat16()
+    kwargs = dict(lr=1e-5, weight_decay=0, refresh=2, cpu_state=True)
+    control = copy.deepcopy(layer)
+    ref = InputAwareMuon(control, set(), **kwargs)
+    opt = InputAwareMuon(layer, set(), **kwargs, momentum=0.9)
+    x = torch.randn(4, 6, 7).bfloat16()
+    mask = torch.ones(4, 6, dtype=torch.bool)
+    make_step(layer, opt, x, mask)
+    make_step(control, ref, x, mask)
+    assert "momentum_buffer" not in ref.state[control.weight]
+    torch.testing.assert_close(opt.state[layer.weight]["master"], ref.state[control.weight]["master"], rtol=0, atol=0)
+    other = nn.Linear(7, 3).bfloat16()
+    other.load_state_dict(layer.state_dict())
+    resumed = InputAwareMuon(other, set(), **kwargs, momentum=0.9)
+    resumed.load_state_dict(copy.deepcopy(opt.state_dict()))
+    for _ in range(3):
+        x = torch.randn_like(x)
+        make_step(layer, opt, x, mask)
+        make_step(other, resumed, x, mask)
+    assert resumed.state[other.weight]["momentum_buffer"].dtype == torch.float32
+    torch.testing.assert_close(opt.state[layer.weight], resumed.state[other.weight], rtol=0, atol=0)
+    for invalid in [dict(momentum=1), dict(momentum=-0.5), dict(hidden_lr_scale=0), dict(hidden_lr_scale=float("nan"))]:
+        with pytest.raises(ValueError):
+            InputAwareMuon(layer, set(), **kwargs, **invalid)

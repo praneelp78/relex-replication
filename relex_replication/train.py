@@ -213,10 +213,10 @@ def build_trainer_class(snapshot_steps: set[int], trajectory: Path, data: Mappin
             return self.optimizer
 
         def compute_loss(self, model, inputs, *args, **kwargs):
+            if trim_padding and model.training:
+                inputs = trim_completion_padding(inputs)
             if iam is None or not model.training:
                 return super().compute_loss(model, inputs, *args, **kwargs)
-            if trim_padding:
-                inputs = trim_completion_padding(inputs)
             mask = torch.cat((inputs["prompt_mask"], inputs["completion_mask"]), dim=1)
             with self.iam.observe(mask):
                 return super().compute_loss(model, inputs, *args, **kwargs)
@@ -301,6 +301,10 @@ def main(argv: list[str] | None = None, *, callbacks=(), local_base=False) -> No
     parser.add_argument("--optimizer", choices=("adamw", "input-aware-muon"), default="adamw")
     parser.add_argument("--iam-damping", type=float, default=1e-3)
     parser.add_argument("--iam-refresh", type=int, default=16)
+    parser.add_argument("--iam-hidden-lr-scale", type=float, default=1.0,
+                        help="multiply only the hidden IAM update, leaving auxiliary AdamW and decay alone")
+    parser.add_argument("--iam-momentum", type=float, default=0.0,
+                        help="accumulate clipped hidden gradients before applying the current input metric")
     parser.add_argument("--iam-cpu-state", action="store_true", help="stage dense matrix state in host RAM")
     parser.add_argument("--iam-share-metrics", action="store_true", help="share identical projection input metrics")
     parser.add_argument("--iam-gpu-gram-mb", type=int, default=0)
@@ -335,8 +339,14 @@ def main(argv: list[str] | None = None, *, callbacks=(), local_base=False) -> No
                  "gpu_master_budget_mb": args.iam_gpu_master_mb}
     if any(placement.values()) and (args.optimizer != "input-aware-muon" or not args.iam_cpu_state):
         parser.error("IAM placement options require --optimizer input-aware-muon --iam-cpu-state")
+    if args.optimizer != "input-aware-muon" and (args.iam_hidden_lr_scale != 1 or args.iam_momentum):
+        parser.error("IAM scale and momentum require --optimizer input-aware-muon")
     if args.optimizer == "input-aware-muon":
         iam = {"damping": args.iam_damping, "refresh": args.iam_refresh}
+        if args.iam_hidden_lr_scale != 1:
+            iam["hidden_lr_scale"] = args.iam_hidden_lr_scale
+        if args.iam_momentum:
+            iam["momentum"] = args.iam_momentum
         if args.iam_cpu_state:
             iam["cpu_state"] = True
         iam.update({k: v for k, v in placement.items() if v})
