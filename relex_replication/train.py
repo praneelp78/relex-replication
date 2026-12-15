@@ -307,6 +307,8 @@ def main(argv: list[str] | None = None, *, callbacks=(), local_base=False) -> No
                         help="accumulate clipped hidden gradients before applying the current input metric")
     parser.add_argument("--iam-cpu-state", action="store_true", help="stage dense matrix state in host RAM")
     parser.add_argument("--iam-share-metrics", action="store_true", help="share identical projection input metrics")
+    parser.add_argument("--iam-gram-chunk", type=int, default=1,
+                        help="stage this many microbatches per offloaded Gram update")
     parser.add_argument("--iam-gpu-gram-mb", type=int, default=0)
     parser.add_argument("--iam-gpu-master-mb", type=int, default=0)
     parser.add_argument("--adamw-cpu-state", action="store_true", help="stage AdamW moments in host RAM")
@@ -337,6 +339,10 @@ def main(argv: list[str] | None = None, *, callbacks=(), local_base=False) -> No
     iam = None
     placement = {"share_metrics": args.iam_share_metrics, "gpu_gram_budget_mb": args.iam_gpu_gram_mb,
                  "gpu_master_budget_mb": args.iam_gpu_master_mb}
+    if args.iam_gram_chunk < 1:
+        parser.error("--iam-gram-chunk requires a positive integer")
+    if args.iam_gram_chunk > 1:
+        placement["gram_chunk"] = args.iam_gram_chunk
     if any(placement.values()) and (args.optimizer != "input-aware-muon" or not args.iam_cpu_state):
         parser.error("IAM placement options require --optimizer input-aware-muon --iam-cpu-state")
     if args.optimizer != "input-aware-muon" and (args.iam_hidden_lr_scale != 1 or args.iam_momentum):

@@ -279,3 +279,34 @@ def test_hidden_options_round_trip_and_default_has_no_buffer():
     for invalid in [dict(momentum=1), dict(momentum=-0.5), dict(hidden_lr_scale=0), dict(hidden_lr_scale=float("nan"))]:
         with pytest.raises(ValueError):
             InputAwareMuon(layer, set(), **kwargs, **invalid)
+
+
+@pytest.mark.parametrize("chunk", [2, 3, 8])
+@pytest.mark.parametrize("device", ["cpu", pytest.param("cuda", marks=pytest.mark.skipif(
+    not torch.cuda.is_available(), reason="GPU required"))])
+def test_staged_refresh_matches_host_across_partial_chunks(chunk, device):
+    torch.manual_seed(42)
+    base = nn.Linear(7, 4, bias=False, device=device, dtype=torch.bfloat16)
+    staged = copy.deepcopy(base)
+    opts = dict(lr=0.005, weight_decay=0, refresh=2, cpu_state=True)
+    eager = InputAwareMuon(base, set(), **opts)
+    fast = InputAwareMuon(staged, set(), **opts, gram_chunk=chunk)
+    for i in range(3):
+        for length in (3, 4, 2, 5, 6, 7):
+            x = torch.randn(2, length, 7, dtype=torch.bfloat16, device=device)
+            mask = torch.rand(2, length, device=device) > 0.25
+            for model, opt in ((base, eager), (staged, fast)):
+                with opt.observe(mask):
+                    loss = model(x)[mask].float().sum()
+                loss.backward()
+        if i % 2:
+            assert not fast._moments
+        for opt in (eager, fast):
+            opt.step()
+            opt.zero_grad()
+            assert not opt._moments
+        torch.testing.assert_close(eager.state_dict(), fast.state_dict(), atol=0, rtol=0)
+        torch.testing.assert_close(base.weight, staged.weight, atol=0, rtol=0)
+    for bad in (0, -1, 1.5):
+        with pytest.raises(ValueError):
+            InputAwareMuon(base, set(), **opts, gram_chunk=bad)

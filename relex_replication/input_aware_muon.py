@@ -10,6 +10,8 @@ import torch
 import torch.distributed as dist
 from torch import nn
 
+from .staged_gram import StagedGram
+
 
 def metric_factor(moment, damping, label="input matrix"):
     """Cholesky whitening differs from symmetric whitening by an orthogonal rotation."""
@@ -99,7 +101,8 @@ class InputAwareMuon(torch.optim.Optimizer):
 
     def __init__(self, model, decay_names, *, lr, weight_decay, betas=(0.9, 0.999), eps=1e-8,
                  damping=1e-3, refresh=16, cpu_state=False, gpu_gram_budget_mb=0,
-                 gpu_master_budget_mb=0, share_metrics=False, hidden_lr_scale=1.0, momentum=0.0):
+                 gpu_master_budget_mb=0, share_metrics=False, hidden_lr_scale=1.0, momentum=0.0,
+                 gram_chunk=1):
         if not isfinite(damping) or damping <= 0 or refresh < 1:
             raise ValueError("damping and refresh must be positive")
         if not isfinite(hidden_lr_scale) or hidden_lr_scale <= 0 or not 0 <= momentum < 1:
@@ -128,6 +131,9 @@ class InputAwareMuon(torch.optim.Optimizer):
         auxiliary = [g for g in self.param_groups if not g["iam"]]
         self.adam = torch.optim.AdamW(auxiliary, lr=lr, betas=betas, eps=eps) if auxiliary else None
         self.cpu_state = cpu_state
+        if type(gram_chunk) is not int or gram_chunk < 1 or (gram_chunk > 1 and not cpu_state):
+            raise ValueError("gram_chunk must be positive and staging requires host state")
+        self._gram_chunk = gram_chunk
         self._sources = _metric_sources(model, matrices) if share_metrics else {}
         grams = (p for p in self._names if self._sources.get(p, p) is p)
         masters = (p for p in self._names if p.dtype != torch.float32)
@@ -178,10 +184,15 @@ class InputAwareMuon(torch.optim.Optimizer):
                 return
         x = x.detach()
         with torch.autocast(device_type=x.device.type, enabled=False):
-            if self._indices is None:
-                valid = x[self._mask].float()
-            else:
-                valid = x.reshape(-1, x.size(-1)).index_select(0, self._indices).float()
+            valid = (x[self._mask] if self._indices is None else
+                     x.reshape(-1, x.size(-1)).index_select(0, self._indices))
+            if self._gram_chunk > 1 and p not in self._device_grams:
+                if p not in self._moments:
+                    self.state.get(p, {}).pop("factor", None)
+                    self._moments[p] = StagedGram(self._gram_chunk)
+                self._moments[p].add(valid)
+                return
+            valid = valid.float()
             if self.cpu_state:
                 # Keep the same per-microbatch product followed by a separate FP32 add.
                 # A fused addmm can change rounding before the Cholesky factorization.
@@ -211,8 +222,12 @@ class InputAwareMuon(torch.optim.Optimizer):
                 item[1] += valid.shape[0]
 
     def _refresh(self, p, group):
-        total, count = self._moments.pop(p)
-        total = total.to(p.device)
+        moment = self._moments.pop(p)
+        if isinstance(moment, StagedGram):
+            total, count = moment.finish(p.device)
+        else:
+            total, count = moment
+            total = total.to(p.device)
         count = total.new_tensor(count)
         if dist.is_initialized():
             dist.all_reduce(total)
