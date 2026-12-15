@@ -1,0 +1,17 @@
+name: iam-4b-speed
+resources:
+  infra: slurm/slinky
+  accelerators: H100:4
+  cpus: 10
+  memory: 270+
+config:
+  slurm:
+    sbatch_options:
+      nodelist: a-0
+      qos: normal
+      time: "47:50:00"
+workdir: .
+envs:
+  MODEL_SIZE: 4b
+  PHASE: baseline
+run: bash experiments/iam_extension/launch.sh

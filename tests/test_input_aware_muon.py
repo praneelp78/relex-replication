@@ -108,3 +108,118 @@ def test_equal_output_change_under_input_rescaling():
     d = dualize(grad, metric_factor(x.T @ x / len(x), 1e-10))
     d_new = dualize(grad @ transform, metric_factor(transformed.T @ transformed / len(x), 1e-10))
     torch.testing.assert_close(transformed @ d_new.T, x @ d.T, rtol=1e-7, atol=1e-7)
+
+
+def test_host_budgets_fit_complete_buffers():
+    # 8B query and key widths, without allocating model storage.
+    with torch.device("meta"):
+        model = nn.Sequential(nn.Linear(4096, 4096), nn.Linear(4096, 1024)).bfloat16()
+    kwargs = dict(lr=1e-5, weight_decay=0, gpu_gram_budget_mb=65, gpu_master_budget_mb=32)
+    opt = InputAwareMuon(model, set(), cpu_state=True, **kwargs)
+    assert opt._device_grams == {model[0].weight}
+    assert opt._device_masters == {model[1].weight}
+    with pytest.raises(ValueError, match="cpu_state"):
+        InputAwareMuon(model, set(), **kwargs)
+    with pytest.raises(ValueError, match="nonnegative"):
+        InputAwareMuon(model, set(), cpu_state=True, **{**kwargs, "gpu_gram_budget_mb": -1})
+
+
+@pytest.mark.parametrize("fault", ["copy", "mutation", "repeat", "missing"])
+def test_share_metrics_requires_identical_inputs(fault):
+    model = nn.Module()
+    model.gate_proj = nn.Linear(3, 4)
+    model.up_proj = nn.Linear(3, 4)
+    opt = InputAwareMuon(model, set(), lr=0.01, weight_decay=0, cpu_state=True, share_metrics=True)
+    x = torch.ones(2, 3)
+    with pytest.raises(ValueError, match="mismatch|repeated|missing"):
+        with torch.no_grad(), opt.observe(torch.ones(2, dtype=torch.bool)):
+            model.gate_proj(x)
+            if fault == "mutation":
+                x.add_(1)
+            if fault == "repeat":
+                model.gate_proj(x)
+            if fault != "missing":
+                model.up_proj(x.clone() if fault == "copy" else x)
+    assert not opt._observed and opt._indices is None
+
+
+@pytest.mark.parametrize("device", ["cpu", pytest.param("cuda", marks=pytest.mark.skipif(
+    not torch.cuda.is_available(), reason="requires CUDA"))])
+def test_shared_qwen_metrics_and_host_budgets_match_full_state(tmp_path, device):
+    from transformers import Qwen3Config, Qwen3ForCausalLM
+
+    torch.manual_seed(1)
+    cfg = Qwen3Config(vocab_size=32, hidden_size=16, intermediate_size=32, num_hidden_layers=1,
+                      num_attention_heads=2, num_key_value_heads=1, head_dim=8, use_cache=False,
+                      attn_implementation="eager")
+    reference = Qwen3ForCausalLM(cfg).bfloat16().to(device)
+    reference.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+    candidate = copy.deepcopy(reference)
+    opts = dict(lr=1e-5, weight_decay=0, refresh=2, cpu_state=True)
+    base = InputAwareMuon(reference, set(), **opts)
+    fast = InputAwareMuon(candidate, set(), **opts, share_metrics=True, gpu_gram_budget_mb=1,
+                          gpu_master_budget_mb=1)
+    ids = torch.randint(1, 32, (2, 2, 7), device=device)
+    masks = (torch.rand(2, 7, 2, device=device) > 0.2).transpose(-1, -2)
+    masks[:, :, 0] = True
+
+    def update(model, opt, refreshing):
+        opt.zero_grad()
+        for tokens, mask in zip(ids, masks, strict=True):
+            with opt.observe(mask):
+                logits = model(tokens, attention_mask=mask).logits
+            assert not opt._observed and opt._indices is None
+            logits[mask].float().square().mean().backward()
+        assert len(opt._moments) == ((4 if opt._sources else 7) if refreshing else 0)
+        opt.step()
+
+    # Resume an existing unshared checkpoint, cross a refresh and reuse the new factors.
+    update(reference, base, True)
+    candidate.load_state_dict(reference.state_dict())
+    saved = copy.deepcopy(base.state_dict())
+    fast.load_state_dict(saved)
+    gate = candidate.model.layers[0].mlp.gate_proj.weight
+    up = candidate.model.layers[0].mlp.up_proj.weight
+    assert fast.state[gate]["factor"] is fast.state[up]["factor"]
+    # Even a one-bit discrepancy in a legacy factor must prevent its reuse.
+    altered = copy.deepcopy(base.state_dict())
+    idx = next(i for g, sg in zip(fast.param_groups, altered["param_groups"], strict=True)
+               for p, i in zip(g["params"], sg["params"], strict=True) if p is up)
+    altered["state"][idx]["factor"].view(torch.int32)[0, 0].bitwise_xor_(1)
+    fast.load_state_dict(altered)
+    assert fast.state[gate]["factor"] is not fast.state[up]["factor"]
+    fast.load_state_dict(saved)
+    for refresh in (False, True, False):
+        update(reference, base, refresh)
+        update(candidate, fast, refresh)
+        torch.testing.assert_close(reference.state_dict(), candidate.state_dict(), atol=0, rtol=0)
+        torch.testing.assert_close(base.state_dict(), fast.state_dict(), check_device=False, atol=0, rtol=0)
+    for p, owner in fast._sources.items():
+        assert fast.state[p]["factor"] is fast.state[owner]["factor"]
+        assert fast.state[p]["factor"].device.type == "cpu"
+        assert fast.state[p]["master"].device.type == device
+
+    # A checkpoint from the shared path must be safe for the original resident path,
+    # which overwrites individual factor buffers in-place during the next refresh.
+    path = tmp_path / "optimizer.pt"
+    torch.save(fast.state_dict(), path)
+    fresh = Qwen3ForCausalLM(cfg).bfloat16().to(device)
+    restored = InputAwareMuon(fresh, set(), lr=1e-5, weight_decay=0)
+    restored.load_state_dict(torch.load(path, map_location="cpu", mmap=True, weights_only=True))
+    assert len({s["factor"].data_ptr() for s in restored.state.values() if "factor" in s}) == 7
+
+    # Restart the shared run from disk with masters offloaded. The auxiliary
+    # AdamW moments must continue from step 4, not reset in the new optimizer.
+    fresh = Qwen3ForCausalLM(cfg).bfloat16().to(device)
+    fresh.load_state_dict(candidate.state_dict())
+    fresh.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+    resumed = InputAwareMuon(fresh, set(), **opts, share_metrics=True)
+    resumed.load_state_dict(torch.load(path, map_location="cpu", mmap=True, weights_only=True))
+    for p, owner in resumed._sources.items():
+        assert resumed.state[p]["factor"] is resumed.state[owner]["factor"]
+        assert resumed.state[p]["master"].device.type == "cpu"
+    update(reference, base, True)
+    update(fresh, resumed, True)
+    assert resumed.adam.state[fresh.lm_head.weight]["step"].item() == 5
+    torch.testing.assert_close(reference.state_dict(), fresh.state_dict(), atol=0, rtol=0)
+    torch.testing.assert_close(base.state_dict(), resumed.state_dict(), check_device=False, atol=0, rtol=0)

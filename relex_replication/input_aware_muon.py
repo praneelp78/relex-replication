@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import weakref
 from contextlib import contextmanager
 from math import isfinite, sqrt
 
@@ -62,13 +63,49 @@ def dualize(grad, factor):
     return result.T * sqrt(grad.shape[0] / grad.shape[1])
 
 
+def _metric_sources(model, matrices):
+    """Candidate Qwen projections. The observer must also check the actual inputs."""
+    sources = {}
+    for block in model.modules():
+        for names in (("q_proj", "k_proj", "v_proj"), ("gate_proj", "up_proj")):
+            layers = [getattr(block, name, None) for name in names]
+            if all(isinstance(layer, nn.Linear) and layer.weight in matrices for layer in layers):
+                sources.update((layer.weight, layers[0].weight) for layer in layers)
+    if not sources:
+        raise ValueError("share_metrics requires Q/K/V or gate/up projections")
+    return sources
+
+
+def _resident(params, budget_mb, elements):
+    """Choose complete FP32 buffers, covering as many transfers as fit."""
+    remaining = budget_mb * 1024**2
+    selected = set()
+    for p in sorted(params, key=elements):
+        size = 4 * elements(p)
+        if size > remaining:
+            break
+        selected.add(p)
+        remaining -= size
+    return selected
+
+
 class InputAwareMuon(torch.optim.Optimizer):
-    """Full input metric on hidden linear maps, recipe AdamW on the remaining weights."""
+    """Full input metric on hidden linear maps, recipe AdamW on the remaining weights.
+
+    In host mode the additive MiB budgets reserve device space for refresh sums
+    and persistent FP32 masters, excluding per-matrix workspaces. Both are local
+    execution choices and can be changed when restarting from a checkpoint.
+    """
 
     def __init__(self, model, decay_names, *, lr, weight_decay, betas=(0.9, 0.999), eps=1e-8,
-                 damping=1e-3, refresh=16, cpu_state=False):
+                 damping=1e-3, refresh=16, cpu_state=False, gpu_gram_budget_mb=0,
+                 gpu_master_budget_mb=0, share_metrics=False):
         if not isfinite(damping) or damping <= 0 or refresh < 1:
             raise ValueError("damping and refresh must be positive")
+        if any(type(n) is not int or n < 0 for n in (gpu_gram_budget_mb, gpu_master_budget_mb)):
+            raise ValueError("GPU budgets must be nonnegative integers in MiB")
+        if not cpu_state and (gpu_gram_budget_mb or gpu_master_budget_mb or share_metrics):
+            raise ValueError("GPU budgets and share_metrics require cpu_state=True")
         output = model.get_output_embeddings() if hasattr(model, "get_output_embeddings") else None
         modules = [m for m in model.modules() if isinstance(m, nn.Linear) and m is not output
                    and m.weight.requires_grad]
@@ -86,7 +123,14 @@ class InputAwareMuon(torch.optim.Optimizer):
         auxiliary = [g for g in self.param_groups if not g["iam"]]
         self.adam = torch.optim.AdamW(auxiliary, lr=lr, betas=betas, eps=eps) if auxiliary else None
         self.cpu_state = cpu_state
+        self._sources = _metric_sources(model, matrices) if share_metrics else {}
+        grams = (p for p in self._names if self._sources.get(p, p) is p)
+        masters = (p for p in self._names if p.dtype != torch.float32)
+        self._device_grams = _resident(grams, gpu_gram_budget_mb, lambda p: p.size(1) ** 2)
+        self._device_masters = _resident(masters, gpu_master_budget_mb, torch.Tensor.numel)
+        self._observed = {}
         self._mask = None
+        self._indices = None
         self._moments = {}
         self._hooks = [m.register_forward_pre_hook(self._observe) for m in modules]
 
@@ -97,29 +141,55 @@ class InputAwareMuon(torch.optim.Optimizer):
         active = group["step_index"] % group["refresh"] == 0
         self._mask = mask.bool() if active else None
         try:
+            if active and (self._device_grams or self._sources):
+                # Boolean indexing otherwise synchronizes nonzero once per projection.
+                self._indices = self._mask.flatten().nonzero(as_tuple=True)[0]
             yield
+            if active and len(self._observed) != len(self._sources):
+                raise ValueError("missing projection while sharing input metrics")
         finally:
             self._mask = None
+            self._indices = None
+            self._observed.clear()
 
     @torch.no_grad()
     def _observe(self, module, args):
         if self._mask is None:
             return
-        x = args[0].detach()
+        x = args[0]
         if x.shape[:-1] != self._mask.shape:
             raise ValueError(f"activation and token mask disagree: {x.shape} vs {self._mask.shape}")
+        p = module.weight
+        if p in self._sources:
+            owner = self._sources[p]
+            if p in self._observed:
+                raise ValueError(f"repeated shared projection {self._names[p]}")
+            self._observed[p] = weakref.ref(x), x._version
+            if owner is not p:
+                source = self._observed.get(owner)
+                if source is None or source[0]() is not x or source[1] != x._version:
+                    raise ValueError(f"shared input mismatch for {self._names[p]}")
+                self.state.get(p, {}).pop("factor", None)
+                return
+        x = x.detach()
         with torch.autocast(device_type=x.device.type, enabled=False):
-            valid = x[self._mask].float()
+            if self._indices is None:
+                valid = x[self._mask].float()
+            else:
+                valid = x.reshape(-1, x.size(-1)).index_select(0, self._indices).float()
             if self.cpu_state:
-                # Stage one Gram at a time. Accumulate in FP32 on host between microbatches.
-                gram = (valid.T @ valid).cpu()
-                if module.weight in self._moments:
-                    item = self._moments[module.weight]
+                # Keep the same per-microbatch product followed by a separate FP32 add.
+                # A fused addmm can change rounding before the Cholesky factorization.
+                gram = valid.T @ valid
+                if p not in self._device_grams:
+                    gram = gram.cpu()
+                if p in self._moments:
+                    item = self._moments[p]
                     item[0].add_(gram)
                     item[1] += valid.shape[0]
                 else:
-                    self.state.get(module.weight, {}).pop("factor", None)
-                    self._moments[module.weight] = [gram, valid.shape[0]]
+                    self.state.get(p, {}).pop("factor", None)
+                    self._moments[p] = [gram, valid.shape[0]]
             elif module.weight not in self._moments:
                 # A refresh replaces the old factor. Reuse its square allocation
                 # while accumulating this step's moment on large MLP inputs.
@@ -135,6 +205,17 @@ class InputAwareMuon(torch.optim.Optimizer):
                 item[0].addmm_(valid.T, valid)
                 item[1] += valid.shape[0]
 
+    def _refresh(self, p, group):
+        total, count = self._moments.pop(p)
+        total = total.to(p.device)
+        count = total.new_tensor(count)
+        if dist.is_initialized():
+            dist.all_reduce(total)
+            dist.all_reduce(count)
+        if count.item() == 0:
+            raise ValueError("no valid tokens in input metric")
+        return metric_factor(total.div_(count), group["damping"], self._names[p])
+
     @torch.no_grad()
     def step(self, closure=None):
         loss = None
@@ -144,6 +225,8 @@ class InputAwareMuon(torch.optim.Optimizer):
         gradients = [p.grad for group in self.param_groups for p in group["params"] if p.grad is not None]
         if gradients and not torch.isfinite(torch.stack(torch._foreach_norm(gradients, dtype=torch.float32))).all():
             raise FloatingPointError("nonfinite gradient in input-aware optimizer step")
+        refreshed = {}
+        last_factor = None
         for group in self.param_groups:
             if not group["iam"]:
                 continue
@@ -152,31 +235,33 @@ class InputAwareMuon(torch.optim.Optimizer):
                     continue
                 state = self.state[p]
                 if group["step_index"] % group["refresh"] == 0:
-                    total, count = self._moments.pop(p)
-                    total = total.to(p.device)
-                    count = total.new_tensor(count)
-                    if dist.is_initialized():
-                        dist.all_reduce(total)
-                        dist.all_reduce(count)
-                    if count.item() == 0:
-                        raise ValueError("no valid tokens in input metric")
-                    factor = metric_factor(total.div_(count), group["damping"], self._names[p])
-                    state["factor"] = factor.cpu() if self.cpu_state else factor
-                else:
+                    owner = self._sources.get(p, p)
+                    if owner in refreshed:
+                        state["factor"] = refreshed[owner]
+                    else:
+                        factor = self._refresh(owner, group)
+                        state["factor"] = factor.cpu() if self.cpu_state else factor
+                        last_factor = state["factor"]
+                        if owner in self._sources:
+                            refreshed[owner] = last_factor
+                # Only reuse the most recent GPU factor when the actual stored
+                # tensor is shared. Older checkpoints can have separate factors.
+                if state["factor"] is not last_factor:
                     factor = state["factor"].to(p.device)
+                    last_factor = state["factor"]
                 delta = dualize(p.grad.float(), factor)
                 # BF16 recipe rates can be below one weight ULP. Preserve successive increments.
                 if p.dtype == torch.float32:
                     master = p
                 else:
                     if "master" not in state:
-                        destination = "cpu" if self.cpu_state else p.device
+                        destination = "cpu" if self.cpu_state and p not in self._device_masters else p.device
                         state["master"] = p.detach().to(device=destination, dtype=torch.float32, copy=True)
                     master = state["master"].to(p.device)
                 master.mul_(1 - group["lr"] * group["weight_decay"]).add_(delta, alpha=-group["lr"])
                 if master is not p:
                     p.copy_(master)
-                    if self.cpu_state:
+                    if master is not state["master"]:
                         state["master"].copy_(master)
         if self.adam is not None:
             self.adam.param_groups = [g for g in self.param_groups if not g["iam"]]
@@ -194,9 +279,25 @@ class InputAwareMuon(torch.optim.Optimizer):
         matrix_ids = {i for g in state_dict["param_groups"] if g["iam"] for i in g["params"]}
         auxiliary_state = {i: v for i, v in state_dict["state"].items() if i not in matrix_ids}
         super().load_state_dict({**state_dict, "state": auxiliary_state})
+        used_factors = set()
         for saved, group in zip(state_dict["param_groups"], self.param_groups, strict=True):
             if group["iam"]:
                 for idx, p in zip(saved["params"], group["params"], strict=True):
                     for key, value in state_dict["state"].get(idx, {}).items():
-                        self.state[p][key] = value.to(device="cpu" if self.cpu_state else p.device, dtype=torch.float32)
+                        host = self.cpu_state and not (key == "master" and p in self._device_masters)
+                        value = value.to(device="cpu" if host else p.device, dtype=torch.float32)
+                        if key == "factor" and not self.cpu_state:
+                            # Resident mode overwrites factors with individual moment sums.
+                            if value.data_ptr() in used_factors:
+                                value = value.clone()
+                            used_factors.add(value.data_ptr())
+                        self.state[p][key] = value
+        # An older run stored each factor separately. Compare once on the host
+        # so that even the steps before the next refresh can reuse exact copies.
+        for p, owner in self._sources.items():
+            original = self.state.get(owner, {}).get("factor")
+            other = self.state.get(p, {}).get("factor")
+            if original is not other and original is not None and other is not None:
+                if torch.equal(original.view(torch.int32), other.view(torch.int32)):
+                    self.state[p]["factor"] = original
         self._moments.clear()

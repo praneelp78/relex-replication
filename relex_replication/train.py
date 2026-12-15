@@ -259,7 +259,7 @@ def build_trainer_class(snapshot_steps: set[int], trajectory: Path, data: Mappin
     return SnapshotTrainer, SaveAtSnapshots
 
 
-def main(argv: list[str] | None = None) -> None:
+def main(argv: list[str] | None = None, *, callbacks=(), local_base=False) -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--env", choices=ENV_NAMES, default="math")
@@ -269,6 +269,9 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--iam-damping", type=float, default=1e-3)
     parser.add_argument("--iam-refresh", type=int, default=16)
     parser.add_argument("--iam-cpu-state", action="store_true", help="stage dense matrix state in host RAM")
+    parser.add_argument("--iam-share-metrics", action="store_true", help="share identical projection input metrics")
+    parser.add_argument("--iam-gpu-gram-mb", type=int, default=0)
+    parser.add_argument("--iam-gpu-master-mb", type=int, default=0)
     parser.add_argument("--adamw-cpu-state", action="store_true", help="stage AdamW moments in host RAM")
     parser.add_argument("--disable-vllm-custom-all-reduce", action="store_true",
                         help="use NCCL for colocated vLLM tensor-parallel reductions")
@@ -295,10 +298,15 @@ def main(argv: list[str] | None = None) -> None:
         config["training"]["grpo"]["gradient_checkpointing"] = True
         config["training"]["grpo"]["gradient_checkpointing_kwargs"] = {"use_reentrant": False}
     iam = None
+    placement = {"share_metrics": args.iam_share_metrics, "gpu_gram_budget_mb": args.iam_gpu_gram_mb,
+                 "gpu_master_budget_mb": args.iam_gpu_master_mb}
+    if any(placement.values()) and (args.optimizer != "input-aware-muon" or not args.iam_cpu_state):
+        parser.error("IAM placement options require --optimizer input-aware-muon --iam-cpu-state")
     if args.optimizer == "input-aware-muon":
         iam = {"damping": args.iam_damping, "refresh": args.iam_refresh}
         if args.iam_cpu_state:
             iam["cpu_state"] = True
+        iam.update({k: v for k, v in placement.items() if v})
         config["training"]["input_aware_muon"] = iam
     env = get_env(args.env, config)
     model, data, training = config["model"], config["data"], config["training"]
@@ -312,8 +320,9 @@ def main(argv: list[str] | None = None) -> None:
     state.wait_for_everyone()
     base_path = args.output / "base_model"
     with state.local_main_process_first():
-        snapshot_download(repo_id=model["id"], revision=model["revision"], local_dir=base_path,
-                          allow_patterns=["*.safetensors", "*.json", "*.txt", "*.model", "LICENSE"])
+        if not local_base:
+            snapshot_download(repo_id=model["id"], revision=model["revision"], local_dir=base_path,
+                              allow_patterns=["*.safetensors", "*.json", "*.txt", "*.model", "LICENSE"])
         tokenizer = AutoTokenizer.from_pretrained(base_path, local_files_only=True)
         rows = env.train_rows(config, tokenizer)
     if args.env != "math":
@@ -342,7 +351,7 @@ def main(argv: list[str] | None = None) -> None:
             args=grpo_config,
             train_dataset=dataset,
             processing_class=tokenizer,
-            callbacks=[callback_class()],
+            callbacks=[callback_class(), *callbacks],
         )
     trainer.train(resume_from_checkpoint=str(args.resume) if args.resume else None)
 

@@ -34,6 +34,26 @@ def _worker(rank, rendezvous, backend):
         other = layer.weight.detach().clone()
         dist.broadcast(other, src=0)
         torch.testing.assert_close(layer.weight, other, rtol=0, atol=0)
+
+        # The same rank-local masks apply to both projections. One reduction per
+        # distinct input must yield the pooled token-weighted factor on each rank.
+        pair = nn.Module()
+        pair.gate_proj = nn.Linear(3, 2, bias=False).to(device)
+        pair.up_proj = nn.Linear(3, 2, bias=False).to(device)
+        shared = InputAwareMuon(pair, set(), lr=0.01, weight_decay=0, cpu_state=True,
+                                share_metrics=True, gpu_gram_budget_mb=1)
+        local = x[rank]
+        with shared.observe(mask[rank]):
+            loss = (pair.gate_proj(local) + pair.up_proj(local))[mask[rank]].sum()
+        loss.backward()
+        assert len(shared._moments) == 1
+        assert shared._moments[pair.gate_proj.weight][0].device == device
+        for p in pair.parameters():
+            dist.all_reduce(p.grad)
+            p.grad.div_(2)
+        shared.step()
+        for p in pair.parameters():
+            torch.testing.assert_close(shared.state[p]["factor"], expected.cpu())
     finally:
         dist.destroy_process_group()
 
