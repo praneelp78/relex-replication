@@ -349,6 +349,22 @@ def test_adamw_continuation_with_ten_step_followup(tmp_path):
     prepare_output(cfg, "kk", 4, out, copied)
 
 
+def test_plateau_requires_two_intervals_and_followup():
+    from experiments.iam_extension.ceiling import status
+
+    scores = {100: 322, 200: 423, 300: 451, 400: 466, 500: 478}
+    assert status(scores) == "continue"
+    scores.update({600: 479, 700: 481})
+    assert status(scores) == "check ten more updates"
+    assert status({**scores, 710: 480}) == "plateau"
+    assert status({**scores, 710: 485}) == "continue"
+    assert status({**scores, 710: 460}) == "check regression"
+    assert status({**scores, 800: 479}) == "plateau"
+    del scores[600]
+    with pytest.raises(ValueError, match="Incomplete"):
+        status(scores)
+
+
 def test_control_checks_moments_and_prompt_totals(tmp_path):
     telemetry = clock.UpdateClock(tmp_path / "timing", 500, 710, adamw=True, prompts={501: 100})
     optimizer = SimpleNamespace(state={1: {"step": 500}}, param_groups=[{"params": [1]}])

@@ -19,6 +19,14 @@ Each column counts exact assignments under the relaxed Logic-RL grader. We evalu
 
 [Scoring code](../../../relex_replication/envs.py) · [IAM grader checks](iam/grid-format.tsv) · [AdamW grader checks](adamw/grid-format.tsv) · [All 18 paired results](paired-grid.tsv) · [Comparison code](../../knights_knaves_comparison.py)
 
+## Did either run level off?
+
+**AdamW showed diminishing returns. IAM was still improving substantially.** Over the last three 100-update intervals, AdamW gained 28, 15 and 12 solves. IAM gained 15, 63 and 47. From 400 to 500, AdamW fixed 26 puzzles and lost 14 (+2.41 percentage points, paired 95% interval −0.07 to +4.89). IAM fixed 106 and lost 59 (+9.44 points, +4.45 to +14.43). The last interval alone leaves open whether AdamW is still improving. Its final score leaves just 20 possible additional solves on this benchmark.
+
+On the **same 396 puzzles** with scorable role assignments from both models at all three late checkpoints, AdamW solved 392, 387 and 389 at steps 300, 400 and 500. IAM solved 189, 243 and 273. This subset favors puzzles that both models could already answer in the required format. It helps explain AdamW’s smaller late gains and cannot establish an optimizer limit. [Matched outcomes and intervals](common-300-500.tsv)
+
+For the continuation, we use the full 498 puzzles. We flag a possible plateau when two consecutive 100-update checkpoints are each within five solves of the best score preceding those two checkpoints. We require another score at least ten optimizer updates later in the same band. A drop of more than five from the observed peak triggers a regression check. This is a practical stopping rule on one benchmark. Monitoring these scores to decide training duration makes subsequent results exploratory. [Stopping rule and regrading code](../../iam_extension/ceiling.py)
+
 ## What changes when we extrapolate?
 
 - **After 500 real updates**, AdamW solved 175 puzzles IAM missed and IAM solved seven that AdamW missed. The gap was 33.73 percentage points (paired 95% interval 29.32 to 38.15). Among the 472 puzzles where both supplied complete role assignments, AdamW still led by 152 solves.
