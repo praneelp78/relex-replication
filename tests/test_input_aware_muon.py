@@ -131,15 +131,15 @@ def test_share_metrics_requires_identical_inputs(fault):
     model.up_proj = nn.Linear(3, 4)
     opt = InputAwareMuon(model, set(), lr=0.01, weight_decay=0, cpu_state=True, share_metrics=True)
     x = torch.ones(2, 3)
-    with pytest.raises(ValueError, match="mismatch|repeated|missing"):
-        with torch.no_grad(), opt.observe(torch.ones(2, dtype=torch.bool)):
+    with (pytest.raises(ValueError, match="mismatch|repeated|missing"),
+          torch.no_grad(), opt.observe(torch.ones(2, dtype=torch.bool))):
+        model.gate_proj(x)
+        if fault == "mutation":
+            x.add_(1)
+        if fault == "repeat":
             model.gate_proj(x)
-            if fault == "mutation":
-                x.add_(1)
-            if fault == "repeat":
-                model.gate_proj(x)
-            if fault != "missing":
-                model.up_proj(x.clone() if fault == "copy" else x)
+        if fault != "missing":
+            model.up_proj(x.clone() if fault == "copy" else x)
     assert not opt._observed and opt._indices is None
 
 

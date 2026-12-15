@@ -1,4 +1,5 @@
 """Synchronized GRPO update timing, including sampling and optimization."""
+
 import json
 import math
 import time
@@ -35,6 +36,8 @@ class UpdateClock(TrainerCallback):
             raise ValueError("IAM step or refresh phase disagrees with Trainer")
         if args.world_size != 4 or args.gradient_accumulation_steps * args.per_device_train_batch_size != 64:
             raise ValueError("Expected 256 completions across four GPUs")
+        # Trainer restores the old save cadence after it has computed the new one.
+        state.compute_steps(args, state.max_steps)
         # Exclude the embedding lookup, include the untied language-model head.
         self.params = sum(p.numel() for p in model.parameters()) - model.get_input_embeddings().weight.numel()
         self.device = torch.cuda.get_device_name()
@@ -61,16 +64,28 @@ class UpdateClock(TrainerCallback):
         self.tokens = state.num_input_tokens_seen
         if tokens <= 0 or any(g["step_index"] != state.global_step for g in optimizer.param_groups):
             raise ValueError("Missing rollout or skipped IAM step")
-        values = torch.tensor([elapsed, end - self.before_optim, torch.cuda.max_memory_allocated(),
-                               torch.cuda.max_memory_reserved()], device=args.device, dtype=torch.float64)
+        values = torch.tensor(
+            [elapsed, end - self.before_optim, torch.cuda.max_memory_allocated(), torch.cuda.max_memory_reserved()],
+            device=args.device,
+            dtype=torch.float64,
+        )
         dist.all_reduce(values, op=dist.ReduceOp.MAX)
         seconds, optim, allocated, reserved = values.tolist()
-        self.row = dict(step=state.global_step, refresh=(state.global_step-1) % 16 == 0,
-                        seconds=seconds, optimizer_seconds=optim, tokens=tokens, device=self.device,
-                        params=self.params, peak_tflops=self.peak, ranks=args.world_size,
-                        mfu=mfu(tokens, self.params, seconds, args.world_size, self.peak),
-                        peak_allocated_gib=allocated/2**30, peak_reserved_gib=reserved/2**30,
-                        elapsed=end-self.wall)
+        self.row = dict(
+            step=state.global_step,
+            refresh=(state.global_step - 1) % 16 == 0,
+            seconds=seconds,
+            optimizer_seconds=optim,
+            tokens=tokens,
+            device=self.device,
+            params=self.params,
+            peak_tflops=self.peak,
+            ranks=args.world_size,
+            mfu=mfu(tokens, self.params, seconds, args.world_size, self.peak),
+            peak_allocated_gib=allocated / 2**30,
+            peak_reserved_gib=reserved / 2**30,
+            elapsed=end - self.wall,
+        )
         self.ready = True
 
     def on_log(self, args, state, control, logs, **kwargs):

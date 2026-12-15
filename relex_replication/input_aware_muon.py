@@ -297,7 +297,7 @@ class InputAwareMuon(torch.optim.Optimizer):
         for p, owner in self._sources.items():
             original = self.state.get(owner, {}).get("factor")
             other = self.state.get(p, {}).get("factor")
-            if original is not other and original is not None and other is not None:
-                if torch.equal(original.view(torch.int32), other.view(torch.int32)):
-                    self.state[p]["factor"] = original
+            if (original is not other and original is not None and other is not None
+                    and torch.equal(original.view(torch.int32), other.view(torch.int32))):
+                self.state[p]["factor"] = original
         self._moments.clear()

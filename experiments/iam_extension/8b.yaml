@@ -9,7 +9,7 @@ config:
     sbatch_options:
       nodelist: a-0
       qos: normal
-      time: "47:50:00"
+      time: "43:30:00"
 workdir: .
 envs:
   MODEL_SIZE: 8b

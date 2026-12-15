@@ -160,9 +160,32 @@ def install_completion_caps(trainer, requested: int, context: int, prompt_limit:
     llm.generate = generate
 
 
+def trim_completion_padding(inputs: dict) -> dict:
+    """Drop only all-masked trailing columns of a text GRPO microbatch.
+
+    TRL pads before splitting the rollout into microbatches. Retain every
+    prompt column (including left padding) to keep position indices fixed.
+    """
+    mask = inputs["completion_mask"]
+    positions = torch.arange(1, mask.size(1) + 1, device=mask.device)
+    last = int((positions * mask.bool().any(dim=0)).max())
+    width = max(128, ((last + 127) // 128) * 128)
+    if width >= mask.size(1):
+        return inputs
+    if "token_type_ids" in inputs or "pixel_values" in inputs:
+        raise ValueError("Completion trimming only supports text-only GRPO")
+    result = inputs.copy()
+    for key in ("completion_ids", "completion_mask", "old_per_token_logps", "ref_per_token_logps",
+                "sampling_per_token_logps", "importance_sampling_ratio", "tool_mask", "advantages"):
+        if key in result and result[key].shape == mask.shape:
+            result[key] = result[key][:, :width]
+    return result
+
+
 def build_trainer_class(snapshot_steps: set[int], trajectory: Path, data: Mapping, iam: dict | None = None,
                         stop_after: int | None = None, extra_resume_steps: frozenset[int] = frozenset(),
-                        record_checkpoint_time: bool = False, adamw_cpu_state: bool = False):
+                        record_checkpoint_time: bool = False, adamw_cpu_state: bool = False,
+                        trim_padding: bool = False):
     from transformers import TrainerCallback
     from trl import GRPOTrainer
 
@@ -192,6 +215,8 @@ def build_trainer_class(snapshot_steps: set[int], trajectory: Path, data: Mappin
         def compute_loss(self, model, inputs, *args, **kwargs):
             if iam is None or not model.training:
                 return super().compute_loss(model, inputs, *args, **kwargs)
+            if trim_padding:
+                inputs = trim_completion_padding(inputs)
             mask = torch.cat((inputs["prompt_mask"], inputs["completion_mask"]), dim=1)
             with self.iam.observe(mask):
                 return super().compute_loss(model, inputs, *args, **kwargs)
@@ -343,7 +368,7 @@ def main(argv: list[str] | None = None, *, callbacks=(), local_base=False) -> No
     trainer_class, callback_class = build_trainer_class(
         parse_steps(training["snapshot_steps"]), args.output / "trajectory", data, iam, args.stop_after,
         frozenset(args.extra_resume_step), record_checkpoint_time=training.get("record_checkpoint_time", False),
-        adamw_cpu_state=args.adamw_cpu_state)
+        adamw_cpu_state=args.adamw_cpu_state, trim_padding=training.get("trim_completion_padding", False))
     with without_fused_allreduce_rms(disable_custom_all_reduce=args.disable_vllm_custom_all_reduce):
         trainer = trainer_class(
             model=str(base_path),

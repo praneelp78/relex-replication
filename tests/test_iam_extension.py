@@ -1,0 +1,181 @@
+"""Check the timing decision, recipe, and immutable seed before a long GPU run."""
+
+import json
+from itertools import islice
+from types import SimpleNamespace
+
+import pytest
+from transformers import TrainerState
+
+from experiments.iam_extension import clock
+from experiments.iam_extension.run import branch_recipe, manifest, prepare, recipe
+from experiments.iam_extension.sweep import choose, summarize
+from relex_replication.train import RestartStableRepeatSampler, training_arguments
+
+
+@pytest.mark.parametrize("size,start", [("4b", 10), ("8b", 500)])
+def test_pilot_windows(size, start):
+    refresh = 17 if size == "4b" else 513
+    rows = [
+        dict(
+            step=i,
+            refresh=i == refresh,
+            ranks=4,
+            optimizer_seconds=1,
+            tokens=200,
+            generated=100,
+            seconds=500 if i == start + 1 else (100 if i == refresh else 10),
+            mfu=0.12,
+            loss=0.0,
+            grad_norm=1.0,
+            reward=0.5,
+            reward_std=0.1,
+            learning_rate=1e-5,
+            peak_allocated_gib=40,
+            peak_reserved_gib=45,
+            elapsed=i * 10,
+        )
+        for i in range(start + 1, refresh + 5)
+    ]
+    report = summarize(rows, size)
+    assert report["ordinary"]["seconds"] == 50
+    assert report["with_refresh"]["seconds"] == 140
+    assert report["cycle_seconds"] == 250
+    assert report["tokens_per_second"] == 16 * 200 / 250
+    with pytest.raises(ValueError):
+        summarize(rows[:-1], size)
+    rows[-1]["grad_norm"] = float("nan")
+    with pytest.raises(ValueError):
+        summarize(rows, size)
+
+
+def test_require_faster_updates_and_more_tokens_per_second():
+    base = dict(name="baseline", cycle_seconds=100, tokens_per_second=70, prompt_tokens=[10, 20])
+    faster = dict(base, name="shared", cycle_seconds=95, tokens_per_second=74)
+    short = dict(base, name="batch2", cycle_seconds=91, tokens_per_second=67)
+    assert choose([base, short]) == base
+    assert choose([base, faster, short]) == faster
+    with pytest.raises(ValueError, match="prompt"):
+        choose([base, dict(faster, prompt_tokens=[20, 10])])
+
+
+@pytest.mark.parametrize("size", ["4b", "8b"])
+def test_generation_stream(size):
+    streams = []
+    for b in (1, 2, 4):
+        cfg = branch_recipe(size, True, 1024, 512, b)
+        args = training_arguments(cfg, 4)
+        assert args["max_steps"] == 1000 and args["save_steps"] == 25
+        repeat = args["gradient_accumulation_steps"]
+        assert repeat * b * 4 == args["generation_batch_size"] == 256
+        assert args["learning_rate"] == recipe(size)["training"]["grpo"]["learning_rate"]
+        sampler = RestartStableRepeatSampler(
+            data_source=range(4480),
+            mini_repeat_count=8,
+            batch_size=32,
+            repeat_count=repeat,
+            shuffle=True,
+            seed=args["seed"],
+        )
+        sampler.set_epoch(3)
+        stream = iter(sampler)
+        streams.append([list(islice(stream, 256)) for _ in range(repeat * 3)][::repeat])
+    assert streams[0] == streams[1] == streams[2]
+
+
+def test_seed_survives_checkpoint_rotation(tmp_path):
+    seed = tmp_path / "seed-8b"
+    ckpt = seed / "resume" / "checkpoint-500"
+    ckpt.mkdir(parents=True)
+    (seed / "base_model").mkdir()
+    (seed / "run.json").write_text(json.dumps(manifest(recipe("8b"))))
+    (ckpt / "trainer_state.json").write_text(json.dumps(dict(global_step=500, log_history=[{}] * 500)))
+    for f in ["optimizer.pt", "scheduler.pt", "model.safetensors", *(f"rng_state_{i}.pth" for i in range(4))]:
+        (ckpt / f).write_bytes(b"state")
+    path = prepare(tmp_path, "8b", "long", share=True, batch=2, production=True)
+    assert json.loads(path.read_text())["end"] == 1000
+    with pytest.raises(ValueError, match="different recipe"):
+        prepare(tmp_path, "8b", "long", production=True, restart=525)
+    (path.parent / "resume" / "checkpoint-500" / "optimizer.pt").unlink()
+    assert (ckpt / "optimizer.pt").read_bytes() == b"state"
+    (ckpt / "rng_state_2.pth").unlink()
+    with pytest.raises(ValueError, match="Incomplete"):
+        prepare(tmp_path, "8b", "baseline")
+
+
+def test_resume_cadence_and_mfu(tmp_path, monkeypatch):
+    telemetry = clock.UpdateClock(tmp_path / "timing.jsonl", 500)
+    state = TrainerState(global_step=500, max_steps=1000, save_steps=10)
+    args = SimpleNamespace(
+        world_size=4,
+        gradient_accumulation_steps=32,
+        per_device_train_batch_size=2,
+        save_steps=25,
+        logging_steps=1,
+        eval_steps=None,
+    )
+    model = clock.torch.nn.Sequential(clock.torch.nn.Embedding(4, 2), clock.torch.nn.Linear(2, 3, bias=False))
+    model.get_input_embeddings = lambda: model[0]
+    optimizer = SimpleNamespace(param_groups=[dict(step_index=500, refresh=16)])
+    monkeypatch.setattr(clock.torch.cuda, "get_device_name", lambda: "NVIDIA H100 PCIe")
+    telemetry.on_train_begin(args, state, None, model, optimizer)
+    assert state.save_steps == 25 and telemetry.params == 6
+    assert clock.mfu(100000, 7e9, 50, 4, telemetry.peak) == pytest.approx(5.6e15 / (50 * 4 * 756.5e12))
+
+
+def test_trimming_preserves_qwen_policy_gradients_and_input_moments():
+    import torch
+    from transformers import Qwen3Config, Qwen3ForCausalLM
+
+    from relex_replication.input_aware_muon import InputAwareMuon
+    from relex_replication.train import trim_completion_padding
+
+    torch.manual_seed(17)
+    model = Qwen3ForCausalLM(
+        Qwen3Config(
+            vocab_size=32,
+            hidden_size=32,
+            intermediate_size=48,
+            num_hidden_layers=1,
+            num_attention_heads=4,
+            num_key_value_heads=2,
+            head_dim=8,
+            max_position_embeddings=512,
+            attention_dropout=0.0,
+        )
+    )
+    data = dict(
+        prompt_ids=torch.tensor([[0, 1, 3], [1, 2, 3]]),
+        prompt_mask=torch.tensor([[0, 1, 1], [1, 1, 1]]),
+        completion_ids=torch.randint(0, 32, (2, 256)),
+        advantages=torch.tensor([-1.0, 1.0]),
+        completion_mask=torch.arange(256)[None, :] < torch.tensor([[93], [45]]),
+        sampling_per_token_logps=torch.zeros(2, 256),
+    )
+    opt = InputAwareMuon(model, set(), lr=1e-5, weight_decay=0.0, cpu_state=True, share_metrics=True)
+
+    def measure(batch):
+        model.zero_grad()
+        opt._moments.clear()
+        ids = torch.cat([batch["prompt_ids"], batch["completion_ids"]], 1)
+        mask = torch.cat([batch["prompt_mask"], batch["completion_mask"]], 1)
+        n = batch["completion_ids"].size(1)
+        with opt.observe(mask):
+            logits = model(input_ids=ids, attention_mask=mask, logits_to_keep=n + 1, use_cache=False).logits
+            per_token = logits[:, :-1].log_softmax(-1).gather(-1, batch["completion_ids"].unsqueeze(-1)).squeeze(-1)
+            ratio = (per_token - per_token.detach()).exp()
+            weight = batch["completion_mask"] * batch["advantages"][:, None]
+            loss = -((weight * ratio).sum(1) / batch["completion_mask"].sum(1)).mean()
+        loss.backward()
+        grads = [p.grad.clone() for p in model.parameters()]
+        moments = [(g.clone(), count) for g, count in opt._moments.values()]
+        assert moments and all(count == 143 for _, count in moments)
+        return grads, moments
+
+    trimmed = trim_completion_padding(data)
+    assert trimmed["sampling_per_token_logps"].shape == (2, 128)
+    assert trimmed["advantages"] is data["advantages"] and trimmed["prompt_ids"] is data["prompt_ids"]
+    assert data["completion_ids"].shape == (2, 256)
+    torch.testing.assert_close(measure(data), measure(trimmed), atol=2e-5, rtol=1e-5)
+    data["completion_mask"][1, 255] = True
+    assert trim_completion_padding(data) is data
