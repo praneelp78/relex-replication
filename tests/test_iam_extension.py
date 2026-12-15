@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 from transformers import TrainerState
 
-from experiments.iam_extension import clock
+from experiments.iam_extension import clock, sweep
 from experiments.iam_extension.run import branch_recipe, manifest, prepare, recipe
 from experiments.iam_extension.sweep import choose, summarize
 from relex_replication.train import RestartStableRepeatSampler, training_arguments
@@ -57,6 +57,41 @@ def test_require_faster_updates_and_more_tokens_per_second():
     assert choose([base, faster, short]) == faster
     with pytest.raises(ValueError, match="prompt"):
         choose([base, dict(faster, prompt_tokens=[20, 10])])
+
+
+def test_handle_failure_requires_allocator_evidence():
+    warning = "memory allocation failed with OOM"
+    error = "RuntimeError: cusolver error: CUSOLVER_STATUS_INTERNAL_ERROR, when calling `cusolverDnCreate(handle)`."
+    assert sweep.pilot_failure(warning) is None
+    assert sweep.pilot_failure(error) is None
+    assert sweep.pilot_failure(warning + "\n" + error.replace("cusolverDnCreate(handle)", "potrf")) is None
+    assert sweep.pilot_failure("torch.OutOfMemoryError: CUDA out of memory")
+
+
+def test_failed_optional_pilot_keeps_last_complete_winner(tmp_path, monkeypatch):
+    folder = tmp_path / "8b"
+    (folder / "shared").mkdir(parents=True)
+    (tmp_path / "logs").mkdir()
+    base = dict(name="baseline", cycle_seconds=100, tokens_per_second=70, prompt_tokens=[10], reserved_gib=71)
+    shared = dict(base, name="shared", cycle_seconds=85, tokens_per_second=80)
+    reports = {"baseline": base, "shared": shared}
+    monkeypatch.setattr(sweep, "read_pilot", lambda directory, size: reports[directory.name])
+    calls = []
+
+    def fail(cmd, stdout, stderr):
+        calls.append(cmd)
+        stdout.write("memory allocation failed with OOM\n")
+        stdout.write(
+            "RuntimeError: cusolver error: CUSOLVER_STATUS_INTERNAL_ERROR, when calling `cusolverDnCreate(handle)`."
+        )
+        return sweep.subprocess.CompletedProcess(cmd, 1)
+
+    monkeypatch.setattr(sweep.subprocess, "run", fail)
+    for _ in range(2):
+        sweep.tune(tmp_path, "8b")
+        assert json.loads((folder / "winner.json").read_text()) == dict(shared, trials=[base, shared])
+    assert len(calls) == 1 and "batch2" in calls[0]
+    assert "cuSOLVER" in json.loads((folder / "batch2-failed.json").read_text())["reason"]
 
 
 @pytest.mark.parametrize("size", ["4b", "8b"])

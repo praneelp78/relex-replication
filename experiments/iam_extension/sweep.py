@@ -101,6 +101,19 @@ def run_command(root, size, name, *args):
     return [sys.executable, "-m", "experiments.iam_extension.run", str(root), size, name, *args]
 
 
+def pilot_failure(log):
+    """Recognize capacity failures of optional pilots. Never suppress a failed factorization."""
+    if "CUDA out of memory" in log or "torch.OutOfMemoryError:" in log:
+        return "CUDA out of memory"
+    # A cuSOLVER handle is allocated outside PyTorch's allocator. A nearly
+    # full pool can prevent its creation before the first Cholesky call.
+    if "memory allocation failed with OOM" in log and any(
+        "CUSOLVER_STATUS_INTERNAL_ERROR" in line and "cusolverDnCreate(handle)" in line for line in log.splitlines()
+    ):
+        return "cuSOLVER handle creation failed after allocator warnings"
+    return None
+
+
 def tune(root, size):
     folder = root / size
     baseline = read_pilot(folder / "baseline", size)
@@ -118,19 +131,22 @@ def tune(root, size):
         ):
             break
         directory = folder / name
-        failure = folder / f"{name}-oom.json"
+        failure = folder / f"{name}-failed.json"
+        if (folder / f"{name}-oom.json").exists():
+            failure = folder / f"{name}-oom.json"
         if not directory.exists() and not failure.exists():
             cmd = run_command(root, size, name, "--gram", str(gram), "--master", str(master))
             log = root / "logs" / f"{size}-{name}.log"
             print("Testing", cmd, flush=True)
             with log.open("x") as stream:
                 proc = subprocess.run(cmd, stdout=stream, stderr=subprocess.STDOUT)
-            if proc.returncode and "CUDA out of memory" in log.read_text(errors="replace"):
-                write_json(failure, dict(log=str(log), returncode=proc.returncode))
-            else:
-                proc.check_returncode()
+            if proc.returncode:
+                reason = pilot_failure(log.read_text(errors="replace"))
+                if not reason:
+                    proc.check_returncode()
+                write_json(failure, dict(log=str(log), returncode=proc.returncode, reason=reason))
         if failure.exists():
-            print(name, "exceeded GPU memory.", flush=True)
+            print(name, json.loads(failure.read_text()).get("reason", "CUDA out of memory"), flush=True)
             if name == "shared" and spare:
                 gram = master = 0
                 continue
