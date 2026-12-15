@@ -1,5 +1,7 @@
 # Can we improve early 8B learning?
 
+The [completed comparison](../results/iam-extension/factorial-32/) includes all five training runs, the base model and the paired development outcomes.
+
 In the [earlier experiment](../results/early-replay/fixed-inputs/first-55.md), AdamW changed the hidden maps much more in the first 32 updates. Later, individual IAM steps were often larger, but they reinforced prior movement less. The [training gap](../results/8b-kk/groups-200/README.md) persisted even among answers with scorable assignments. Neither observation proves that IAM converges to a worse solution.
 
 ## Experiment fixed before scoring
