@@ -48,3 +48,16 @@ The exploratory columns ending in `_from_base` always cover the full path from i
 For rescored checkpoints, the readout checks any original policy digest recorded in `training.json` against the evaluated weights. Training seconds come from the original run. Evaluation seconds cover the successful scoring attempt.
 
 The [first step-32 comparison](../results/iam-extension/development-32/README.md) separates new solves from retention on the development set. It also checks sampled weight movement against all hidden matrices and measures their output changes on the same late input probes. These are exploratory diagnostics. The primary outcome remains accuracy across all 320 puzzles.
+
+## Does momentum help at the full batch size?
+
+The 32-step screen suggested that momentum might increase new solves at the cost of some previously solved puzzles. To test whether the net gain persists, start two fresh 8B policies from the same base. Use standard IAM in one and change only the hidden gradient momentum to 0.9 in the other. Both see the same 3,200 training puzzles in 100 updates of 32 prompts with eight completions each. Each run uses four GPUs, one completion per microbatch, and learning rate 1e-5.
+
+Reserve 180 new training-split puzzles for each size, excluding everything used in the first screen. Exclude those 900 puzzles and the original 320 development puzzles from both arms. The primary outcome is the paired difference in accuracy on all 900 at step 100, in percentage points, with standard IAM as the reference. Step 32 is secondary. Report gains, losses, strict and jointly scorable results, weight movement and compute cost. The paired intervals cover puzzle variability for one seed. This short study cannot establish the long-run ceiling. The independent 1,000-step runs use the official 498 questions.
+
+The [launcher](confirmation.py) checks the frozen plan and recipes before training and verifies every update's prompt token count. It exports weights at 32 and 100 without optimizer state. The [readout](confirmation_readout.py) independently regrades all four evaluations and checks policy hashes, timing and metrics. On Engram, run the following from the project root in the prepared environment. The first command is a CPU preflight. The second runs both arms sequentially in one four-GPU SkyPilot allocation.
+
+```sh
+bash experiments/iam_extension/confirmation.sh prepare
+bash experiments/iam_extension/confirmation.sh iam iam-m90
+```

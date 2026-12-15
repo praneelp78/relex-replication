@@ -32,15 +32,17 @@ def cosine(x, y):
 
 
 class Probe(TrainerCallback):
-    def __init__(self, directory, expected):
+    def __init__(self, directory, expected, *, prompts=PROMPTS, ranks=2):
         self.directory = directory
         self.expected = expected
+        self.samples = prompts * SAMPLES
+        self.ranks = ranks
         self.total = 0
         self.history = []
 
     def on_train_begin(self, args, state, control, model, **kwargs):
-        if args.world_size != 2 or args.gradient_accumulation_steps != 32:
-            raise ValueError("Expected two GPUs with 32 microbatches each")
+        if args.world_size != self.ranks or args.gradient_accumulation_steps * self.ranks != self.samples:
+            raise ValueError("Unexpected rollout or accumulation size")
         if state.is_world_process_zero:
             self.origin = self.prior = self.current = sample(model)
 
@@ -80,7 +82,7 @@ class Probe(TrainerCallback):
                 "entropy",
             )
         }
-        prompts = row["num_tokens"] - self.total - PROMPTS * SAMPLES * row["completions/mean_length"]
+        prompts = row["num_tokens"] - self.total - self.samples * row["completions/mean_length"]
         if prompts != self.expected[state.global_step - 1] or not all(math.isfinite(x) for x in row.values()):
             raise ValueError(f"Training quality check failed at {state.global_step}, prompt tokens {prompts}")
         self.total = row["num_tokens"]

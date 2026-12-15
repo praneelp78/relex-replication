@@ -27,13 +27,14 @@ DEV_PER_SIZE = 64
 ARMS = {"adamw": None, "iam": (1, 0), "iam-x8": (8, 0), "iam-x8-m90": (8, 0.9), "iam-m90": (1, 0.9)}
 
 
+def canonical(row):
+    names, _ = positions(row)
+    by_name = {name: f"@{i}" for i, name in enumerate(names)}
+    return re.sub(r"\b[A-Za-z]+\b", lambda m: by_name.get(m[0], m[0]), row["prompt"])
+
+
 def split(rows):
     # Keep only puzzles unique after replacing the names by introduction order in development.
-    def canonical(row):
-        names, _ = positions(row)
-        by_name = {name: f"@{i}" for i, name in enumerate(names)}
-        return re.sub(r"\b[A-Za-z]+\b", lambda m: by_name.get(m[0], m[0]), row["prompt"])
-
     keys = {r["question_id"]: canonical(r) for r in rows}
     frequency = Counter(keys.values())
     chosen = []
@@ -144,13 +145,13 @@ def evaluate(root, name, model):
     return res
 
 
-def verify_history(state, receipt):
+def verify_history(state, receipt, *, prompts=PROMPTS, steps=STEPS):
     history = state["log_history"]
-    if state["global_step"] != STEPS or len(history) != STEPS:
+    if state["global_step"] != steps or len(history) != steps or len(receipt["prompt_tokens"]) != steps:
         raise ValueError("Unexpected horizon")
     prev = 0
     for i, r in enumerate(history):
-        generated = r["completions/mean_length"] * PROMPTS * SAMPLES
+        generated = r["completions/mean_length"] * prompts * SAMPLES
         if r["step"] != i + 1 or r["num_tokens"] - prev - generated != receipt["prompt_tokens"][i]:
             raise ValueError(f"Prompt totals differ at {i + 1}")
         if r["learning_rate"] != 1e-5 or not all(

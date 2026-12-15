@@ -39,8 +39,8 @@ def movement(rows):
     )
 
 
-def training(name, state, plan):
-    verify_history(state, plan)
+def training(name, state, plan, *, prompts=PROMPTS, steps=STEPS, split_at=16):
+    verify_history(state, plan, prompts=prompts, steps=steps)
     rows = state["log_history"]
     counts = []
     for r, tokens in zip(rows, plan["prompt_tokens"], strict=True):
@@ -48,10 +48,10 @@ def training(name, state, plan):
             **r,
             clipped_ratio=r["completions/clipped_ratio"],
             prompt_tokens=tokens,
-            generated_tokens=r["completions/mean_length"] * PROMPTS * SAMPLES,
+            generated_tokens=r["completions/mean_length"] * prompts * SAMPLES,
         )
-        counts.append(estimate(row, groups=PROMPTS))
-    for i, j in ((0, 16), (16, STEPS), (0, STEPS)):
+        counts.append(estimate(row, groups=prompts))
+    for i, j in ((0, split_at), (split_at, steps), (0, steps)):
         block = rows[i:j]
         sums = {k: sum(c[k] for c in counts[i:j]) for k in counts[0]}
         out = dict(arm=name, first=i + 1, last=j, **sums, **movement(rows[:j]))
