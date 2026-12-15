@@ -1,0 +1,4 @@
+left	right	first_difference	initial_equal	final_equal	first_gradients_equal	first_factor_equal	first_master_equal	first_policy_equal	step_1_prompts_changed	step_1_completions_changed	step_1_advantages_changed	step_2_prompts_changed	step_2_completions_changed	step_2_advantages_changed	step_3_prompts_changed	step_3_completions_changed	step_3_advantages_changed
+original	control	step 1 gradients	True	False	False	True	False	False	0	0	0	0	31	32	0	32	32
+original	staged	step 1 gradients	True	False	False	True	False	False	0	0	0	0	30	29	0	32	32
+control	staged	step 1 gradients	True	False	False	True	False	False	0	0	0	0	30	31	0	30	32

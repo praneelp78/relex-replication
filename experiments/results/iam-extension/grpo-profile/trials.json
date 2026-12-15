@@ -1,0 +1,29 @@
+{
+  "original": {
+    "chunk": 1,
+    "generated": [
+      45732,
+      48428,
+      50970
+    ],
+    "policy_sha256": "bc14358905d4d7e34a019f00134b189ef1f51a0547b1a00c64f11da45cc361b3"
+  },
+  "control": {
+    "chunk": 1,
+    "generated": [
+      45732,
+      38687,
+      50728
+    ],
+    "policy_sha256": "4ee51187d78ae49721a2bc2e1fda35dfe62c585c063fa7251990e3f03fc5bb76"
+  },
+  "staged": {
+    "chunk": 16,
+    "generated": [
+      45732,
+      39844,
+      54514
+    ],
+    "policy_sha256": "4d4dc55afcd87ddec9bc42a31df4f702a275019ca9ebae8ea9429ab3310d9da4"
+  }
+}

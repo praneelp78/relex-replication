@@ -1,0 +1,504 @@
+{
+  "updates": [
+    {
+      "step": 1,
+      "batches": [
+        {
+          "prompts": "b02ce9eb43e0f6f8da6318513f5e71f236860639ba4e5393e3026dec7f08f165",
+          "completions": "d6ddcf2061f7e5c8085a80ad1195e16994c27168f6df7862e6b99d865cd37e3e",
+          "advantages": "ff6f525a991514c08593e87b7524743d4acddbb6823f0a59161c3469f645e155"
+        },
+        {
+          "prompts": "d0cb9f1cd668bd006b4024bf9dfd20969400ff6d285d984cc0245238f2299859",
+          "completions": "1ca1140c931598e50af1019aed0c5c071e4b3922633f3482ec3343bb3bea804f",
+          "advantages": "61276836653005d5969a2e8c934936cdf764954cc7dd2b48a2d1cb43e1dd8512"
+        },
+        {
+          "prompts": "d0311ba6a2799e91396505b0e7f00031bec778815474d2911aa4f825a425ba75",
+          "completions": "2c18454a20f7989f4f0c02d78ee6b68a40d474d975b715771ed7e9ac112dfc51",
+          "advantages": "095f9d3151f86184f055575d0ab8cc638f77929148b9d2598565d1b1dfb32f28"
+        },
+        {
+          "prompts": "f323e4bcb5a42d3698d83b35708c2ccbba75b7b23f266d300dc3d5d02dc2f872",
+          "completions": "1cc5bc911db54ef01a9483ff7546fe6a136675217a9e587d406a4e44171567cf",
+          "advantages": "f2706190e5feb909d64d6c8aa4cbec3a53705ad29d77f34e29b80edc7e6ed120"
+        },
+        {
+          "prompts": "8b0a10fc15fda557a3b4976ff8f19fb2c2561b7fd6ae6901c81ebfa1cddb77ad",
+          "completions": "f7b4f80e9b93ffd17aca7d3a9dc24af1f9b893db836d0ab29501b1e91be66592",
+          "advantages": "19a850b793b47e40e7a0f801e2822881908cfcbfde5132dbf4e206fa3d8be098"
+        },
+        {
+          "prompts": "6799165a92dc1366d5d6b82ffece2f9c8371da8ae2ad719af185317bb00cd155",
+          "completions": "4caad8e63fb955ba2592a724023da787bca7c8f81c697d4255a4a479b9f16339",
+          "advantages": "53d0fc1e2ed0e70c4222683731a7356e6d0ecdce510410e30eaae434074a93d4"
+        },
+        {
+          "prompts": "f323e4bcb5a42d3698d83b35708c2ccbba75b7b23f266d300dc3d5d02dc2f872",
+          "completions": "f069714b3412bcf9cc05cd0a23b412c209803c68406db43e2237e5d8a4ab2ecc",
+          "advantages": "e45549775a72aef773d473a191406b16c2d852ebb31bbbfe5aa41f41f05ad49c"
+        },
+        {
+          "prompts": "bedab4a69e6394bf7856a96e87ae353f03db81f8f40d368afa16eaa9a1ea0737",
+          "completions": "aee80c566970736709d53406c08f3df19c70c7daa830b8de09afda29c0786b7a",
+          "advantages": "b520991009b0352dd17235570710c2d488c559f583dd4a425476417d9334a416"
+        },
+        {
+          "prompts": "8b0a10fc15fda557a3b4976ff8f19fb2c2561b7fd6ae6901c81ebfa1cddb77ad",
+          "completions": "72963efc53af2cf130c7a6a3fe0daf724ea22d534b838696f5645c619342d3a2",
+          "advantages": "19a850b793b47e40e7a0f801e2822881908cfcbfde5132dbf4e206fa3d8be098"
+        },
+        {
+          "prompts": "fd5f0ddb70d6f171d078d368fccadd9c87c57f70b0c1705aaeae97edfb313aff",
+          "completions": "732c99edb8cfe8c9d4293b29af9f8224efc762fa8cd76873055663c86f493e07",
+          "advantages": "6cd57121c9abaa26fdfcc1aaaa9b86bf2ca32332444535bd7b6d7ed95d048e23"
+        },
+        {
+          "prompts": "2e70f43829e69a649bbd7822334883437445670f92bb2430d811e7f53a680717",
+          "completions": "9b0fac48ade903549625963d93af3ad6e3ae0574ecfbfddd23a76af94bcad9b4",
+          "advantages": "dae58308be3d59fe6abcb0c84a14683b939494cf11daaf35c9342c8569a8b1b6"
+        },
+        {
+          "prompts": "c86dd09a509a980cf6d5704784571d0ad76303a4fda1888769592f406c9bb448",
+          "completions": "287fef80b804340cf7f388a4f954d5f05336e54f1a90f51ef35fdda73a2181f1",
+          "advantages": "e6eb1c21a93ec69f4b181281eda2dd3b58aaafedc552261a34f700cfae512d5b"
+        },
+        {
+          "prompts": "be4f9e0eb829ec8fca62c8f22d7e653f1ee9056b61ecf5ca4f3e910319dd64ef",
+          "completions": "c11ef7e291109cc255365f97d1e192fbead3ad0b898141760c18f9b56140d2b5",
+          "advantages": "9c13bbe9c12948d145484137010966d29d7f13edbcdb1ff837f779459c9c2926"
+        },
+        {
+          "prompts": "c86dd09a509a980cf6d5704784571d0ad76303a4fda1888769592f406c9bb448",
+          "completions": "58408b85f76aafd59aa91ff3b9c0fa86163f74736d8992b8c81fdc0422b4f068",
+          "advantages": "017d1ced637fc37ba714e6f57566851628ea366e355fde72e6028190c62ddeb3"
+        },
+        {
+          "prompts": "720e6d022f3f7a9afd2751be707fbc4336f6d03f78bcc317f24b93fc23a62605",
+          "completions": "b2f6b2543c4a718784f225b430e3c92788ecf772e2402bc28f45172b503ba3a8",
+          "advantages": "cc87bcb163bd0507ff0c6642e0e135861f9965e7b8f77529291c79afb96cc0b7"
+        },
+        {
+          "prompts": "76ea8c8b55094360d5182fd88f75e32c40d85b90dd85af5e26cd0acddc1920ec",
+          "completions": "87472c499e19e1ac07dd409f23300cb2b9d37b8d46dc8e6d951060706af3892a",
+          "advantages": "25e48da08441ec121ba352ea30ea59b1e4637d7b2ff402f87e81291d65de246d"
+        },
+        {
+          "prompts": "faba32ace621a903da85f4ce2bdc9374733960aaf908cf581b66b0c31d30f8ae",
+          "completions": "fec774010b3a9f7a488615d10452c4a68cc5632c2b236db24cd04ea3d5eb0cda",
+          "advantages": "c1ae2225baf0d7362c3d7c256914c97c39651d35cf3bd607ba26ab6ce0c682a5"
+        },
+        {
+          "prompts": "887faa156753d83d0a3cbda9d7fc2858a63a0e9931e857aec9e06225711eee55",
+          "completions": "ac9bb0e3278fe8566145126c51a7389869c923015183f532f83a3d3db876f2e9",
+          "advantages": "5bd3886ac9aa31cd6c7452ddf3650709ad6ee7847f83f46d48efa59b0f56edfe"
+        },
+        {
+          "prompts": "05b3e4cc450ad8f6474d61c3e1370e081604bf5c7591512826819f3b81471491",
+          "completions": "0bcb146462e08985a67684f253d16de9fe20aaf7b428d6a22eb76bb772203a03",
+          "advantages": "4d8bf46c4f97e226f29af2b1a6ceeccdec1836464f5f2e80cd77ea908d424ad3"
+        },
+        {
+          "prompts": "a7f7bf65c60c9e79524cc2e66afc54223a5d9ab15cfdc4b1a9c18e80c69649db",
+          "completions": "9ec66cdbd2b4dd7f736831bc50ed91cbfc3b1db63abb9dfc7fad1551dcd033dd",
+          "advantages": "f41dbcd47cd73f0682b86a056924d8a7d0279d5c53e9fcebb4e9f435e237004c"
+        },
+        {
+          "prompts": "bbf7390358ee371f8d851cf16565dcf226d76da9fb36c8dac46ff50fa797ec2a",
+          "completions": "4f351006a1d3e18fdf7d65f76c395a973ca621d1d603d57eedd8b12a4f87c852",
+          "advantages": "1149224e25fd6b806f0aba204178fec928bb6e971764d746480872913d373909"
+        },
+        {
+          "prompts": "5164c2d191508a85c8aef8ebe1c2567024ad4b324114c0ffc7b8863e19f3781f",
+          "completions": "d722337905eb0022e4e552aef7b17a7a40e81267538309aae7a4f0cf5677e9a7",
+          "advantages": "c888348cbf2df9f0070029ec52d06d2151d3c4d3a69244167fff1213de00002e"
+        },
+        {
+          "prompts": "a6538e85054c2d35bbb840edbd0d220edfb2791c345ae3d235be0784b2828b8c",
+          "completions": "789bc6f9ea3ed108f0962dd7a428adc38a83625cc7298169f7cbc59daa87dced",
+          "advantages": "82adecc109f61d3062bfc359236b6314d75cc444230b0b5146b34832d313d58a"
+        },
+        {
+          "prompts": "6e73bf79b6d584f74cf399d84128742d7cadf506ff8f5cc95ca6fe695abfe097",
+          "completions": "fb6fc6907a95a43f92c47c48a5e171e43dbe67a8adaf59f34ae9786fff302a4b",
+          "advantages": "17e3c0d42f834f0471ac0fcf9e9c080abced6bde26bda215077aa2a35f035df8"
+        },
+        {
+          "prompts": "be4f9e0eb829ec8fca62c8f22d7e653f1ee9056b61ecf5ca4f3e910319dd64ef",
+          "completions": "ac8e569916091b88ecd4b49d769b5e61d4e93f7b4eb361054db2687dc80382f0",
+          "advantages": "f420658c4908b0dde66b7f248dae5f0c0380d9b3a1317d34dfe8149603d43b5f"
+        },
+        {
+          "prompts": "bbf7390358ee371f8d851cf16565dcf226d76da9fb36c8dac46ff50fa797ec2a",
+          "completions": "202d8a339d48155b85189debb96382455726bcd6f0c65a6e66c645befeb99a37",
+          "advantages": "c3493c52e1896c36bc0fe5e4aea1c04e8b8627833ab8bcefda9f012a68a307ab"
+        },
+        {
+          "prompts": "720e6d022f3f7a9afd2751be707fbc4336f6d03f78bcc317f24b93fc23a62605",
+          "completions": "9138c8f93285ce81a325e18b6e2cb095e2ed4bc62c855eed35d0184f87bde5ef",
+          "advantages": "cc87bcb163bd0507ff0c6642e0e135861f9965e7b8f77529291c79afb96cc0b7"
+        },
+        {
+          "prompts": "f62b377328b993186379a8535dd8c32c4a25b507c8e4bbc6fe745770f2efc09f",
+          "completions": "c5f7ae8ab0f23c16de00fe444446860a9d228e76c60894540c9fbbe72c8b0163",
+          "advantages": "c5a898ea34a16cf7bfed0c336a67a45b091e18bcc6ac4af5e67a064ae1baca50"
+        },
+        {
+          "prompts": "15d082dd741c8fbf3d669e0f5ef5e7abdc580148b8cc4bcd53dd542b9747c491",
+          "completions": "67dba258a6e9bc513b2e3f97c48db9ad0e3b7a8e6a859f5524dee70fd516fa66",
+          "advantages": "d55421bdc6ded6be3b6e420bc54a265ef5cc6100f0ca7f053f72f72b398933f0"
+        },
+        {
+          "prompts": "39a9902fdd4b288f3769ae3f6629620d6e27058e16678e43dfd9e92712902055",
+          "completions": "4c84aafef8c32d4ee03edc65191e6d6f3b5a0666356d8a4ade18739feefdd71f",
+          "advantages": "65951974d82fd975e9dcf2759a888e5e64d712ca61d33125ab9d3827c0afb32f"
+        },
+        {
+          "prompts": "05b3e4cc450ad8f6474d61c3e1370e081604bf5c7591512826819f3b81471491",
+          "completions": "269d1987eaa7e965e780e0662390b1018e1ed322b45e6239b7e5187be359d7ac",
+          "advantages": "456e0d95772d4d5d8b43cf1cf2a821f476398bbd24fdc4c1a5e61d53fad07d34"
+        },
+        {
+          "prompts": "2ec357b2b4a916bddfc698cde5cedc44f7c58a05b8ee74564952929bce4860df",
+          "completions": "85c8de0c9adbd3afb3fed0f070bac114a82d30f6fc0d79b58cb039b39d6a24c1",
+          "advantages": "264366d080f26019753c989fd2334670dd2a5f9c5dde84d6ed6f0a954405e284"
+        }
+      ],
+      "gradients": "d6c52a3a7a9d7c15ecbf36ab0ffe0515ab6d31774cb1e19b7c45ff9dcca3ea4d",
+      "policy": "e63327cd8a0586e7cc460099ba6c9bd2e199ef0b5ebcfdb6c05dec65e480f0c2",
+      "factor": "4e32296afaba8cb82d37e4fae03e5450959722a50769885deb5359fd29e16154",
+      "master": "4d1ce9b3cd31dbbe65ab13d35ffd9dc6cc25eec14c99508645f016c4ceaf2289"
+    },
+    {
+      "step": 2,
+      "batches": [
+        {
+          "prompts": "041d854231cb5a32979730f1f5f668942c7d765a05ed9b7890d465521c80ea95",
+          "completions": "ea69188b9dbe409c0fe25c0afe5f532733f2bf54ec37daeb7d4d405576f46145",
+          "advantages": "a4f7ce9afc58c2620721d1196f952165cbcc8857c55da24d6565512f5bdda37f"
+        },
+        {
+          "prompts": "505261057b10ae55cb6267fb1826135a16c4edfc25846d1e6265a50e0253b3cd",
+          "completions": "b7c83f8d98e69eef2b047286f9bcba0f5c2f0584f055598b4d82fc0c86e9087b",
+          "advantages": "e5b938a294d859c84b7d249f2a3757cc4d5ed5c4760067b404a795e4056807ce"
+        },
+        {
+          "prompts": "ed292259811d87f193fb82a40af989a6276e6c8e703f9c556e3e4ff952a3bf58",
+          "completions": "0c22d9c5933ce68d256bb603d65bb8d526c628867dfa1a929ab277ccfcd548c5",
+          "advantages": "19f604fed069d088915c2ad92c12f37cfad8f3f6c3a285c11063a6ba59ab892c"
+        },
+        {
+          "prompts": "5ce0ae4a50aa5368e04a13e84514dc1fdf1db2c998f3cd91c71b2f27972f2a5a",
+          "completions": "6ddf0c3c5f7a35e9dcc8bc5d5a5fdebbf048fa4ba92f360d28875526bf6652bf",
+          "advantages": "23956e9c2398735c2e475e8d60cb01abc111531683fbf32d1182081789f664e8"
+        },
+        {
+          "prompts": "7281e51569bd75d9fe70dd94382e1dc691b79df20ed262ceceb4e82a11049c48",
+          "completions": "94255f4504c13591fe8a1be678448098a5cadb51802fe416f51bcac3c405e395",
+          "advantages": "41bcfa40b5c99ef5c341fce4976f7fad38ac0a9c7551e38298c387d5e119f7d4"
+        },
+        {
+          "prompts": "dc3a975a0b73d3c0f05ded64b004663bcf08a797ba2f114b2fecda23053b76e4",
+          "completions": "63df59a1d228de623ee84516d5d792dc3338234a8c52e116d06b7545ed247fa6",
+          "advantages": "017d1ced637fc37ba714e6f57566851628ea366e355fde72e6028190c62ddeb3"
+        },
+        {
+          "prompts": "c210b58b73c91d11f0b24c8deec93ef0307d3bf7e2ccd2e138d2f704dec3aad0",
+          "completions": "1794d2f54dbc4779b3f03f872ea139d7b301a80bfb3e26c071489ef9ef9fc015",
+          "advantages": "8b69a91e892511dc029be5bf480cf6549628f31c449cd9065ab55111f36ba9b2"
+        },
+        {
+          "prompts": "d9b62c3262a02700a2407481b15b07910d9f2d57738b7e015da43eb4236b2056",
+          "completions": "7e785ccdddd146a80c9322584828f046e0881db7dae67122cdd6330973d04ece",
+          "advantages": "bce6a9fdd34ed8db3139e377811d63e27fdbb059990c074f1c61a2c2ca55d9cd"
+        },
+        {
+          "prompts": "589a4adc2c62ad03f23f0a4739ab827556bd7e9e16299b72c616f4fa6cb1d2be",
+          "completions": "6f0cd9f24bd67a316ea7f65fc39870d03e20d6858ea56168a0831c637d43bef6",
+          "advantages": "93d0ac2d64d423a4ba0468924e0eb1742ac8e739fba16fbe65127f549f3817be"
+        },
+        {
+          "prompts": "02d5926916f2de5cd3c3a1c4970fc0f5530b6ad5fa71f5c5cba500eb33e23b41",
+          "completions": "2dcfa2ee2756fd93d35b3c40de976d3f8fc92687d9d28ecf3b7726fcc9bda529",
+          "advantages": "d8d8cd5ec50572abe06d90c46a3c405950fb89c8bf262275d208ba62ca82d7a6"
+        },
+        {
+          "prompts": "ac4b7b107f1110c510444d577ed3bac666d67cbd0d2bdcd1bd34dc4f5a307c5e",
+          "completions": "3fa7553c97dd9bf8106439bc068350aea57eca272de361f704d00f6f4e1aa482",
+          "advantages": "017d1ced637fc37ba714e6f57566851628ea366e355fde72e6028190c62ddeb3"
+        },
+        {
+          "prompts": "aedb583009f5fbe80703838cf6e970ecb65c5edeaa970d3acc1917e3e89ff15e",
+          "completions": "9e63eace490fce3ebe308bc9711a02822629301e495611ce13cd3a81fc184e86",
+          "advantages": "9753ab0f6b713e56e82430998ce7fda7a54911dc8fc79445287085e25b24bedc"
+        },
+        {
+          "prompts": "8cff253792a77757f505f0e6285bfc221fbcb2be30301ee7a301c465eb7e4a14",
+          "completions": "44da30179e6f4fd705985a3f7ab9fec0393397bda0bbc0c7eebdc20f6628790f",
+          "advantages": "c2511ba2c0bb040cff5b32258a12f8b23f42b90c6606fd8f1ef52050b0b95b51"
+        },
+        {
+          "prompts": "90e4c6864b1c7945ab7c7ed7f59eca81cfc0c5a1fb8afdf5644090559db773a2",
+          "completions": "2edf5d107e7890aa9811bd7c7e7c345e3f03d7da47ac4b56693296624d19c2d5",
+          "advantages": "32aa23a6667af0453039c50286f7aef71c7f3c9e58cfcd78accf6c2e42357cf4"
+        },
+        {
+          "prompts": "f39caa1d7a4e868870f0cbf5ab6a29f55bbc347e1ecb2e3ad77808fa0b691bb4",
+          "completions": "a94546b5a13117cd9d0c9f0541f27423f57709f2a49138c3129bc17bbf39c594",
+          "advantages": "82d05d742ec2c1a03b79293b6233959db1673b1a2f95d083ad5c5b9c7b641678"
+        },
+        {
+          "prompts": "3360603e44186e473960f59b3c7aa1b13486cec76ef61a772ed45a411d8a82e5",
+          "completions": "c7b100afc108a448ec3b51e48bec962f6db094931c3c42e3e13c82b735cb3963",
+          "advantages": "6172e8349885d808bbd709897279984e1f928d57b7fbc0f955357872eafd6e4d"
+        },
+        {
+          "prompts": "8c8352d74b397e0048ab557b73db3313e2a0298b09eaf27d34f469fd925142ac",
+          "completions": "abee4331dd311cd6ab051fe87af761bd255539f3264656906cbe7b7ea55fc19e",
+          "advantages": "6f9930c2b7c134d33be65f9fe7902340f98e10e5ccd88df1bc85738131b4262d"
+        },
+        {
+          "prompts": "511ed2328a5e419a22c9147348ead031e12bb186627e8fa633bdfe3368ef5888",
+          "completions": "3c85d4572623c9d61b9d54d6887f178bae7029c1ffdcd60153ff2bfde06f97b9",
+          "advantages": "8c0122c89589e21c991ab31567e053d05c89419435e6157f9099d908cdb80257"
+        },
+        {
+          "prompts": "587baa09df84aae49291a1f8f1d48ff668b6057037f0cb996c56e65244be9dfc",
+          "completions": "97f43d4f78503b06211795f09957f311f4fbac6ebf5ceb921a5a93aade62dca5",
+          "advantages": "a7dde16a3b8b58d65fe533ea70c10fd1befb299e4a0061c89a56314ad8951f93"
+        },
+        {
+          "prompts": "0a525923c7fdd351cfdb3233c81a88659829dbdaac9a4c1878af45451b170ca1",
+          "completions": "b7d55f32ae267c86b015a315b135659866e7873333a81e9ed5d5fba0e618a04e",
+          "advantages": "19f604fed069d088915c2ad92c12f37cfad8f3f6c3a285c11063a6ba59ab892c"
+        },
+        {
+          "prompts": "b440d7965e338a131543c9f1ed513a6d3b0bd6dcbe90cb6f801527f270909a64",
+          "completions": "133e25b79a31fc89db4cb90aa28d7fa66a260709efdb4bf2baf85b928a6268bb",
+          "advantages": "9a88a987f6ceb201040d7de02a3c01fc690404bfeca45f1a3b4e1326e5333041"
+        },
+        {
+          "prompts": "ef91420a7a5c99464f6c2d32b6dffc41fe69bdbd3ea512eb6e1b3d52f6d80215",
+          "completions": "f29dde002254fdc6bd9c316e40bc96d3025bd55dee3262e8d9e2a0980d417acd",
+          "advantages": "3e3757c87723d0648a686f66fb4fbf7a8d73c672ededc0bc59c91e745478bad1"
+        },
+        {
+          "prompts": "4df6d3e75472fe35941fc6cdd9a0f4c6d36a861047c89a3cba831c7383c291f8",
+          "completions": "5b63f36673001050ec3a0fcbd08a1aa6b2719a1e883dfa4bffdf8f00302c4f2d",
+          "advantages": "63407b608619afe6beb5e4c008b36fd787bf6206dc0a7d2cc0c5e85af44d6502"
+        },
+        {
+          "prompts": "041d854231cb5a32979730f1f5f668942c7d765a05ed9b7890d465521c80ea95",
+          "completions": "92fe75ca6a8c9f4e71dbca48f01ffd86ef4e653b96b20f6a495ee497e666b814",
+          "advantages": "660016f01253eebf79c10bbbecd301a97e9fbc57a1248cef77c6531b5d6cfb87"
+        },
+        {
+          "prompts": "ae6c545eedf2551ff17a338a5d6e65455c6ecbb925b9c8e1b6de875d23606244",
+          "completions": "0b5b898e9e837b077cb769cf3dcd079eeecf7fbd3f2724604b5f17cdf3e04eae",
+          "advantages": "cec0fbf5467230050244bd37dbd9cc979a99a6c6e22f6d7afd4e1becb201c90c"
+        },
+        {
+          "prompts": "3255bff4d55b4a2fae472980a1438ae71cf45f2e9ddb55b182892611e6086167",
+          "completions": "03b848a9d0871485a4248efb21a8ad4b586ca6bed29e0e97efc60d5be137a944",
+          "advantages": "b0ee4a0d8cf1a6ad585a5de8e0d460b3a4e0bc5770521b95d0ccc7c9911391a8"
+        },
+        {
+          "prompts": "dc3a1eb759de79419cfd543c5de68f1a062858b136ce9886a0986b4d54c1abee",
+          "completions": "c77074672e6409dfe447a6bf6b927c2532b809cd166c46fb73ed7eaabc6eecfb",
+          "advantages": "3dc0c7a15ba74fd124ee0a15aa05c9ffb751981421b4e981afa1fe9e53a3156f"
+        },
+        {
+          "prompts": "b9c8892d8b6198b4bff63ba81bf55ec34fb714716336afa898b4c068f1cef22b",
+          "completions": "3ab91605a9a475f85c6f9e645dce9386db4c1b57fa133baf97c6b82577cc365d",
+          "advantages": "9f61070f16b7d25c1c8e6b32a5612320afb7715a1c469ebb20cb1c6cb8439276"
+        },
+        {
+          "prompts": "448fa17e02a8cc9c1116a4c4a864467e275c717997d6510b4732990ca11f5c7a",
+          "completions": "f5dee7643e548062f7e1d20bdb535deaa96cc413988f4228f1e21cafe06e9d59",
+          "advantages": "a4b9615b16e74cd03914444cdcfacecd09b9c4f985434332f839f82b9e57dca0"
+        },
+        {
+          "prompts": "448fa17e02a8cc9c1116a4c4a864467e275c717997d6510b4732990ca11f5c7a",
+          "completions": "3bf90240e7ac2cee3a9d63e8f54baba9f9386dd276397cee2ec5daa550071e82",
+          "advantages": "ed429a0ab65c99de6a48736164d443cf3236598ea14f2ae8b4bf48a1c5e8ef87"
+        },
+        {
+          "prompts": "6c327d83fd379fe5c30e8d08f29aebc9d1f665229d389a9987a3a4ad6f013334",
+          "completions": "483d39ed2d97a2fe705ce29e8beffded367cd6d0194461318840dcc46d76b59b",
+          "advantages": "a4b9615b16e74cd03914444cdcfacecd09b9c4f985434332f839f82b9e57dca0"
+        },
+        {
+          "prompts": "041d854231cb5a32979730f1f5f668942c7d765a05ed9b7890d465521c80ea95",
+          "completions": "cc5a3d22de56a3c0d875e2411b008b0c574e54d43a4b661d48e0a4e2bba94b13",
+          "advantages": "dd45a3479b97370296a5aee330cc4ac2f67bf7e6acb5dfa1e02b486fbc850a56"
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "batches": [
+        {
+          "prompts": "ac581a75ab9d22f0278f87a587c24eaa606d51e00b192d021620fdf069e61116",
+          "completions": "2307f223631fafb21a56504c49b15613c31f57fb4c39e221ca372797390d5057",
+          "advantages": "ff6f525a991514c08593e87b7524743d4acddbb6823f0a59161c3469f645e155"
+        },
+        {
+          "prompts": "403b5fb4991dc3a20567e2aed0415a2312d1c6ac4bba912a5e0569c6657a0c62",
+          "completions": "9b6c9c24f205728f491293ffb347c88beb229bbfa23875397f9f7ad4ac88624f",
+          "advantages": "df83afbf60acbdc44d677da8894d42cd8acff7fb2897ffe5ff635323998e9100"
+        },
+        {
+          "prompts": "fab73f6d91737e1a4928d4e02301100683d8be9be3c4803c4a7ddb2aa156fd8b",
+          "completions": "bbdc8b4e33a4009f32cc4a1c519acde0abb60e6e606c0e32356b5a7a4ba56474",
+          "advantages": "0a77eff591e8079c67d01b505858bc35bd00c924061b2f6fbf9d0fc486d04c76"
+        },
+        {
+          "prompts": "5ba4dfda632d2f0790c5ade52ab7236dd51cc3bf6cb4b96583afc88bcc5726f1",
+          "completions": "32f2a51ce39d97f33d8fa0bded8dc16b728ff6e046c30a6a54e958a052561392",
+          "advantages": "8f737e892bd13df89c3887135a7ba1eb50646f2ed6cbadda2414954ff8122b6e"
+        },
+        {
+          "prompts": "1562d458c431b71bdaf69c7396638487999955f4fcc2667405d7852778e0b027",
+          "completions": "5a13da6cfa65fafaef490aaaa74ebabce846a7ab708a2351152451ce17b67a44",
+          "advantages": "4f06aa23f1e8b55ea82bca0cab67c5c786b1093924a7253b62952096a0c14c1f"
+        },
+        {
+          "prompts": "d7dc3a9712f599bfd4d0e324ede711ad48804a83afdaf26320bd845e56408db5",
+          "completions": "0a775274c5e7958ecc164ff6e4731f76cebe36c7a5857bacc382bdeaddb36748",
+          "advantages": "2770bbfd5d10c7b5904459b5a900eab2bb9ef98144bfd5a97607e856755f7b5a"
+        },
+        {
+          "prompts": "2a571cec0dfc3893bf1711f9e28b043b717033fa3d3499eb78792eb99ed859b7",
+          "completions": "b3ebe90963251b8ae1d0d60a9504ea22337e1f8dced08e3ea53b4708ed8b995d",
+          "advantages": "f03c9e327c41518cce584db09c8ac19628e00e5e30552e70a2b15c935eaf5001"
+        },
+        {
+          "prompts": "257b980b6866a6afdd8d5a12f6fa0bb2000219817741cecdb4dd3a93986da7ab",
+          "completions": "86163481c51b4019e057690ff7f50ad0e1f5c9e23e015359877fbd0e45a325d6",
+          "advantages": "63304df38c45cfedfd20bf992e05d9640933d62b58f85305e4377323c7e97f04"
+        },
+        {
+          "prompts": "3e88783c857021c55d4f8704fa7b04199cafdc225f5ed480b99b90ccd2cfa3a5",
+          "completions": "605bbd8e8feda880e5fa48e727c9876b4d2330bc03718af4bf142577aa60837b",
+          "advantages": "3f5d0d7a53804fc30d7c5eb73e35c43d5ee40bcbb6943aa4958eb236eacb8d83"
+        },
+        {
+          "prompts": "33cea071c147c4c3583affb4c7e5184b779ef8a53350026be6a50b46c510f8ce",
+          "completions": "0d3cc3a305f12b89f6c66ceaecab4fe21dcf3983fb41726506c8979adeac69a0",
+          "advantages": "06e799c5c5f7ece831d6df633528ebe7d5c1527877c2cd745066e76facac4337"
+        },
+        {
+          "prompts": "e364944d262bc8ccc227f9994f9f5b3ef7b7374bbe360146b4a3938c447bc33c",
+          "completions": "69f1683656cc13488ed26d19ff037f3ad73b2a862d13c7fe769029541a4f8fa9",
+          "advantages": "08490b38f14a1eb2ffa3cd3e3ac1ccb268733acee9815a5f75bba4b0b413f0a1"
+        },
+        {
+          "prompts": "cb0cda2f94af09761692e042ce5c00338011d12035309ff6ac3f1cff5b6794a3",
+          "completions": "0136df63944672cfd6d1dfb3c77083ff86979899a8ce7267861204f2bc955dd5",
+          "advantages": "7bb1642bc3cb911b32409a13bfe62d7915590610a7eb0d7943a238f58b1c7215"
+        },
+        {
+          "prompts": "8f71ac1492901669749708fd97419b0fcd9b7164057d895acd631e21a41e8b0c",
+          "completions": "3d71e4efe4975356e392befe5ce1c6256ca998816c0f4aa8403fdc85b6232a83",
+          "advantages": "551501da61e715be7905ddbc9e10407dda0e8d48576c63395c47c9cf0356c88e"
+        },
+        {
+          "prompts": "3a18608d4df6cc21cb26d0dd13ca7f0e69191cfd1d70d407c1f570c83c6f3f0f",
+          "completions": "63428824b023244f152210cfdb7d91d12325600630523a3eb660398aac82dbdd",
+          "advantages": "9fe5a9ca7caa30110646d7e68484534152f578bb5fe3bf98e0d0ed78f672ff82"
+        },
+        {
+          "prompts": "8d21bb35c3acb12991631e69d72e1938a381aaf3d8009f391b96dad96ba8e8cb",
+          "completions": "16bc1ff1bb3a29209a66feb2e0dd88e2f48bdd04b189d6f124ffd68105c7da55",
+          "advantages": "22df20651fe619113e51b37fd75b24cd85b0d3ae6c113b1433f1bf31b07c579a"
+        },
+        {
+          "prompts": "0c930388432684455805c4e427cbc09ed380c6b21d097ccba9beb21a10fd7683",
+          "completions": "e4f048323238f72ecc01219e76df8a846618800c762e2843b3c68e210745c969",
+          "advantages": "f4cde4b0b4f705ff4fd34b5a9e0f9e2539de0ad55783af3153f8e373f905be69"
+        },
+        {
+          "prompts": "aebf987d3ff0fd73f266468e0483028e97a5880331b11d566748ff93b851dcfd",
+          "completions": "089a7408cc1b6d8adfc7993e258c182cedeab8ad32f1eb847045deffa84568cd",
+          "advantages": "6bdbecaeccded8b6e5a38bec99bb6a12f84192b20bbe9bc7a60b37197505f3f4"
+        },
+        {
+          "prompts": "5ba4dfda632d2f0790c5ade52ab7236dd51cc3bf6cb4b96583afc88bcc5726f1",
+          "completions": "febc4f9cd01ca860bb55c8228c8bc35f25ab83379c4661578cafd70a9a0e75f3",
+          "advantages": "31ee06a5d47ee67f4e94a05d8e82f2dc9660071174672807d4a0232610369f62"
+        },
+        {
+          "prompts": "320d2ff0fa7e55e8e1d8d9c75fc4d63ca7f1c50834165a2b8831df2e9a453712",
+          "completions": "5d3a2b70a7670740b72cb5276f6b7a8a86cd815958156eed5fb3be1da9807226",
+          "advantages": "c96237a4a32832346c30bb3864bf58dbc210f3511890f0ace5826efefb789361"
+        },
+        {
+          "prompts": "142187e528a02d2a6f175aa064f6e84ff4049668ef22b272afa8cbe5d9b32398",
+          "completions": "8ad3fc3fe411bb09d34f030e79d8bfcd6fe38b7ae40898766e1cd81277ab0b48",
+          "advantages": "cbb4c3862c07474de1d4d4e5cf0fc388d3a483d70e891e52607ff9ba8aaa971d"
+        },
+        {
+          "prompts": "549e8006286b375e0c3183bcecb577199270a0ec78614475633e3f737cc0760f",
+          "completions": "6db85a52c4d35b4d1f553a276fc8ee1578a76bd6013a760ee0fccd6d7e511fae",
+          "advantages": "493387326f42cad38eaddf4d4d3557699f3dc0af19f53ebb37e63d69b74a350c"
+        },
+        {
+          "prompts": "ac581a75ab9d22f0278f87a587c24eaa606d51e00b192d021620fdf069e61116",
+          "completions": "123d4ec8c95830e5bcde65c5b4a455e245c281c3c3f8a4bdac78353586c76766",
+          "advantages": "e67082386345c176b2080e6aa372639349aaa8dccf3914c02ae4db100058a1d0"
+        },
+        {
+          "prompts": "744261a85911ef00c2e501fc86e03295f74b8b457b197b6d80908b0c0225c881",
+          "completions": "e8834138584032bf425e2948ebfacccbd543e7f0b588413967ddf963965614e2",
+          "advantages": "5b6fa5b3bf180c8ba1929ea28eec396ca94cd03b80a5e2b134b8ee7c8f73ada7"
+        },
+        {
+          "prompts": "21d34ee9edd1b846996a182717c197bf017e46c168c9dd307303de4702ab4294",
+          "completions": "089181d249577ff77c52c9b03884f225dc88092d43bfc03a8617ad5caa434673",
+          "advantages": "b3ae6386c2d88a2ed80710ac6f1838c5f2f84c3353f323f645aed3ad513090c0"
+        },
+        {
+          "prompts": "21d34ee9edd1b846996a182717c197bf017e46c168c9dd307303de4702ab4294",
+          "completions": "8de0c063d4cfcd45bfe0c7ad7454564eab32c451b6345814dca5b0fbf6b00681",
+          "advantages": "b2288cc409ddf77b774364e4e7eca4358a57d55565b0c3fe1db9029ec47c9d50"
+        },
+        {
+          "prompts": "44c58410fcb2829a5f3e719937a4052a3e40f91bf10b560f9280181bfd06dd44",
+          "completions": "f7bb0b960fce1cf382b7152dbf7c3eb0aec0b285a62196ee5b7a8118c2a56a65",
+          "advantages": "8a6ce45d4b2be2c3565c77a3a91ba29fe8124482fc2aeca069b126da018f2d16"
+        },
+        {
+          "prompts": "083c25ce10407b0dc50d2e74752756eba660dc924262ebfdd35b96b36fbcfe0d",
+          "completions": "7d556b627fbba07f516b9dfa0eb07aff20c25f4c8aaf400afc3c51f126bec678",
+          "advantages": "7bb1642bc3cb911b32409a13bfe62d7915590610a7eb0d7943a238f58b1c7215"
+        },
+        {
+          "prompts": "0c930388432684455805c4e427cbc09ed380c6b21d097ccba9beb21a10fd7683",
+          "completions": "5767d5ccede5aa8468d883e04a7f43d8206e8654667dc43299014bfeda8bed0d",
+          "advantages": "60736c5c53e94d76275b272dd6f8f589e90edbd1fbaad580de57a41d287f88de"
+        },
+        {
+          "prompts": "9652f80707e945043cc63a1568a36b8d2316e52e83f8e35126d6070fb3b87cf5",
+          "completions": "458a48562380cd217216242043f94fa2a749bf296cb2534eaf5ed06908983b43",
+          "advantages": "4c76da70e20b3486754fbef1c2cfccc9ac4ffc3239e3f4c24c9d760435787e7d"
+        },
+        {
+          "prompts": "f0f411190b876077aff6196b4bc87332c50ed6d3c4976191e7d5c1ee60094a1a",
+          "completions": "ab3344493f169d967f54f64841d78d9a80852c52951bd272074a627e41e3da02",
+          "advantages": "2573403886dd391088ca93c141198c962cc8ecb636f828c9b0631110441b4299"
+        },
+        {
+          "prompts": "8d21bb35c3acb12991631e69d72e1938a381aaf3d8009f391b96dad96ba8e8cb",
+          "completions": "96a73a009496bd91702b0c2d3c944cf030221874c048ec0359d07a798ed8d8b0",
+          "advantages": "2b74c25e678eb8e4f0972afd12b39c2ad97cb2ce0c2793f813d11f0da5c26209"
+        },
+        {
+          "prompts": "e5f90e7b987cd83e9df67617db0f2b218c50acba0e5bddcbad253cc78e0de0ad",
+          "completions": "fb749ca6ae315900bed07e1efb4336b757a6eafea3feb52243e34950416ff414",
+          "advantages": "18bdc51ba5e68531f35c58a21dfd747589f691f9f08c804aa0b5c529cf7ede77"
+        }
+      ]
+    }
+  ],
+  "initial_policy": "def2cde693fd6c3e6687a74e1ce1ddad1aff24dcfff8564df69f48d15363e7f1"
+}
