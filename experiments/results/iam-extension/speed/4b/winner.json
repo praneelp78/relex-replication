@@ -1,0 +1,178 @@
+{
+  "name": "batch2",
+  "share": true,
+  "gram": 8192,
+  "master": 2048,
+  "batch": 2,
+  "ordinary": {
+    "first": 12,
+    "last": 16,
+    "seconds": 327.7885264219949,
+    "optimizer_seconds": 82.27529755106661,
+    "generated": 1007302,
+    "tokens": 1357486,
+    "mfu": 0.0397822430064009
+  },
+  "with_refresh": {
+    "first": 17,
+    "last": 21,
+    "seconds": 591.6554610240273,
+    "optimizer_seconds": 123.80407389625907,
+    "generated": 965238,
+    "tokens": 1319038,
+    "mfu": 0.021415887870627984
+  },
+  "refresh_seconds": 311.7104714140296,
+  "cycle_seconds": 1324.599664800684,
+  "tokens_per_second": 3249.8392641883574,
+  "allocated_gib": 64.93215131759644,
+  "reserved_gib": 70.775390625,
+  "prompt_tokens": [
+    70280,
+    70008,
+    69624,
+    70960,
+    69648,
+    69944,
+    68992,
+    71640,
+    73344,
+    69360,
+    70464
+  ],
+  "elapsed": 989.3675036729546,
+  "trials": [
+    {
+      "name": "baseline",
+      "share": false,
+      "gram": 0,
+      "master": 0,
+      "batch": 1,
+      "ordinary": {
+        "first": 12,
+        "last": 16,
+        "seconds": 368.6043806220405,
+        "optimizer_seconds": 87.97263151407242,
+        "generated": 1031321,
+        "tokens": 1381505,
+        "mfu": 0.036003077334931605
+      },
+      "with_refresh": {
+        "first": 17,
+        "last": 21,
+        "seconds": 1152.83404979005,
+        "optimizer_seconds": 124.70059456606396,
+        "generated": 1024652,
+        "tokens": 1378452,
+        "mfu": 0.011486097728831184
+      },
+      "refresh_seconds": 839.3598254619865,
+      "cycle_seconds": 1976.1575003788264,
+      "tokens_per_second": 2242.5140704374408,
+      "allocated_gib": 52.205491065979004,
+      "reserved_gib": 55.53515625,
+      "prompt_tokens": [
+        70280,
+        70008,
+        69624,
+        70960,
+        69648,
+        69944,
+        68992,
+        71640,
+        73344,
+        69360,
+        70464
+      ],
+      "elapsed": 1599.3200745270588
+    },
+    {
+      "name": "shared",
+      "share": true,
+      "gram": 8192,
+      "master": 2048,
+      "batch": 1,
+      "ordinary": {
+        "first": 12,
+        "last": 16,
+        "seconds": 312.12215871794615,
+        "optimizer_seconds": 81.34144601796288,
+        "generated": 988601,
+        "tokens": 1338785,
+        "mfu": 0.041203479309457565
+      },
+      "with_refresh": {
+        "first": 17,
+        "last": 21,
+        "seconds": 803.2799415530171,
+        "optimizer_seconds": 111.34078639873769,
+        "generated": 1030648,
+        "tokens": 1384448,
+        "mfu": 0.016556074814957064
+      },
+      "refresh_seconds": 532.3924552609678,
+      "cycle_seconds": 1504.0751969442936,
+      "tokens_per_second": 2898.0809440394673,
+      "allocated_gib": 62.1133017539978,
+      "reserved_gib": 66.072265625,
+      "prompt_tokens": [
+        70280,
+        70008,
+        69624,
+        70960,
+        69648,
+        69944,
+        68992,
+        71640,
+        73344,
+        69360,
+        70464
+      ],
+      "elapsed": 1187.1262284750119
+    },
+    {
+      "name": "batch2",
+      "share": true,
+      "gram": 8192,
+      "master": 2048,
+      "batch": 2,
+      "ordinary": {
+        "first": 12,
+        "last": 16,
+        "seconds": 327.7885264219949,
+        "optimizer_seconds": 82.27529755106661,
+        "generated": 1007302,
+        "tokens": 1357486,
+        "mfu": 0.0397822430064009
+      },
+      "with_refresh": {
+        "first": 17,
+        "last": 21,
+        "seconds": 591.6554610240273,
+        "optimizer_seconds": 123.80407389625907,
+        "generated": 965238,
+        "tokens": 1319038,
+        "mfu": 0.021415887870627984
+      },
+      "refresh_seconds": 311.7104714140296,
+      "cycle_seconds": 1324.599664800684,
+      "tokens_per_second": 3249.8392641883574,
+      "allocated_gib": 64.93215131759644,
+      "reserved_gib": 70.775390625,
+      "prompt_tokens": [
+        70280,
+        70008,
+        69624,
+        70960,
+        69648,
+        69944,
+        68992,
+        71640,
+        73344,
+        69360,
+        70464
+      ],
+      "elapsed": 989.3675036729546
+    }
+  ]
+}
