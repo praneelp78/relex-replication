@@ -40,3 +40,7 @@ python -m experiments.iam_extension.repair_readout INPUT_DIR OUTPUT_DIR
 ```
 
 The readout rejects changed plans, mismatched questions or grades, incorrect sample counts and incomplete histories. It reports only completed evaluations. The factorial table appears when all four IAM variants are present.
+
+The exploratory columns ending in `_from_base` always cover the full path from initialization through the last update in the row. They separate how far the sampled weights move per update from how much those updates reinforce one another. For step RMS values $s_t$ and net RMS displacement $d_T$, the RMS step is $\sqrt{\sum_t s_t^2/T}$ and the accumulation factor is $d_T/\sqrt{\sum_t s_t^2}$. Orthogonal steps give one, cancellation lowers it, and reinforcement raises it. A stationary path leaves the factor undefined. For rows covering steps 17–32, the two cumulative quantities use all 32 steps and the block means use only steps 17–32. The earlier fixed-input analysis applied the same arithmetic to changes in layer outputs, which can behave differently from movement in weights.
+
+For rescored checkpoints, the readout checks any original policy digest recorded in `training.json` against the evaluated weights. Training seconds come from the original run. Evaluation seconds cover the successful scoring attempt.

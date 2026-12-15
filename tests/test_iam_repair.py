@@ -97,6 +97,17 @@ def test_paired_treatments_and_interaction():
         list(pairs(answers))
 
 
+@pytest.mark.parametrize("net, expected", [(0, 0), (2**0.5, 1), (2, 2**0.5)])
+def test_sampled_weight_accumulation(net, expected):
+    from experiments.iam_extension.repair_readout import movement
+
+    result = movement([dict(rms=1, net_rms=1), dict(rms=1, net_rms=net)])
+    assert result["rms_step_from_base"] == pytest.approx(1)
+    assert result["accumulation_from_base"] == pytest.approx(expected)
+    with pytest.raises(ValueError, match="exceeds path"):
+        movement([dict(rms=1, net_rms=1.1)])
+
+
 def test_screen_uses_eight_prompt_groups_per_update():
     from experiments.iam_extension.repair_readout import training
 
@@ -125,6 +136,14 @@ def test_screen_uses_eight_prompt_groups_per_update():
     assert [r["groups"] for r in blocks] == [128, 128, 256]
     assert blocks[-1]["correct_min"] == blocks[-1]["correct_max"] == 2048
     assert blocks[-1]["mean_prior_cos"] is None and blocks[-1]["n_prior_cos"] == 0
+    assert blocks[-1]["accumulation_from_base"] is None
+    # A stationary second block still ends one unit away from initialization.
+    history[0]["rms"] = 1
+    for row in history:
+        row["net_rms"] = 1
+    blocks = list(training("iam", state, dict(prompt_tokens=[64] * STEPS)))
+    assert blocks[1]["mean_rms"] == 0 and blocks[1]["accumulation_from_base"] == 1
+    assert blocks[1]["rms_step_from_base"] == pytest.approx(1 / STEPS**0.5)
     with pytest.raises(ValueError, match="Prompt totals"):
         list(training("iam", state, dict(prompt_tokens=[65] * STEPS)))
 

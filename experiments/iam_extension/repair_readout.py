@@ -20,6 +20,22 @@ BASE_WEIGHTS = "e33d21a2e1cb1d06bbb208cdbc6d86b763fb4a0c91eb5ed8d532f3f7ffb3bef5
 PLAN = "13e8722ed7b04cf762e93a7cc4d3894195589949d414ed568f581448c0e3e74a"
 
 
+def movement(rows):
+    """Use the full prefix because the probe measures net distance from initialization."""
+    steps = [r["rms"] for r in rows]
+    net = rows[-1]["net_rms"]
+    if not all(math.isfinite(x) and x >= 0 for x in [*steps, net]):
+        raise ValueError("Invalid movement in sampled weights")
+    if net > sum(steps) * 1.0001:
+        raise ValueError("Net displacement exceeds path length")
+    scale = math.hypot(*steps)
+    return dict(
+        net_rms_from_base=net,
+        rms_step_from_base=scale / math.sqrt(len(rows)),
+        accumulation_from_base=net / scale if scale else None,
+    )
+
+
 def training(name, state, plan):
     verify_history(state, plan)
     rows = state["log_history"]
@@ -35,7 +51,7 @@ def training(name, state, plan):
     for i, j in ((0, 16), (16, STEPS), (0, STEPS)):
         block = rows[i:j]
         sums = {k: sum(c[k] for c in counts[i:j]) for k in counts[0]}
-        out = dict(arm=name, first=i + 1, last=j, **sums, net_rms_from_base=block[-1]["net_rms"])
+        out = dict(arm=name, first=i + 1, last=j, **sums, **movement(rows[:j]))
         for key in ("reward", "entropy", "grad_norm", "rms", "changed", "descent_cos", "prior_cos"):
             vals = [r[key] for r in block if r[key] is not None]
             if not all(math.isfinite(v) for v in vals):
@@ -95,8 +111,12 @@ def report(root, out):
             raise ValueError(f"Wrong deployment settings for {name}")
         if result["summary"] != json.loads((folder / "summary.json").read_text()):
             raise ValueError(f"Stale score for {name}")
+        if not math.isfinite(result["evaluation_seconds"]) or result["evaluation_seconds"] <= 0:
+            raise ValueError(f"Invalid evaluation time for {name}")
         model = Path(manifest["model"]["path"])
         if name == "base":
+            if result["training_seconds"] != 0:
+                raise ValueError("Unexpected training time for the base")
             files = manifest["model"]["files"]
             if model != base or files["tokenizer.json"] != plan["tokenizer"] or weight_digest(files) != BASE_WEIGHTS:
                 raise ValueError("Incorrect base evaluation")
@@ -106,6 +126,13 @@ def report(root, out):
                 raise ValueError(f"Incorrect checkpoint for {name}")
             if json.loads((dest / "run.json").read_text()) != dict(env="kk", world_size=2, config=cfg):
                 raise ValueError(f"Incorrect run recipe for {name}")
+            receipt = json.loads((dest / "training.json").read_text())
+            elapsed = receipt["training_seconds"]
+            if not math.isfinite(elapsed) or elapsed <= 0 or elapsed != result["training_seconds"]:
+                raise ValueError(f"Training time mismatch for {name}")
+            original = receipt.get("original_policy_sha256")
+            if original is not None and weight_digest(manifest["model"]["files"]) != original:
+                raise ValueError(f"Rescored a different policy for {name}")
             dynamics.extend(training(name, json.loads((dest / "metrics.json").read_text()), plan))
         questions = {r["question_id"]: r for r in KnightsKnaves().test_rows(cfg)}
         row, scores[name] = audit(folder, cfg, questions, expected=5 * DEV_PER_SIZE)
