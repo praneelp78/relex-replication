@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 from relex_replication.data import load_config, sha256_file
@@ -124,8 +125,9 @@ def prepare(root, size, name, *, share=False, gram=0, master=0, batch=1, product
 
 def launch(path):
     cmd = [
-        "accelerate",
-        "launch",
+        sys.executable,
+        "-m",
+        "accelerate.commands.launch",
         "--multi_gpu",
         "--main_process_port",
         "0",

@@ -25,16 +25,27 @@ def mfu(tokens, params, seconds, ranks, peak):
 
 
 class UpdateClock(TrainerCallback):
-    def __init__(self, path, start, horizon=1000):
+    def __init__(self, path, start, horizon=1000, *, adamw=False, prompts=None):
         self.path = Path(path)
         self.start = start
         self.horizon = horizon
+        self.adamw = adamw
+        self.prompts = prompts
+
+    def check_optimizer(self, optimizer, step):
+        if self.adamw:
+            count = sum(len(group["params"]) for group in optimizer.param_groups)
+            if not count or len(optimizer.state) != count or any(
+                float(s["step"]) != step for s in optimizer.state.values()
+            ):
+                raise ValueError("AdamW moment steps disagree with Trainer")
+        elif any(g["step_index"] != step or g["refresh"] != 16 for g in optimizer.param_groups):
+            raise ValueError("IAM step or refresh phase disagrees with Trainer")
 
     def on_train_begin(self, args, state, control, model, optimizer, **kwargs):
         if state.global_step != self.start or state.max_steps != self.horizon:
             raise ValueError(f"Wrong restart or horizon: {state.global_step}, {state.max_steps}")
-        if any(g["step_index"] != self.start or g["refresh"] != 16 for g in optimizer.param_groups):
-            raise ValueError("IAM step or refresh phase disagrees with Trainer")
+        self.check_optimizer(optimizer, self.start)
         if args.world_size != 4 or args.gradient_accumulation_steps * args.per_device_train_batch_size != 64:
             raise ValueError("Expected 256 completions across four GPUs")
         # Trainer restores the old save cadence after it has computed the new one.
@@ -63,8 +74,9 @@ class UpdateClock(TrainerCallback):
         elapsed = end - self.begin
         tokens = int(state.num_input_tokens_seen - self.tokens)
         self.tokens = state.num_input_tokens_seen
-        if tokens <= 0 or any(g["step_index"] != state.global_step for g in optimizer.param_groups):
-            raise ValueError("Missing rollout or skipped IAM step")
+        self.check_optimizer(optimizer, state.global_step)
+        if tokens <= 0:
+            raise ValueError("Missing rollout")
         values = torch.tensor(
             [elapsed, end - self.before_optim, torch.cuda.max_memory_allocated(), torch.cuda.max_memory_reserved()],
             device=args.device,
@@ -74,7 +86,7 @@ class UpdateClock(TrainerCallback):
         seconds, optim, allocated, reserved = values.tolist()
         self.row = dict(
             step=state.global_step,
-            refresh=(state.global_step - 1) % 16 == 0,
+            refresh=not self.adamw and (state.global_step - 1) % 16 == 0,
             seconds=seconds,
             optimizer_seconds=optim,
             tokens=tokens,
@@ -96,8 +108,10 @@ class UpdateClock(TrainerCallback):
         fields = ("loss", "grad_norm", "reward", "reward_std", "completions/mean_length", "learning_rate")
         if not all(math.isfinite(float(logs[k])) for k in fields):
             raise FloatingPointError(f"Nonfinite GRPO metrics at {state.global_step}")
+        generated = logs["completions/mean_length"] * 256
+        if self.prompts is not None and self.row["tokens"] - generated != self.prompts[state.global_step]:
+            raise ValueError(f"Wrong prompt token total at {state.global_step}")
         if state.is_world_process_zero:
-            generated = logs["completions/mean_length"] * 256
             if not 0 < generated < self.row["tokens"] or not float(generated).is_integer():
                 raise ValueError("Inconsistent generated token count")
             self.row.update({k: float(logs[k]) for k in fields}, generated=int(generated))

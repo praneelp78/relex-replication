@@ -315,6 +315,54 @@ def test_continue_past_1000_without_overwriting_the_parent(tmp_path, size, batch
     assert json.loads(path.read_text())["gram_chunk"] == 8
 
 
+def test_adamw_continuation_with_ten_step_followup(tmp_path):
+    from experiments.iam_extension.continue_training import prepare as extend
+    from relex_replication.train import prepare_output
+
+    parent = tmp_path / "original"
+    prior = parent / "long"
+    (prior / "base_model").mkdir(parents=True)
+    cfg = recipe("8b")
+    del cfg["training"]["input_aware_muon"]
+    cfg["training"]["adamw_cpu_state"] = True
+    (prior / "run.json").write_text(json.dumps(manifest(cfg)))
+    prompts = tmp_path / "prompts.tsv"
+    prompts.write_text("step\tprompt_tokens\n501\t128\n")
+    native = prior / "resume/checkpoint-500"
+    native.mkdir(parents=True)
+    for name in ["optimizer.pt", "scheduler.pt", "model.safetensors", *(f"rng_state_{i}.pth" for i in range(4))]:
+        (native / name).write_bytes(b"state")
+    (native / "trainer_state.json").write_text(json.dumps(dict(global_step=500, log_history=[{}] * 500)))
+    dest = tmp_path / "extension"
+    with pytest.raises(ValueError):
+        extend(parent, dest, "8b", 710)
+    with pytest.raises(ValueError):
+        extend(parent, dest, "8b", 710, adamw=True, prompts=prompts, chunk=2)
+    spec = json.loads(extend(parent, dest, "8b", 710, adamw=True, prompts=prompts).read_text())
+    assert (spec["start"], spec["end"], spec["optimizer"]) == (500, 710, "adamw")
+    out = dest / "long"
+    copied = out / "resume/checkpoint-500"
+    assert (native / "optimizer.pt").samefile(copied / "optimizer.pt")
+    assert json.loads((prior / "run.json").read_text()) == manifest(cfg)
+    cfg["training"]["grpo"]["max_steps"] = 710
+    cfg["training"]["snapshot_steps"] = "600,700,710"
+    prepare_output(cfg, "kk", 4, out, copied)
+
+
+def test_control_checks_moments_and_prompt_totals(tmp_path):
+    telemetry = clock.UpdateClock(tmp_path / "timing", 500, 710, adamw=True, prompts={501: 100})
+    optimizer = SimpleNamespace(state={1: {"step": 500}}, param_groups=[{"params": [1]}])
+    telemetry.check_optimizer(optimizer, 500)
+    with pytest.raises(ValueError, match="moment steps"):
+        telemetry.check_optimizer(optimizer, 501)
+    telemetry.ready = True
+    telemetry.row = {"tokens": 355}
+    logs = dict.fromkeys(["loss", "grad_norm", "reward", "reward_std", "learning_rate"], 0.0)
+    logs["completions/mean_length"] = 1
+    with pytest.raises(ValueError, match="prompt"):
+        telemetry.on_log(None, SimpleNamespace(global_step=501), None, logs)
+
+
 def test_across_volume_checkpoint_copy(tmp_path, monkeypatch):
     import errno
 
