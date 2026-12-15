@@ -45,6 +45,8 @@ The [timing callback](../../../iam_extension/clock.py) synchronizes CUDA and tak
 
 ## Production check and cost
 
+The [first 500 updates of the fresh 4B run](../4b-first-500/) now provide a longer check of the pilot. It includes matched windows that exclude checkpoint writes and a comparison with historical AdamW at the same completion budget.
+
 The 4B rerun starts from the pinned base after loss of the original training state. It needs its own step-500 reference. The 8B continuation starts from the verified step-500 checkpoint. Neither uses pilot updates for production. Over [4B updates 12–91](production.tsv), the mean cycle lasted 1,334.22 active seconds or 1,357.34 wall seconds including intervening saves. Aggregate throughput was 3,240 tokens/s at 3.11% estimated MFU.
 
 | Phase | Elapsed H100-hours | Accounting boundary |

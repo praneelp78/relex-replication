@@ -1,0 +1,32 @@
+{
+  "step": 500,
+  "model_tensors": 398,
+  "model_elements": 4022468096,
+  "nonfinite_model_elements": 0,
+  "changed_model_elements": 235442713,
+  "relative_weight_displacement": 0.0004985676211228113,
+  "optimizer_tensor_counts": {
+    "step": 146,
+    "exp_avg": 146,
+    "exp_avg_sq": 146,
+    "master": 252,
+    "factor": 252
+  },
+  "optimizer_elements": {
+    "step": 146,
+    "exp_avg": 389152256,
+    "exp_avg_sq": 389152256,
+    "master": 3633315840,
+    "factor": 5190451200
+  },
+  "nonfinite_optimizer_elements": {
+    "step": 0,
+    "exp_avg": 0,
+    "exp_avg_sq": 0,
+    "master": 0,
+    "factor": 0
+  },
+  "minimum_factor_diagonal": 0.001011514337733388,
+  "invalid_factor_diagonals": 0,
+  "nonfinite_training_metrics": []
+}

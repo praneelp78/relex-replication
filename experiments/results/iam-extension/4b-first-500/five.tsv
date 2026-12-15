@@ -1,0 +1,7 @@
+run	contains_iam_refresh	windows	median_seconds	no_save_windows	no_save_median_seconds
+fresh_iam	False	332	344.0	118	343.0
+iam	False	332	377.0	118	356.5
+adamw	False	332	235.0	118	224.0
+fresh_iam	True	154	572.0	52	567.0
+iam	True	154	1161.0	52	1136.0
+adamw	True	154	237.0	52	222.0
