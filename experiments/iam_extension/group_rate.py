@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 import os
 import shutil
 import time
@@ -157,6 +158,25 @@ def run(root, base, scratch, cell, arm):
             future.result()
 
 
+def adjust_comparisons(contrasts):
+    """Apply Holm to the complete family of exact paired tests at update 50."""
+    primary = [r for r in contrasts if r["step"] == STEPS and r["cell"] != "g8-lr1e-05"]
+    if len(primary) != len(ARMS) * (len(CELLS) - 1):
+        return
+    for row in primary:
+        wins, losses = row["repairs"], row["regressions"]
+        n = wins + losses
+        tail = sum(math.comb(n, i) for i in range(min(wins, losses) + 1))
+        row["p_exact"] = min(1.0, 2 * tail / (1 << n))
+    previous = 0.0
+    for i, row in enumerate(sorted(primary, key=lambda r: r["p_exact"])):
+        previous = max(previous, min(1.0, row["p_exact"] * (len(primary) - i)))
+        row["p_holm"] = previous
+    for row in contrasts:
+        row.setdefault("p_exact", None)
+        row.setdefault("p_holm", None)
+
+
 def report(root, base, output):
     plan = frozen(root)
     totals = token_plan(plan, base)
@@ -194,6 +214,7 @@ def report(root, base, output):
         if ref is not None:
             contrasts.append(dict(arm=arm, step=step, cell=cell, **paired_counts(scores, ref)))
     if contrasts:
+        adjust_comparisons(contrasts)
         write_table(output / "vs-control.tsv", contrasts)
     for arm in ARMS:
         final = [r for r in results if r["arm"] == arm and r["step"] == STEPS]

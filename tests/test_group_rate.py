@@ -16,6 +16,24 @@ def split():
     return dict(screen_dev=[str(i) for i in range(320)], evaluation=[str(i) for i in range(320, 1220)])
 
 
+def test_paired_tests_wait_for_complete_screen_and_exclude_controls():
+    rows = [
+        dict(arm=arm, step=step, cell=cell, repairs=0, regressions=0)
+        for arm in grid.ARMS for step in grid.SAVES for cell in grid.CELLS
+    ]
+    rows[-1]["repairs"] = 10
+    grid.adjust_comparisons(rows[:-1])
+    assert all("p_exact" not in r for r in rows)
+    grid.adjust_comparisons(rows)
+    assert rows[-1]["p_exact"] == 2 / 1024
+    assert rows[-1]["p_holm"] == 16 * 2 / 1024
+    for row in rows[:-1]:
+        if row["step"] == 25 or row["cell"] == "g8-lr1e-05":
+            assert row["p_exact"] is None and row["p_holm"] is None
+        else:
+            assert row["p_exact"] == row["p_holm"] == 1
+
+
 def test_equal_budgets_and_orthogonal_controls():
     assert len(grid.CELLS) == 9
     for g, lr in grid.CELLS.values():
