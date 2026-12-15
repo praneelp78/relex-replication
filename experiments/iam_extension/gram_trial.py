@@ -11,6 +11,7 @@ import torch
 from transformers import TrainerCallback
 
 from experiments.iam_extension.clock import mfu, peak_tflops
+from experiments.iam_extension.gram_profile import PhaseProfile
 from experiments.iam_extension.gram_trace import GramTrace
 from experiments.iam_extension.run import branch_recipe
 from experiments.iam_extension.sweep import write_json
@@ -18,9 +19,10 @@ from relex_replication import train
 
 
 class Clock(TrainerCallback):
-    def __init__(self, dest, batch):
+    def __init__(self, dest, batch, profile=None):
         self.dest = dest
         self.batch = batch
+        self.profile = profile
         self.count = 0
         self.history = []
 
@@ -34,10 +36,14 @@ class Clock(TrainerCallback):
         torch.cuda.synchronize()
         torch.cuda.reset_peak_memory_stats()
         self.begin = time.monotonic()
+        if self.profile:
+            self.profile.start(self.begin)
 
     def on_pre_optimizer_step(self, args, state, control, **kwargs):
         torch.cuda.synchronize()
         self.optim = time.monotonic()
+        if self.profile:
+            self.profile.before_optimizer(self.optim)
 
     def on_step_end(self, args, state, control, **kwargs):
         torch.cuda.synchronize()
@@ -49,6 +55,8 @@ class Clock(TrainerCallback):
             reserved_gib=torch.cuda.max_memory_reserved() / 2**30,
             allocated_gib=torch.cuda.max_memory_allocated() / 2**30,
         )
+        if self.profile:
+            self.row["profile"] = self.profile.finish(end, args.gradient_accumulation_steps)
 
     def on_log(self, args, state, control, logs, **kwargs):
         if "reward" not in logs:
@@ -58,6 +66,10 @@ class Clock(TrainerCallback):
         generated = self.batch * logs["completions/mean_length"]
         if not 0 < generated < tokens:
             raise ValueError("Unexpected rollout lengths")
+        if self.profile:
+            pad = self.row["profile"]["padding"]
+            if pad["completion_tokens"] != generated or pad["prompt_tokens"] != tokens - generated:
+                raise ValueError("Loss masks disagree with logged lengths")
         for k in ("loss", "reward", "grad_norm", "reward_std"):
             if not math.isfinite(logs[k]):
                 raise ValueError(f"Nonfinite {k}")
@@ -79,7 +91,9 @@ class Clock(TrainerCallback):
         write_json(self.dest / "final.json", dict(steps=len(self.history), policy_sha256=digest.hexdigest()))
 
 
-def main(root, base, chunk, batch, steps, *, trace=False):
+def main(root, base, chunk, batch, steps, *, trace=False, profile=False):
+    if trace and profile:
+        raise ValueError("Tracing invalidates profiling")
     dest = root / f"chunk-{chunk}"
     dest.mkdir()
     (dest / "base_model").symlink_to(base, target_is_directory=True)
@@ -114,9 +128,11 @@ def main(root, base, chunk, batch, steps, *, trace=False):
         str(chunk),
         "--disable-vllm-custom-all-reduce",
     ]
-    callbacks = [Clock(dest, batch)]
-    probe = GramTrace(dest) if trace else None
-    if probe:
+    phases = PhaseProfile() if profile else None
+    callbacks = [Clock(dest, batch, phases)]
+    probe = phases
+    if trace:
+        probe = GramTrace(dest)
         callbacks.append(probe)
         print("Tracing GRPO updates. Exclude measurement times from speed comparisons.", flush=True)
     train.main(args, callbacks=callbacks, local_base=True, observe_loss_inputs=probe.observe if probe else None)
@@ -131,6 +147,16 @@ if __name__ == "__main__":
     parser.add_argument("chunk", type=int)
     parser.add_argument("--batch", type=int, default=64)
     parser.add_argument("--steps", type=int, default=3)
-    parser.add_argument("--trace", action="store_true", help="compare update hashes, invalidates timing")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--trace", action="store_true", help="compare update hashes, invalidates timing")
+    mode.add_argument("--profile", action="store_true", help="measure phase times, PSI, and post-trim padding")
     args = parser.parse_args()
-    main(args.root.resolve(), args.base.resolve(), args.chunk, args.batch, args.steps, trace=args.trace)
+    main(
+        args.root.resolve(),
+        args.base.resolve(),
+        args.chunk,
+        args.batch,
+        args.steps,
+        trace=args.trace,
+        profile=args.profile,
+    )
