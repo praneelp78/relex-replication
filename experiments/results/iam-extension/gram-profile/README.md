@@ -87,3 +87,16 @@ PYTHONPATH=. python experiments/results/iam-extension/gram-profile/profile.py
 ```
 
 The last command regenerates the tables from the included measurements. The sample script takes a Slurm step ID, output prefix, duration in seconds, and update clock path or a dash for an untimed reference window.
+
+## Distributed follow-up
+
+To check the reduction across GPUs, run the current fixed-input probe separately for each model. Each rank receives a different set of 64 training prompts. It averages the gradient across ranks once and passes the same result to both optimizer copies. The probe checks exact local Gram sums, then compares factors, FP32 masters and BF16 policy weights after both optimizers reduce the moments. It checks the pooled update hashes across all ranks. The 4B probe uses microbatch two and the 8B probe uses one.
+
+```bash
+python -m torch.distributed.run --standalone --nproc_per_node=4 \
+    -m experiments.iam_extension.fixed_gram "$BASE" --size 4b
+python -m torch.distributed.run --standalone --nproc_per_node=4 \
+    -m experiments.iam_extension.fixed_gram "$BASE_8B" --size 8b
+```
+
+This is a numerical test on three layers with a next-token loss. A successful run would still leave memory use, throughput and learning on a distributed GRPO trajectory to be measured separately.
