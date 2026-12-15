@@ -1,0 +1,6 @@
+arm	questions	scorable	correct	median_length	at_most_128_tokens	rejected_assignments	rejected_missing_name	rejected_expected_role_count	rejected_expected_role_count_missing_name	shuffled_expected_correct	shuffled_95_low	shuffled_95_high
+base	320	238	80	602.0	54	18	2	2	1	13.342691344830612	7	20
+adamw	320	305	121	715.5	0	1	0	0	0	17.522269650592957	10	26
+iam	320	264	92	660.5	3	30	8	1	1	15.324751177066572	8	23
+iam-x8	320	313	59	88.0	310	3	0	0	0	17.547796658986176	10	25
+iam-x8-m90	320	158	51	507.5	2	133	98	68	66	9.96978896537838	4	16

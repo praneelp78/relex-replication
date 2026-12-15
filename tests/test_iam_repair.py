@@ -95,6 +95,13 @@ def test_role_shuffle_respects_name_order_and_excludes_unscorable_answers():
     assert result["correct"] == result["scorable"] == 2
     assert result["median_length"] == 128 and result["at_most_128_tokens"] == 2
     assert result["shuffled_expected_correct"] == 1
+    assert result["rejected_assignments"] == 0
+    answers[2]["response"] = "<answer>ALICE is a knight. Bobby is a knave.</answer>"
+    scores[2] = KnightsKnaves().score(questions[2], answers[2]["response"])
+    updated = role_checks("iam", questions, scores, answers)
+    assert updated["rejected_assignments"] == updated["rejected_missing_name"] == 1
+    assert updated["rejected_expected_role_count_missing_name"] == 1
+    assert updated["correct"] == result["correct"]
     scores[0]["correct"] = False
     with pytest.raises(ValueError, match="Role assignment"):
         role_checks("iam", questions, scores, answers)

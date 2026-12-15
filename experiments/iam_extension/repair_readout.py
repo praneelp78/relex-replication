@@ -3,6 +3,7 @@
 import argparse
 import json
 import math
+import re
 from itertools import combinations
 from pathlib import Path
 from statistics import mean, median, stdev
@@ -99,8 +100,9 @@ def by_base_outcome(answers):
 
 
 def role_checks(name, questions, scores, generations):
-    """Hold puzzle size and the predicted role distribution fixed while shuffling pairings."""
+    """Audit missing names in rejected assignments and shuffle scorable roles within puzzle size."""
     items = []
+    rejected = missing = full_count = full_missing = 0
     for qid, puzzle in questions.items():
         names, gold = positions(puzzle)
         score = scores[qid]
@@ -109,6 +111,17 @@ def role_checks(name, questions, scores, generations):
         roles = "".join("1" if parsed[n] == "knight" else "0" for n in names) if parsed else ""
         if (roles == gold) != score["correct"] or bool(roles) != (score["reward"] in (-0.5, 3)):
             raise ValueError(f"Role assignment and score disagree for {qid}")
+        if score["reward"] == -1:
+            # Count mentions exactly as the benchmark does. Name presence is a separate
+            # diagnostic on the extracted answer. It never changes the original score.
+            text = (answer or "").lower()
+            mentioned = set(re.findall(r"\b\w+\b", text))
+            omitted = any(n.lower() not in mentioned for n in names)
+            expected_count = text.count("knight") + text.count("knave") == len(names)
+            rejected += 1
+            missing += omitted
+            full_count += expected_count
+            full_missing += expected_count and omitted
         items.append(dict(people=len(names), gold_roles=gold, predicted_roles=roles))
     lengths = [generations[q]["output_tokens"] for q in questions]
     return dict(
@@ -118,6 +131,10 @@ def role_checks(name, questions, scores, generations):
         correct=sum(row["correct"] for row in scores.values()),
         median_length=median(lengths),
         at_most_128_tokens=sum(n <= 128 for n in lengths),
+        rejected_assignments=rejected,
+        rejected_missing_name=missing,
+        rejected_expected_role_count=full_count,
+        rejected_expected_role_count_missing_name=full_missing,
         **shuffled_roles(items, "predicted"),
     )
 
