@@ -38,17 +38,17 @@ class Probe(TrainerCallback):
         self.total = 0
         self.history = []
 
-    def on_train_begin(self, args, state, model, **kwargs):
+    def on_train_begin(self, args, state, control, model, **kwargs):
         if args.world_size != 2 or args.gradient_accumulation_steps != 32:
             raise ValueError("Expected two GPUs with 32 microbatches each")
         if state.is_world_process_zero:
             self.origin = self.prior = self.current = sample(model)
 
-    def on_pre_optimizer_step(self, args, state, model, **kwargs):
+    def on_pre_optimizer_step(self, args, state, control, model, **kwargs):
         if state.is_world_process_zero:
             self.gradient = sample(model, True)
 
-    def on_step_end(self, args, state, model, **kwargs):
+    def on_step_end(self, args, state, control, model, **kwargs):
         if state.is_world_process_zero:
             after = sample(model)
             delta = after - self.current
@@ -62,7 +62,7 @@ class Probe(TrainerCallback):
             )
             self.prior, self.current = self.current, after
 
-    def on_log(self, args, state, logs, **kwargs):
+    def on_log(self, args, state, control, logs, **kwargs):
         if "reward" not in logs:
             return
         row = {

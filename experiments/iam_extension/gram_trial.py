@@ -23,22 +23,22 @@ class Clock(TrainerCallback):
         self.count = 0
         self.history = []
 
-    def on_train_begin(self, args, state, model, **kwargs):
+    def on_train_begin(self, args, state, control, model, **kwargs):
         if args.world_size != 1 or args.gradient_accumulation_steps * args.per_device_train_batch_size != self.batch:
             raise ValueError("Unexpected rollout batch size")
         self.params = sum(p.numel() for p in model.parameters()) - model.get_input_embeddings().weight.numel()
         self.peak = peak_tflops(torch.cuda.get_device_name())
 
-    def on_step_begin(self, args, state, **kwargs):
+    def on_step_begin(self, args, state, control, **kwargs):
         torch.cuda.synchronize()
         torch.cuda.reset_peak_memory_stats()
         self.begin = time.monotonic()
 
-    def on_pre_optimizer_step(self, args, state, **kwargs):
+    def on_pre_optimizer_step(self, args, state, control, **kwargs):
         torch.cuda.synchronize()
         self.optim = time.monotonic()
 
-    def on_step_end(self, args, state, **kwargs):
+    def on_step_end(self, args, state, control, **kwargs):
         torch.cuda.synchronize()
         end = time.monotonic()
         self.row = dict(
@@ -49,7 +49,7 @@ class Clock(TrainerCallback):
             allocated_gib=torch.cuda.max_memory_allocated() / 2**30,
         )
 
-    def on_log(self, args, state, logs, **kwargs):
+    def on_log(self, args, state, control, logs, **kwargs):
         if "reward" not in logs:
             return
         tokens = logs["num_tokens"] - self.count
@@ -71,7 +71,7 @@ class Clock(TrainerCallback):
         write_json(self.dest / "measurements.json", self.history)
         print("Timed update", self.row, flush=True)
 
-    def on_train_end(self, args, state, model, **kwargs):
+    def on_train_end(self, args, state, control, model, **kwargs):
         digest = hashlib.sha256()
         for p in model.parameters():
             digest.update(p.detach().cpu().contiguous().view(torch.uint8).numpy())

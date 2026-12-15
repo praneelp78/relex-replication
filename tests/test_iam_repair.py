@@ -48,16 +48,16 @@ def test_probe_sign_and_prompt_guard(tmp_path):
     state = SimpleNamespace(is_world_process_zero=True, global_step=0)
     args = SimpleNamespace(world_size=2, gradient_accumulation_steps=32)
     callback = Probe(tmp_path, [1024] * 3)
-    callback.on_train_begin(args, state, model)
+    callback.on_train_begin(args, state, None, model=model)
     for i in range(1, 4):
         for p in model.parameters():
             p.grad = torch.ones_like(p)
-        callback.on_pre_optimizer_step(args, state, model)
+        callback.on_pre_optimizer_step(args, state, None, model=model)
         with torch.no_grad():
             for p in model.parameters():
                 p.sub_(0.003)
         state.global_step = i
-        callback.on_step_end(args, state, model)
+        callback.on_step_end(args, state, None, model=model)
         logs = dict(
             reward=0,
             reward_std=1,
@@ -69,11 +69,11 @@ def test_probe_sign_and_prompt_guard(tmp_path):
             num_tokens=(1024 + 64 * 2) * i,
         )
         logs.update({"completions/mean_length": 2, "completions/clipped_ratio": 0})
-        callback.on_log(args, state, logs)
+        callback.on_log(args, state, None, logs=logs)
     assert callback.metrics["descent_cos"] == pytest.approx(1)
     assert callback.metrics["prior_cos"] == pytest.approx(1)
     with pytest.raises(ValueError, match="prompt"):
-        callback.on_log(args, state, logs)
+        callback.on_log(args, state, None, logs=logs)
 
 
 def test_paired_treatments_and_interaction():
