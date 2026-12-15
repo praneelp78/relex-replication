@@ -74,3 +74,67 @@ def test_probe_sign_and_prompt_guard(tmp_path):
     assert callback.metrics["prior_cos"] == pytest.approx(1)
     with pytest.raises(ValueError, match="prompt"):
         callback.on_log(args, state, logs)
+
+
+def test_paired_treatments_and_interaction():
+    from experiments.iam_extension.repair_readout import factorial, pairs
+
+    def scores(values):
+        return {i: dict(correct=bool(v), reward=3 if v else -0.5) for i, v in enumerate(values)}
+
+    answers = {"iam": scores([0, 0, 0, 0]), "iam-x8": scores([0, 1, 0, 0]), "iam-m90": scores([0, 0, 1, 0])}
+    assert not list(factorial(answers))
+    answers["iam-x8-m90"] = scores([0, 1, 1, 1])
+    effects = {r["effect"]: r["difference_pp"] for r in factorial(answers)}
+    assert effects == {"scale": 37.5, "momentum": 37.5, "interaction": 25}
+    results = list(pairs(answers))
+    assert len(results) == 6
+    assert results[0]["repairs"] == 1 and results[0]["regressions"] == 0
+    answers["iam"][0]["reward"] = -3
+    assert next(pairs(answers))["both_parseable"] == 3
+    del answers["iam-x8"][0]
+    with pytest.raises(ValueError, match="Unmatched"):
+        list(pairs(answers))
+
+
+def test_screen_uses_eight_prompt_groups_per_update():
+    from experiments.iam_extension.repair_readout import training
+
+    history = []
+    for i in range(1, STEPS + 1):
+        row = dict(
+            step=i,
+            reward=3,
+            reward_std=0,
+            loss=0,
+            grad_norm=0,
+            learning_rate=1e-5,
+            frac_reward_zero_std=1,
+            entropy=1,
+            rms=0,
+            changed=0,
+            net_rms=0,
+            prior_cos=None,
+            descent_cos=None,
+            num_tokens=i * 192,
+        )
+        row.update({"completions/mean_length": 2, "completions/clipped_ratio": 0})
+        history.append(row)
+    state = dict(global_step=STEPS, log_history=history)
+    blocks = list(training("iam", state, dict(prompt_tokens=[64] * STEPS)))
+    assert [r["groups"] for r in blocks] == [128, 128, 256]
+    assert blocks[-1]["correct_min"] == blocks[-1]["correct_max"] == 2048
+    assert blocks[-1]["mean_prior_cos"] is None and blocks[-1]["n_prior_cos"] == 0
+    with pytest.raises(ValueError, match="Prompt totals"):
+        list(training("iam", state, dict(prompt_tokens=[65] * STEPS)))
+
+
+def test_sharded_model_identity():
+    from experiments.iam_extension.compare import weight_digest
+
+    files = {"config.json": "x", "one.safetensors": "a", "two.safetensors": "b"}
+    assert weight_digest(files) == weight_digest(dict(reversed(files.items())))
+    assert weight_digest(files) != weight_digest({**files, "two.safetensors": "c"})
+    assert weight_digest({"model.safetensors": "d"}) == "d"
+    with pytest.raises(ValueError):
+        weight_digest({"tokenizer.json": "t"})

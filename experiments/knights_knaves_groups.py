@@ -8,8 +8,8 @@ from experiments.knights_knaves_outcomes import write_table
 from experiments.knights_knaves_training_accuracy import compatible_histograms, unanimous_bounds
 
 
-def estimate(row):
-    groups, samples = 32, 8
+def estimate(row, *, groups=32):
+    samples = 8
     n = groups * samples
     uniform = float(row["frac_reward_zero_std"]) * groups
     clipped = float(row["clipped_ratio"]) * n

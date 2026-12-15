@@ -1,0 +1,42 @@
+# Can we improve early 8B learning?
+
+In the [earlier experiment](../results/early-replay/fixed-inputs/first-55.md), AdamW changed the hidden maps much more in the first 32 updates. Later, individual IAM steps were often larger, but they reinforced prior movement less. The [training gap](../results/8b-kk/groups-200/README.md) persisted even among answers with scorable assignments. Neither observation proves that IAM converges to a worse solution.
+
+## Experiment fixed before scoring
+
+Use Qwen3-8B-Base, GRPO, one seed, eight Knights and Knaves puzzles per update and eight rollouts per puzzle. Compare five runs from the same base for 32 updates (2,048 samples each). Score the base once. Every run uses two H100s, constant learning rate 1e-5, activation checkpointing, the same ordered prompt stream, and the same sampling and length settings. This smaller batch is specific to the diagnostic. The independent 1,000-step runs use 32 puzzles per update.
+
+| Arm | Hidden step multiplier | Momentum before whitening |
+|---|---:|---:|
+| AdamW | — | — |
+| IAM | 1 | 0 |
+| IAM with larger steps | 8 | 0 |
+| IAM with momentum | 1 | 0.9 |
+| IAM with both changes | 8 | 0.9 |
+
+The multiplier probes a sizable fraction of the gap without attempting to match an 80-fold first-step difference that shrank rapidly. It multiplies the dualized update on hidden matrices. Decay and the AdamW update on other parameters stay fixed. Momentum accumulates clipped FP32 gradients in the original parameter coordinates before applying the current input metric and polar map. The first direction is identical to IAM. Both factors leave the covariance refresh period at 16 and damping at 0.001.
+
+We selected 64 training puzzles per size (three through seven people) for development by deterministic hash, retaining only prompts unique after renaming participants by introduction order. These 320 puzzles are excluded from the remaining 4,180 training examples. The five runs visit the same 256 training puzzles. The official 498-question set is untouched by this experiment. The held-out training subset may have been seen by the separate long runs, which are never used to initialize these arms.
+
+## Interpretation
+
+The primary outcome is correct role assignments on all 320 puzzles at step 32, using the usual Logic-RL grading rule. Report the paired difference in percentage points for each change, averaged over the other factor, and their interaction (the extra effect of scaling when momentum is on). Compare individual arms to unmodified IAM, AdamW and the base. The intervals reflect variability across matched puzzles. They exclude variation across training seeds and are unadjusted for multiple comparisons.
+
+* A larger step that improves answers supports a scale problem. A larger displacement alone gives no such evidence.
+* Momentum that increases alignment with prior movement and improves answers supports cancellation as a contributor. Alignment alone could reinforce a bad direction.
+* Inspect parseable answers in common, strict formatting, capped responses and length. A gain driven only by formatting is a weaker signal for reasoning. The common subset depends on the policies.
+* If both changes move the weights farther without improving answers, test the effect of the input metric itself before simply increasing the learning rate again.
+
+Measure sampled rewards and bounds on correct training answers in updates 1–16, 17–32 and 1–32. The movement probe samples every 64th output row in seven projections in blocks 0, 17 and 35, using the BF16 policy visible to the model. Compare each step with the negative current gradient and with displacement from initialization through two steps earlier to avoid sharing a rounded endpoint. These are weight-space measurements. The earlier analysis used a fixed activation metric across all layers. Their magnitudes are on different scales.
+
+An early advantage calls for confirmation using the original prompt batch and a longer horizon. The separate 500-to-1,000 comparison tests how much more training helps unmodified IAM. Neither experiment can establish a global optimum.
+
+## Regrade saved outputs
+
+Run from the repository root with a directory containing the frozen plan, per-arm manifests, metrics, result JSON and development evaluations. Use a fresh output directory per snapshot.
+
+```sh
+python -m experiments.iam_extension.repair_readout INPUT_DIR OUTPUT_DIR
+```
+
+The readout rejects changed plans, mismatched questions or grades, incorrect sample counts and incomplete histories. It reports only completed evaluations. The factorial table appears when all four IAM variants are present.

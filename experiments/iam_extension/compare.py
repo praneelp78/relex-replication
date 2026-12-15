@@ -1,6 +1,7 @@
 """Regrade saved KK policies and compare their answers on the same 498 puzzles."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 from statistics import mean
@@ -13,7 +14,17 @@ from relex_replication.data import CONFIGS, load_config, sha256_file
 from relex_replication.envs import KK_PREFIX, KnightsKnaves, quietly
 
 
-def audit(folder, config, questions):
+def weight_digest(files):
+    shards = {k: v for k, v in files.items() if k.endswith(".safetensors")}
+    if not shards:
+        raise ValueError("No evaluated weights")
+    if len(shards) == 1:
+        return next(iter(shards.values()))
+    # For sharded models bind the filenames as well as the individual digests.
+    return hashlib.sha256(json.dumps(shards, sort_keys=True).encode()).hexdigest()
+
+
+def audit(folder, config, questions, *, expected=498):
     manifest = json.loads((folder / "evaluation.json").read_text())
     summary = json.loads((folder / "summary.json").read_text())
     scores = records(folder / "scores.jsonl")
@@ -24,7 +35,7 @@ def audit(folder, config, questions):
         or summary["env"] != "kk"
         or scores.keys() != questions.keys()
         or generations.keys() != questions.keys()
-        or len(questions) != 498
+        or len(questions) != expected
     ):
         raise ValueError(f"Different questions or evaluation settings at {folder}")
     env = KnightsKnaves()
@@ -65,7 +76,7 @@ def audit(folder, config, questions):
         length_capped=cap_hits,
         mean_response_length=lengths,
         mean_reward=mean(s["reward"] for s in scores.values()),
-        model_sha256=manifest["model"]["files"]["model.safetensors"],
+        model_sha256=weight_digest(manifest["model"]["files"]),
         scores_sha256=sha256_file(folder / "scores.jsonl"),
         generations_sha256=sha256_file(folder / "generations.jsonl"),
     )
