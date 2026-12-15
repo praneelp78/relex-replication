@@ -185,7 +185,7 @@ def trim_completion_padding(inputs: dict) -> dict:
 def build_trainer_class(snapshot_steps: set[int], trajectory: Path, data: Mapping, iam: dict | None = None,
                         stop_after: int | None = None, extra_resume_steps: frozenset[int] = frozenset(),
                         record_checkpoint_time: bool = False, adamw_cpu_state: bool = False,
-                        trim_padding: bool = False):
+                        trim_padding: bool = False, observe_loss_inputs=None):
     from transformers import TrainerCallback
     from trl import GRPOTrainer
 
@@ -215,6 +215,8 @@ def build_trainer_class(snapshot_steps: set[int], trajectory: Path, data: Mappin
         def compute_loss(self, model, inputs, *args, **kwargs):
             if trim_padding and model.training:
                 inputs = trim_completion_padding(inputs)
+            if observe_loss_inputs is not None and model.training:
+                observe_loss_inputs(inputs)
             if iam is None or not model.training:
                 return super().compute_loss(model, inputs, *args, **kwargs)
             mask = torch.cat((inputs["prompt_mask"], inputs["completion_mask"]), dim=1)
@@ -292,7 +294,7 @@ def build_trainer_class(snapshot_steps: set[int], trajectory: Path, data: Mappin
     return SnapshotTrainer, SaveAtSnapshots
 
 
-def main(argv: list[str] | None = None, *, callbacks=(), local_base=False) -> None:
+def main(argv: list[str] | None = None, *, callbacks=(), local_base=False, observe_loss_inputs=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--env", choices=ENV_NAMES, default="math")
@@ -392,7 +394,8 @@ def main(argv: list[str] | None = None, *, callbacks=(), local_base=False) -> No
     trainer_class, callback_class = build_trainer_class(
         parse_steps(training["snapshot_steps"]), args.output / "trajectory", data, iam, args.stop_after,
         frozenset(args.extra_resume_step), record_checkpoint_time=training.get("record_checkpoint_time", False),
-        adamw_cpu_state=args.adamw_cpu_state, trim_padding=training.get("trim_completion_padding", False))
+        adamw_cpu_state=args.adamw_cpu_state, trim_padding=training.get("trim_completion_padding", False),
+        observe_loss_inputs=observe_loss_inputs)
     with without_fused_allreduce_rms(disable_custom_all_reduce=args.disable_vllm_custom_all_reduce):
         trainer = trainer_class(
             model=str(base_path),

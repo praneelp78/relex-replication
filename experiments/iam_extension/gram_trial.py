@@ -11,6 +11,7 @@ import torch
 from transformers import TrainerCallback
 
 from experiments.iam_extension.clock import mfu, peak_tflops
+from experiments.iam_extension.gram_trace import GramTrace
 from experiments.iam_extension.run import branch_recipe
 from experiments.iam_extension.sweep import write_json
 from relex_replication import train
@@ -78,7 +79,7 @@ class Clock(TrainerCallback):
         write_json(self.dest / "final.json", dict(steps=len(self.history), policy_sha256=digest.hexdigest()))
 
 
-def main(root, base, chunk, batch, steps):
+def main(root, base, chunk, batch, steps, *, trace=False):
     dest = root / f"chunk-{chunk}"
     dest.mkdir()
     (dest / "base_model").symlink_to(base, target_is_directory=True)
@@ -113,7 +114,12 @@ def main(root, base, chunk, batch, steps):
         str(chunk),
         "--disable-vllm-custom-all-reduce",
     ]
-    train.main(args, callbacks=[Clock(dest, batch)], local_base=True)
+    callbacks = [Clock(dest, batch)]
+    probe = GramTrace(dest) if trace else None
+    if probe:
+        callbacks.append(probe)
+        print("Tracing GRPO updates. Exclude measurement times from speed comparisons.", flush=True)
+    train.main(args, callbacks=callbacks, local_base=True, observe_loss_inputs=probe.observe if probe else None)
     if json.loads((dest / "final.json").read_text())["steps"] != steps:
         raise ValueError("Incomplete timing")
 
@@ -125,5 +131,6 @@ if __name__ == "__main__":
     parser.add_argument("chunk", type=int)
     parser.add_argument("--batch", type=int, default=64)
     parser.add_argument("--steps", type=int, default=3)
+    parser.add_argument("--trace", action="store_true", help="compare update hashes, invalidates timing")
     args = parser.parse_args()
-    main(args.root.resolve(), args.base.resolve(), args.chunk, args.batch, args.steps)
+    main(args.root.resolve(), args.base.resolve(), args.chunk, args.batch, args.steps, trace=args.trace)

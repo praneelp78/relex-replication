@@ -1,6 +1,7 @@
 """Checkpoint and resume real TRL updates with deterministic rollouts and tiny Qwen2."""
 import copy
 import json
+
 import pytest
 import torch
 from datasets import Dataset
@@ -9,6 +10,7 @@ from tokenizers.models import WordLevel
 from transformers import PreTrainedTokenizerFast, Qwen2Config, Qwen2ForCausalLM
 from trl import GRPOConfig
 
+from experiments.iam_extension.gram_trace import GramTrace
 from relex_replication.train import build_trainer_class
 
 
@@ -36,13 +38,21 @@ def test_trl_checkpointed_updates(tmp_path, checkpointing, host_adamw):
                      bf16=False, fp16=False, gradient_checkpointing=checkpointing, report_to="none", save_steps=3,
                      logging_steps=1, disable_tqdm=True, optim="adamw_torch")
     iam = None if host_adamw else {"refresh": 1, "damping": 1e-3, "cpu_state": checkpointing}
+    trace = GramTrace(tmp_path)
     cls, callback = build_trainer_class({1, 2}, tmp_path / "trajectory", {}, iam, stop_after=2,
                                        extra_resume_steps=frozenset({2}), record_checkpoint_time=True,
-                                       adamw_cpu_state=host_adamw)
+                                       adamw_cpu_state=host_adamw, observe_loss_inputs=trace.observe)
     trainer = cls(model=model, processing_class=tok, args=cfg, reward_funcs=reward, rollout_func=rollout,
-                  train_dataset=Dataset.from_dict({"prompt": ["q"] * 4}), callbacks=[callback()])
+                  train_dataset=Dataset.from_dict({"prompt": ["q"] * 4}), callbacks=[callback(), trace])
     result = trainer.train()
     assert result.global_step == 2
+    record = json.loads((tmp_path / "trace.json").read_text())
+    first, second = record["updates"]
+    assert first["policy"] != record["initial_policy"] and len(first["gradients"]) == 64
+    assert first["step"] == 1 and second["step"] == 2 and "policy" not in second
+    assert set(first["batches"][0]) == {"prompts", "completions", "advantages"}
+    if not host_adamw:
+        assert len(first["factor"]) == 64
     weight = model.model.layers[0].mlp.down_proj.weight
     assert torch.isfinite(weight).all() and not torch.equal(original, weight)
     if not host_adamw:
@@ -50,7 +60,8 @@ def test_trl_checkpointed_updates(tmp_path, checkpointing, host_adamw):
     assert (tmp_path / "trajectory/global_step_2/model.safetensors").is_file()
     assert (tmp_path / "resume/checkpoint-2/optimizer.pt").is_file()
     resumed = cls(model=Qwen2ForCausalLM(model.config), processing_class=tok, args=cfg,
-                  reward_funcs=reward, rollout_func=rollout, train_dataset=trainer.train_dataset, callbacks=[callback()])
+                  reward_funcs=reward, rollout_func=rollout, train_dataset=trainer.train_dataset,
+                  callbacks=[callback()])
     resumed.train(resume_from_checkpoint=str(tmp_path / "resume/checkpoint-2"))
     assert resumed.state.global_step == 3
     if host_adamw:
