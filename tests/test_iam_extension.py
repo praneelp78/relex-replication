@@ -179,3 +179,37 @@ def test_trimming_preserves_qwen_policy_gradients_and_input_moments():
     torch.testing.assert_close(measure(data), measure(trimmed), atol=2e-5, rtol=1e-5)
     data["completion_mask"][1, 255] = True
     assert trim_completion_padding(data) is data
+
+
+@pytest.mark.parametrize("batch", [1, 2, 4])
+def test_resume_skips_inside_the_right_distributed_epoch(monkeypatch, batch):
+    import torch
+    from accelerate import skip_first_batches
+    from accelerate.data_loader import prepare_data_loader
+    from trl import GRPOTrainer
+
+    from relex_replication.train import build_trainer_class
+
+    # A 500-step checkpoint is 80 updates into epoch 3. Exercise the actual
+    # Shard -> SkipBatchSampler nesting, including the four disjoint rank slices.
+    dataset = range(4500)
+    repeat = 64 // batch
+    generator = torch.Generator().manual_seed(1)
+    for _ in range(4):
+        order = torch.randperm(len(dataset), generator=generator)
+    expected = order[80 * 32 : 81 * 32].repeat_interleave(8)
+    trainer, _ = build_trainer_class(set(), None, {})
+
+    def first_batch(self, model, epoch, train_dataloader):
+        shard = skip_first_batches(train_dataloader, 80 * repeat)
+        shard.set_epoch(epoch)
+        return next(iter(shard))
+
+    monkeypatch.setattr(GRPOTrainer, "_run_epoch", first_batch)
+    actual = []
+    for rank in range(4):
+        sampler = RestartStableRepeatSampler(dataset, 8, batch_size=32, repeat_count=repeat, seed=1)
+        loader = torch.utils.data.DataLoader(dataset, batch_size=64, sampler=sampler)
+        shard = prepare_data_loader(loader, num_processes=4, process_index=rank)
+        actual.append(trainer.__new__(trainer)._run_epoch(None, 3, shard))
+    torch.testing.assert_close(torch.cat(actual), expected)

@@ -246,6 +246,14 @@ def build_trainer_class(snapshot_steps: set[int], trajectory: Path, data: Mappin
                 seed=self.args.seed,
             )
 
+        def _run_epoch(self, model, epoch, train_dataloader, *args, **kwargs):
+            # Trainer wraps a mid-epoch restart in SkipBatchSampler before it calls
+            # set_epoch. Under DDP the extra wrapper hides the underlying repeat
+            # sampler from Accelerate. Set its epoch on the original loader first.
+            if hasattr(train_dataloader, "set_epoch"):
+                train_dataloader.set_epoch(epoch)
+            return super()._run_epoch(model, epoch, train_dataloader, *args, **kwargs)
+
         def _save_checkpoint(self, model, trial):
             step = self.state.global_step
             if step in snapshot_steps:
