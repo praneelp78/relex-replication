@@ -251,8 +251,10 @@ def test_resume_skips_inside_the_right_distributed_epoch(monkeypatch, batch):
 
 
 @pytest.mark.parametrize("size,batch", [("4b", 2), ("8b", 1)])
-def test_continue_past_1000_without_overwriting_the_parent(tmp_path, size, batch):
+@pytest.mark.parametrize("split", [False, True])
+def test_continue_past_1000_without_overwriting_the_parent(tmp_path, size, batch, split):
     from experiments.iam_extension.continue_training import prepare as extend
+    from relex_replication.train import prepare_output
 
     def state_at(folder, step):
         ckpt = folder / "long" / "resume" / f"checkpoint-{step}"
@@ -273,25 +275,65 @@ def test_continue_past_1000_without_overwriting_the_parent(tmp_path, size, batch
         extend(parent, dest, size, 1000)
     with pytest.raises(ValueError):
         extend(parent, dest, "8b" if size == "4b" else "4b", 1500)
-    path = extend(parent, dest, size, 1500, chunk=8)
+    name = "resume" if size == "4b" else "trajectory"
+    volume = tmp_path / "alternate" / name
+    storage = {f"{name}_dir": volume} if split else {}
+    path = extend(parent, dest, size, 1500, chunk=8, **storage)
+    if split:
+        assert (path.parent / name).samefile(volume)
+        with pytest.raises(FileExistsError):
+            extend(parent, tmp_path / "collision", size, 1500, **storage)
     spec = json.loads(path.read_text())
     assert spec["start"] == 1000 and spec["end"] == spec["horizon"] == 1500
     assert spec["gram_chunk"] == 8 and spec["batch"] == batch
     assert json.loads(run.read_text()) == manifest(cfg)
     assert (path.parent / "resume/checkpoint-1000/optimizer.pt").samefile(original / "optimizer.pt")
-    next_train = json.loads((path.parent / "run.json").read_text())["config"]["training"]
+    config = json.loads((path.parent / "run.json").read_text())["config"]
+    prepare_output(config, "kk", 4, path.parent, path.parent / "resume/checkpoint-1000")
+    next_train = config["training"]
     assert next_train["snapshot_steps"] == "1100,1200,1300,1400,1500"
     assert next_train["grpo"]["learning_rate"] == cfg["training"]["grpo"]["learning_rate"]
     with pytest.raises(FileExistsError):
         extend(parent, dest, size, 1500)
     state_at(dest, 1150)
     with pytest.raises(ValueError):
-        extend(parent, dest, size, 1500, restart=1150, chunk=16)
-    again = extend(parent, dest, size, 1500, restart=1150, chunk=8)
+        extend(parent, dest, size, 1500, restart=1150, chunk=16, **storage)
+    if split:
+        with pytest.raises(ValueError):
+            extend(parent, dest, size, 1500, restart=1150, chunk=8)
+        link = path.parent / name
+        link.unlink()
+        link.symlink_to(parent, target_is_directory=True)
+        with pytest.raises(ValueError, match="changed its"):
+            extend(parent, dest, size, 1500, restart=1150, chunk=8, **storage)
+        link.unlink()
+        link.symlink_to(volume, target_is_directory=True)
+    again = extend(parent, dest, size, 1500, restart=1150, chunk=8, **storage)
     assert json.loads(again.read_text())["start"] == 1150
     state_at(dest, 1500)
     path = extend(dest, tmp_path / "last", size, 1700)
     assert json.loads(path.read_text())["gram_chunk"] == 8
+
+
+def test_across_volume_checkpoint_copy(tmp_path, monkeypatch):
+    import errno
+
+    from experiments.iam_extension import continue_training as continuation
+
+    source = tmp_path / "optimizer.pt"
+    source.write_bytes(b"original")
+
+    def cross_volume(*args):
+        raise OSError(errno.EXDEV, "different devices")
+
+    monkeypatch.setattr(continuation.os, "link", cross_volume)
+    target = tmp_path / "copy.pt"
+    continuation.seed_file(source, target)
+    assert target.read_bytes() == source.read_bytes() and not target.samefile(source)
+    monkeypatch.setattr(continuation.shutil, "copyfile", lambda src, dst: dst.write_bytes(b"corrupt!"))
+    with pytest.raises(ValueError, match="failed verification"):
+        continuation.seed_file(source, tmp_path / "bad.pt")
+    assert source.read_bytes() == b"original"
 
 
 def test_gram_trial_with_trainer_events(tmp_path, monkeypatch):

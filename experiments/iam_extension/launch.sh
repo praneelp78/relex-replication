@@ -57,6 +57,8 @@ elif [[ $PHASE = extend ]]; then
     extra=()
     if [[ -n ${RESTART_STEP:-} ]]; then extra+=(--restart "$RESTART_STEP"); fi
     if [[ -n ${GRAM_CHUNK:-} ]]; then extra+=(--gram-chunk "$GRAM_CHUNK"); fi
+    if [[ -n ${RESUME_DIR:-} ]]; then extra+=(--resume-dir "$RESUME_DIR"); fi
+    if [[ -n ${TRAJECTORY_DIR:-} ]]; then extra+=(--trajectory-dir "$TRAJECTORY_DIR"); fi
     python -m experiments.iam_extension.continue_training "$MODEL_SIZE" "$root/$parent_run" \
         "$root/$MODEL_SIZE-$END_STEP" "$END_STEP" "${extra[@]}"
 else
