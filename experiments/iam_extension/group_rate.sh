@@ -28,7 +28,7 @@ if ! test -f "$envdir/.ready"; then
 fi
 test -x "$envdir/bin/python"
 export CUDA_HOME="$envdir/lib/python3.12/site-packages/nvidia/cu13"
-export PATH="$envdir/bin:$CUDA_HOME/bin:$shared/toolchain/env/bin:$PATH"
+export PATH="$CUDA_HOME/bin:$envdir/bin:$shared/toolchain/env/bin:$PATH"
 (
     cd "$seed"
     echo 'ee1b59550a8d1fae8fc3e929f2bf4402a8d0812603fcd3d8d89a85b97f3edf08  SHA256SUMS' | sha256sum -c -
