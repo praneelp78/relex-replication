@@ -9,7 +9,18 @@ from experiments.iam_extension import group_rate as grid
 from experiments.iam_extension.clock import UpdateClock, mfu
 from experiments.iam_extension.run import manifest
 from experiments.iam_extension.sweep import write_json
-from relex_replication.train import training_arguments
+from relex_replication.train import prepare_output, training_arguments
+
+
+def test_fresh_scratch_does_not_bypass_overwrite_guard(tmp_path):
+    dest, local = tmp_path / "shared", tmp_path / "local"
+    grid.fresh_output(dest, local, tmp_path / "base", {})
+    prepare_output({}, "kk", 4, local, None)
+    for name in ("resume", "trajectory"):
+        (local / name).mkdir()
+        assert (dest / name).samefile(local / name)
+    with pytest.raises(ValueError, match="already started"):
+        prepare_output({}, "kk", 4, local, None)
 
 
 def split():

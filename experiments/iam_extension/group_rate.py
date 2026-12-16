@@ -90,6 +90,17 @@ def verify(dest, cfg, totals, arm, seconds):
     return result
 
 
+def fresh_output(dest, local, base, cfg):
+    # Trainer owns the creation of resume/ and trajectory/. Precreating either
+    # under its output directory trips the fresh-run overwrite guard.
+    for directory in (dest, local):
+        directory.mkdir(parents=True, exist_ok=False)
+        (directory / "base_model").symlink_to(base.resolve(), target_is_directory=True)
+        write_json(directory / "run.json", manifest(cfg))
+    for name in ("trajectory", "resume"):
+        (dest / name).symlink_to(local.resolve() / name, target_is_directory=True)
+
+
 def run(root, base, scratch, cell, arm):
     plan = frozen(root)
     if weight_digest(policy_files(base)) != plan["base_weights"]:
@@ -107,13 +118,8 @@ def run(root, base, scratch, cell, arm):
         scratch.mkdir(parents=True, exist_ok=True)
         if shutil.disk_usage(scratch).free < 42 * 2**30:
             raise ValueError("Insufficient space for two BF16 exports")
-        dest.mkdir(parents=True, exist_ok=False)
-        (dest / "base_model").symlink_to(base, target_is_directory=True)
-        for name in ("trajectory", "resume"):
-            target = scratch / cell / arm / name
-            target.mkdir(parents=True, exist_ok=False)
-            (dest / name).symlink_to(target, target_is_directory=True)
-        write_json(dest / "run.json", manifest(cfg))
+        local = scratch / cell / arm
+        fresh_output(dest, local, base, cfg)
         write_json(dest / "recipe.json", dict(envs=dict(kk=cfg)))
         write_table(dest / "prompts.tsv", [dict(step=i, prompt_tokens=n) for i, n in enumerate(totals, 1)])
         spec = dict(
@@ -121,7 +127,7 @@ def run(root, base, scratch, cell, arm):
             start=0,
             end=STEPS,
             horizon=STEPS,
-            output=str(dest),
+            output=str(local),
             config=str(dest / "recipe.json"),
             prompts=str(dest / "prompts.tsv"),
             timing=str(dest / "timing.jsonl"),
