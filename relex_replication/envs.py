@@ -1,7 +1,7 @@
 """Per-environment prompts, training rewards and evaluation scorers.
 
-Every reward and score delegates to the vendored upstream grader; the code
-here only adapts data schemas, exactly as the original runs did.
+The reference protocols delegate to the vendored graders. The optional
+Knights and Knaves exact-answer protocol is a separate experiment.
 """
 
 from __future__ import annotations
@@ -12,6 +12,7 @@ import copy
 import json
 import os
 import random
+import re
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from functools import cache
@@ -160,6 +161,77 @@ class KnightsKnaves(JsonTruthEnv):
 
     def summarize(self, scores: list[dict]) -> dict:
         return {"format_failures": sum(not s["format_valid"] for s in scores)}
+
+
+class ExactKnightsKnaves(KnightsKnaves):
+    """Score the final assignment only. Do not parse or grade the preceding prose."""
+
+    instruction = (
+        "Solve the puzzle step by step and check each statement. "
+        "Finish with a list of all the people and their roles, one per line. "
+        "Write each person's name, a colon, then knight or knave. Do not add anything after the list."
+    )
+    line = re.compile(
+        r"(?:(?:\(\d+\)|\d+[.)]|[-*])\s*)?([A-Za-z]+)(?:\s+is\s+|\s*:\s*)"
+        r"(?:a\s+)?(knight|knave)[.,;]?", re.I
+    )
+
+    @classmethod
+    def parse_line(cls, raw):
+        return cls.line.fullmatch(raw.strip().replace("**", ""))
+
+    def rows(self, config: dict, split: str) -> list[dict]:
+        rows = super().rows(config, split)
+        for row in rows:
+            _, start, rest = row["prompt"].partition("<|im_start|>user\n")
+            puzzle, end, _ = rest.partition("<|im_end|>")
+            if not start or not end or not puzzle.strip():
+                raise ValueError(f"Missing user puzzle in {row['question_id']}")
+            row["prompt"] = chatml(puzzle, self.instruction)
+        return rows
+
+    @classmethod
+    def roles(cls, block):
+        parsed = {}
+        for raw in block.strip().splitlines():
+            if not raw.strip():
+                continue
+            match = cls.parse_line(raw)
+            if not match:
+                return None
+            name, role = (part.lower() for part in match.groups())
+            if name in parsed:
+                return None
+            parsed[name] = role
+        return parsed or None
+
+    @classmethod
+    def assignment(cls, response):
+        if "<answer>" in response or "</answer>" in response:
+            if response.count("<answer>") != 1 or response.count("</answer>") != 1:
+                return None
+            if not response.rstrip().endswith("</answer>"):
+                return None
+            return cls.roles(response.partition("<answer>")[2].partition("</answer>")[0])
+        # Only a contiguous final list counts. Never search prose for a
+        # combination of assertions matching the answer key.
+        lines = [line for line in response.splitlines() if line.strip()]
+        start = len(lines)
+        while start and cls.parse_line(lines[start - 1]):
+            start -= 1
+        return cls.roles("\n".join(lines[start:]))
+
+    def score(self, row: dict, response: str) -> dict:
+        gold = self.roles(row["ground_truth"]["solution_text_format"])
+        if not gold:
+            raise ValueError("Invalid reference assignment")
+        proposed = self.assignment(response)
+        valid = proposed is not None and proposed.keys() == gold.keys()
+        correct = proposed == gold
+        return {"reward": float(correct), "format_valid": valid, "correct": correct}
+
+    def training_reward(self, completion: str, truth: Mapping) -> float:
+        return self.score({"ground_truth": truth}, completion)["reward"]
 
 
 # ---------------------------------------------------------------- IFEval
@@ -464,6 +536,10 @@ ENVS = {"math": Math, "kk": KnightsKnaves, "ifeval": IFEval, "fc": FunctionCalli
 
 
 def get_env(name: str, config: dict):
+    if name == "kk" and "kk_protocol" in config.get("data", {}):
+        if config["data"]["kk_protocol"] != "exact-v1":
+            raise ValueError("Unknown Knights and Knaves protocol")
+        return ExactKnightsKnaves()
     env = ENVS[name]()
     if hasattr(env, "configure"):
         env.configure(config)

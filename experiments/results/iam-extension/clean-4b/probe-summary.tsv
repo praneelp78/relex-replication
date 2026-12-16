@@ -1,0 +1,7 @@
+protocol	batch	puzzles	completions	valid	correct	mixed	cap_hits	placeholder	mean_tokens
+tags	1	32	256	17	1	1	55	0	823.07
+tags	2	32	256	13	2	2	58	0	884.57
+tags	pooled	64	512	30	3	3	113	0	853.82
+plain	1	32	256	36	4	4	42	0	762.23
+plain	2	32	256	23	5	5	39	0	665.68
+plain	pooled	64	512	59	9	9	81	0	713.96
