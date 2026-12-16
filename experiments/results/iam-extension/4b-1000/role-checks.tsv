@@ -1,0 +1,8 @@
+step	arm	questions	scorable	correct	median_length	at_most_128_tokens	rejected_assignments	rejected_missing_name	rejected_expected_role_count	rejected_expected_role_count_missing_name	shuffled_expected_correct	shuffled_95_low	shuffled_95_high	modal_prefix	prefix_count	strict_correct
+500	iam	498	497	76	54.0	496	0	0	0	0	25.48867037724181	17	35	reasoning process here  weit	460	0
+600	iam	498	498	79	53.0	498	0	0	0	0	25.519795918367347	17	35	reasoning process here  weit	452	0
+700	iam	498	498	78	53.0	498	0	0	0	0	25.835102040816327	17	35	reasoning process here  weit	382	0
+800	iam	498	498	80	53.0	498	0	0	0	0	26.10714285714286	17	36	reasoning process here  weit	300	0
+900	iam	498	498	83	53.0	498	0	0	0	0	26.785102040816327	18	37	reasoning process here  weit	215	0
+1000	iam	498	498	93	53.0	498	0	0	0	0	26.766326530612243	18	36	reasoning process here 𬜯	332	0
+500	adamw	498	498	101	53.0	498	0	0	0	0	28.75224489795918	20	38	reasoning process here 𬜯	384	0

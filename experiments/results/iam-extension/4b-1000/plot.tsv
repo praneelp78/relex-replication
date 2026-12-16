@@ -1,0 +1,13 @@
+step	correct	policy
+500	76	IAM
+600	79	IAM
+700	78	IAM
+800	80	IAM
+900	83	IAM
+1000	93	IAM
+500	101	AdamW at 500
+600	101	AdamW at 500
+700	101	AdamW at 500
+800	101	AdamW at 500
+900	101	AdamW at 500
+1000	101	AdamW at 500
