@@ -11,6 +11,9 @@ from experiments.knights_knaves_outcomes import write_table
 from experiments.paired_results import records
 from relex_replication.envs import ExactKnightsKnaves
 
+# Most frequent complete response in the untrained exact-v1 evaluation.
+BASE_REPEAT = "You are a helpful assistant, who always provide explanation. You should use markdown for formatting."
+
 
 def prefix(text):
     if "<answer>" in text:
@@ -21,19 +24,33 @@ def prefix(text):
     return "\n".join(lines).strip()
 
 
+def response_state(text, score):
+    if score["format_valid"]:
+        return "correct" if score["correct"] else "wrong"
+    return "base_repeat" if text == BASE_REPEAT else "other_invalid"
+
+
+def transitions(before, after):
+    if before.keys() != after.keys():
+        raise ValueError("Mismatched puzzle IDs")
+    counts = Counter((before[qid], after[qid]) for qid in before)
+    return [dict(previous=a, current=b, puzzles=n) for (a, b), n in sorted(counts.items())]
+
+
 def audit(folder, puzzles, specs, clean):
     env = ExactKnightsKnaves()
     samples = records(folder / "generations.jsonl")
     scores = records(folder / "scores.jsonl")
     if samples.keys() != puzzles.keys() or scores.keys() != puzzles.keys():
         raise ValueError(f"Puzzle set mismatch in {folder}")
-    solved, prefixes = set(), Counter()
+    states, prefixes = {}, Counter()
     counts = Counter(all_knights=0, all_knaves=0, wrong_all_knights=0, violated_statements=0, statements=0)
     for qid, row in puzzles.items():
         text = samples[qid]["response"]
         score = env.score(row, text)
         if clean and scores[qid] != dict(question_id=qid, **score):
             raise ValueError(f"Disagreement with the training grader at {qid}")
+        states[qid] = response_state(text, score)
         pre = prefix(text)
         counts["placeholder"] += "reasoning process here" in text.lower()
         counts["assistant_header"] += "Assistant:" in text
@@ -53,10 +70,11 @@ def audit(folder, puzzles, specs, clean):
         counts["wrong_all_knights"] += all(bits) and not all(gold)
         counts["violated_statements"] += len(failed)
         counts["statements"] += len(bits)
-        if not failed:
-            solved.add(qid)
-    return solved, dict(
-        correct=len(solved),
+    totals = Counter(states.values())
+    return states, dict(
+        correct=totals["correct"],
+        base_repeat=totals["base_repeat"],
+        other_invalid=totals["other_invalid"],
         **counts,
         no_prefix=prefixes[""],
         most_common_nonempty_prefix=max((v for k, v in prefixes.items() if k), default=0),
@@ -68,7 +86,7 @@ def report(root, output, historical=None):
     env = ExactKnightsKnaves()
     puzzles = {r["question_id"]: r for r in env.test_rows(recipe("iam"))}
     specs = {qid: puzzle_spec(row) for qid, row in puzzles.items()}
-    results, solved = [], {}
+    results, solved, states = [], {}, {}
     for label, directory in [("historical", historical), ("clean", root)]:
         if directory is None:
             continue
@@ -86,19 +104,26 @@ def report(root, output, historical=None):
                         expected = {r[str(step)] for r in receipts if str(step) in r}
                         if expected != {info["model"]["files"]["model.safetensors"]}:
                             raise ValueError(f"No verified export for {folder}")
-                wins, summary = audit(folder, puzzles, specs, label == "clean")
-                solved[(label, arm, step)] = wins
+                key = (label, arm, step)
+                states[key], summary = audit(folder, puzzles, specs, label == "clean")
+                solved[key] = {qid for qid, state in states[key].items() if state == "correct"}
                 results.append(dict(protocol=label, arm=arm, step=step, **summary))
-    pairs = []
+    pairs, changes = [], []
     for key, wins in solved.items():
         label, arm, step = key
         comparisons = [(label, arm, 75), (label, "adamw", step)]
         if label == "clean":
             comparisons.extend([("historical", arm, step), ("clean", "base", 0)])
+            if step == 75:
+                comparisons.append((label, arm, 25))
         for ref in comparisons:
             if ref == key or ref not in solved or (ref[2] == 75 and step < 75):
                 continue
             prior = solved[ref]
+            changes.extend(
+                dict(reference="-".join(map(str, ref)), policy="-".join(map(str, key)), **row)
+                for row in transitions(states[ref], states[key])
+            )
             pairs.append(
                 dict(
                     reference="-".join(map(str, ref)),
@@ -113,6 +138,8 @@ def report(root, output, historical=None):
         write_table(output / "scores.tsv", results)
     if pairs:
         write_table(output / "paired.tsv", pairs)
+    if changes:
+        write_table(output / "transitions.tsv", changes)
     return results
 
 

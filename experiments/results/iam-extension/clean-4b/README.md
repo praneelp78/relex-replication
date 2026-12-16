@@ -34,6 +34,28 @@ Greedy evaluations use the same 498 held-out puzzles at base and steps 25, 75, 1
 
 This is a regrade of the original saved generations. At step 75 the original scorer counted only 23 IAM solves. All 91 additional solves survive independent truth-table checks. The original IAM median output fell from 665.5 to 54 tokens, while its scorable count rose from 429 to 497. See the [historical counts](historical.tsv) and [paired comparisons](historical-paired.tsv).
 
+## First clean evaluations
+
+Each row uses greedy decoding on the same 498 held-out puzzles. The old placeholder and `Assistant:` header both occurred zero times throughout these three evaluations.
+
+| Policy | Correct | Scorable | Repeated reply | Other invalid | Median tokens | Hit cap |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Base | 34 | 180 | 249 | 69 | 19 | 24 |
+| IAM 25 | 47 | 201 | 221 | 76 | 21 | 30 |
+| IAM 75 | 43 | 205 | 203 | 90 | 28.5 | 28 |
+
+Before any training, half the puzzles received the same complete reply.
+
+> You are a helpful assistant, who always provide explanation. You should use markdown for formatting.
+
+This exact string never occurs in the input. All matching replies stopped normally after 19 tokens. At IAM step 75, 198 of those 249 puzzles still got that reply and five additional puzzles started getting it. Of the 51 that stopped, eight became correct, 30 gave an incorrect assignment and 13 remained unscorable. This behavior is already present in the base model under this prompt.
+
+From 25 to 75, IAM retained 24 solves, lost 23 and gained 19. The four-solve decline is too small to establish a repeat of the historical decline between 75 and 500. The new step-75 model also starts that comparison with fewer scorable answers than the historical one (205 vs 429). The paired AdamW and later evaluations are pending.
+
+Across the first 75 IAM updates, 299 of 19,200 training completions earned reward. Only 270 of 2,400 groups had nonzero reward variance. Training took 6,393 seconds on four H100s (7.10 H100-hours excluding evaluation), including five covariance refreshes. The median step took 301 seconds with a refresh and 65 seconds otherwise.
+
+See [scores](scores.tsv), [paired solves](paired.tsv) and [response transitions](transitions.tsv). The `base_repeat` category requires exact equality to the complete reply above. The prefix counts only cover scorable answers. The additional diagnostic leaves the training reward and held-out grading unchanged.
+
 ## Reproduction
 
 The four-rank driver is [clean_kk.py](../../../iam_extension/clean_kk.py). Generate `prompts.tsv` with `prompt_plan(base)` using the pinned tokenizer. Set up the verified model and cached puzzles with [clean_env.sh](../../../iam_extension/clean_env.sh). Run the driver first with `--start 0 --ends 75 250` and then with `--start 250 --ends 500`. The constant scheduler horizon is 500 throughout. The [readout](../../../iam_extension/clean_readout.py) takes a clean results directory, an output directory and an optional `--historical` directory. It regrades raw generations, checks the evaluated policy hashes against training receipts and counts speaker violations.

@@ -1,0 +1,9 @@
+reference	current	retained	lost	new
+historical-adamw-75	historical-iam-75	31	34	83
+historical-iam-75	historical-iam-500	35	79	39
+historical-adamw-500	historical-iam-500	43	58	31
+historical-adamw-75	historical-adamw-500	29	36	72
+clean-base-0	clean-iam-25	23	11	24
+historical-iam-75	clean-iam-75	16	98	27
+clean-base-0	clean-iam-75	16	18	27
+clean-iam-25	clean-iam-75	24	23	19

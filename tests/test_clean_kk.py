@@ -12,6 +12,19 @@ ROW = {"ground_truth": TRUTH}
 ENV = ExactKnightsKnaves()
 
 
+def test_whole_repeated_text_includes_unscorable_rows():
+    from experiments.iam_extension.clean_readout import BASE_REPEAT, response_state, transitions
+
+    texts = [BASE_REPEAT, BASE_REPEAT + "\n", BASE_REPEAT + "\n" + GOLD, GOLD.replace("knave", "knight")]
+    states = {str(i): response_state(s, ENV.score(ROW, s)) for i, s in enumerate(texts)}
+    assert states == {"0": "base_repeat", "1": "other_invalid", "2": "correct", "3": "wrong"}
+    change = transitions(states, dict.fromkeys(states, "correct"))
+    assert dict(previous="base_repeat", current="correct", puzzles=1) in change
+    assert sum(r["puzzles"] for r in change) == 4
+    with pytest.raises(ValueError, match="Mismatched"):
+        transitions(states, {})
+
+
 def test_protocol_is_opt_in_and_keeps_the_user_puzzle(monkeypatch):
     assert type(get_env("kk", {})) is KnightsKnaves
     with pytest.raises(ValueError):
