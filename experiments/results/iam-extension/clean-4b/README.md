@@ -32,17 +32,19 @@ Greedy evaluations use the same 498 held-out puzzles at base and steps 25, 75, 1
 | IAM | 114 | 74 | 35 | 79 | 39 |
 | AdamW | 65 | 101 | 29 | 36 | 72 |
 
-This is a regrade of the original saved generations. At step 75 the original scorer counted only 23 IAM solves. All 91 additional solves survive independent truth-table checks. The original IAM median output fell from 665.5 to 54 tokens, while its scorable count rose from 429 to 497. See the [historical counts](historical.tsv) and [paired comparisons](historical-paired.tsv).
+This is a regrade of the original saved generations. The original scorer counted 23 → 74 IAM solves and 58 → 101 AdamW solves. At step 75 all 91 additional IAM solves survive independent truth-table checks. The original IAM median output fell from 665.5 to 54 tokens, while its scorable count rose from 429 to 497. See the [historical counts](historical.tsv) and [paired comparisons](historical-paired.tsv).
 
 ## First clean evaluations
 
-Each row uses greedy decoding on the same 498 held-out puzzles. The old placeholder and `Assistant:` header both occurred zero times throughout these three evaluations.
+**At step 75, AdamW solved 100 puzzles and IAM solved 43.** The gap was concentrated on puzzles where the untrained model gave a generic reply. Each row uses greedy decoding on the same 498 held-out puzzles. The old placeholder and `Assistant:` header both occurred zero times throughout these five evaluations.
 
 | Policy | Correct | Scorable | Repeated reply | Other invalid | Median tokens | Hit cap |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Base | 34 | 180 | 249 | 69 | 19 | 24 |
 | IAM 25 | 47 | 201 | 221 | 76 | 21 | 30 |
+| AdamW 25 | 73 | 316 | 66 | 116 | 738.5 | 41 |
 | IAM 75 | 43 | 205 | 203 | 90 | 28.5 | 28 |
+| AdamW 75 | 100 | 369 | 1 | 128 | 793.5 | 27 |
 
 Before any training, half the puzzles received the same complete reply.
 
@@ -50,11 +52,31 @@ Before any training, half the puzzles received the same complete reply.
 
 This exact string never occurs in the input. All matching replies stopped normally after 19 tokens. At IAM step 75, 198 of those 249 puzzles still got that reply and five additional puzzles started getting it. Of the 51 that stopped, eight became correct, 30 gave an incorrect assignment and 13 remained unscorable. This behavior is already present in the base model under this prompt.
 
-From 25 to 75, IAM retained 24 solves, lost 23 and gained 19. The four-solve decline is too small to establish a repeat of the historical decline between 75 and 500. The new step-75 model also starts that comparison with fewer scorable answers than the historical one (205 vs 429). The paired AdamW and later evaluations are pending.
+## Where the 57 extra solves came from
 
-Across the first 75 IAM updates, 299 of 19,200 training completions earned reward. Only 270 of 2,400 groups had nonzero reward variance. Training took 6,393 seconds on four H100s (7.10 H100-hours excluding evaluation), including five covariance refreshes. The median step took 301 seconds with a refresh and 65 seconds otherwise.
+The two groups below are fixed by the base model's answer before training. We identified this split after reading the base and IAM outputs. It is an exploratory diagnostic.
 
-See [scores](scores.tsv), [paired solves](paired.tsv) and [response transitions](transitions.tsv). The `base_repeat` category requires exact equality to the complete reply above. The prefix counts only cover scorable answers. The additional diagnostic leaves the training reward and held-out grading unchanged.
+| Base reply | Puzzles | IAM 25 | AdamW 25 | IAM 75 | AdamW 75 | AdamW lead at 75 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Repeated reply | 249 | 5 | 32 | 8 | 57 | +49 |
+| All others | 249 | 42 | 41 | 35 | 43 | +8 |
+
+The first group accounts for 49 of the 57 additional solves. AdamW produced a scorable assignment on 188 of these puzzles and IAM on 38. Across all 498, both solved 24, AdamW alone solved 76 and IAM alone solved 19. The gap was 11.45 percentage points (approximate paired 95% interval 7.74 to 15.15 points across puzzles). This single seed cannot establish how much the result varies across training runs.
+
+On the 169 puzzles where both produced a scorable assignment at 75, IAM solved 38 and AdamW solved 36. Both models influence which puzzles enter this subset, so the comparison cannot establish equal reasoning ability. The large length difference also shrinks when restricted to each model's scorable answers, with medians of 653 tokens for IAM and 723 for AdamW. Some unscorable outputs abbreviated the roles as K and N. We kept the original exact-v1 rules throughout.
+
+From 25 to 75, IAM retained 24 solves, lost 23 and gained 19. AdamW retained 36, lost 37 and gained 64. The four-solve IAM decline is too small to establish a repeat of the historical decline between 75 and 500. The clean IAM run starts that comparison with fewer scorable answers than the historical one (205 vs 429). The later checkpoints will test whether it catches up or loses more solves.
+
+## Training through 75 updates
+
+| Policy | Rewarded / 19,200 | Mixed groups / 2,400 | Generated tokens | Tokens/s | H100-hours |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| IAM | 299 | 270 | 13,886,563 | 2,172 | 7.10 |
+| AdamW | 338 | 304 | 15,794,089 | 3,844 | 4.56 |
+
+The training solve rates at temperature 1 were close (1.56% and 1.76%). The larger gap appeared during greedy evaluation on held-out puzzles. Both the decoding procedure and data split change between those measurements. Throughput counts generated tokens over the entire training launch on four H100s, including checkpointing and excluding evaluation. IAM had five covariance refreshes. The median step took 301 seconds with a refresh and 65 seconds otherwise. The AdamW median was 53 seconds.
+
+See [scores](scores.tsv), [paired solves](paired.tsv), [subgroups](cohorts.tsv), [response transitions](transitions.tsv) and [training counts](training.tsv). The `base_repeat` category requires exact equality to the complete reply above. Prefix counts cover scorable answers only. All additional diagnostics leave the training reward and held-out grading unchanged.
 
 ## Reproduction
 

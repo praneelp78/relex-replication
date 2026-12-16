@@ -1,14 +1,17 @@
 """Score historical and clean 4B generations with the same role parser and speaker truth tables."""
 
 import argparse
+import csv
 from collections import Counter
 from pathlib import Path
 from statistics import median
 
 from experiments.iam_extension.clean_kk import ARMS, EVAL_STEPS, read, recipe
 from experiments.iam_extension.speaker_checks import puzzle_spec, violations
+from experiments.knights_knaves_grid import paired_counts
 from experiments.knights_knaves_outcomes import write_table
 from experiments.paired_results import records
+from relex_replication.data import read_jsonl
 from relex_replication.envs import ExactKnightsKnaves
 
 # Most frequent complete response in the untrained exact-v1 evaluation.
@@ -35,6 +38,75 @@ def transitions(before, after):
         raise ValueError("Mismatched puzzle IDs")
     counts = Counter((before[qid], after[qid]) for qid in before)
     return [dict(previous=a, current=b, puzzles=n) for (a, b), n in sorted(counts.items())]
+
+
+def cohorts(base, iam, adamw):
+    """Split by the fixed base response. The common scorable subset varies with both policies."""
+    if not base.keys() == iam.keys() == adamw.keys():
+        raise ValueError("Mismatched puzzle IDs")
+    repeat = {q for q in base if base[q] == "base_repeat"}
+    valid = {"correct", "wrong"}
+    common = {q for q in base if iam[q] in valid and adamw[q] in valid}
+    for label, ids in (
+        ("all", base.keys()),
+        ("base_repeat", repeat),
+        ("base_other", base.keys() - repeat),
+        ("both_scorable", common),
+    ):
+        row = dict(subset=label, puzzles=len(ids))
+        for name, arm in (("iam", iam), ("adamw", adamw)):
+            row[f"{name}_correct"] = sum(arm[q] == "correct" for q in ids)
+            row[f"{name}_scorable"] = sum(arm[q] in valid for q in ids)
+        adamw_scores = {q: dict(correct=adamw[q] == "correct") for q in ids}
+        iam_scores = {q: dict(correct=iam[q] == "correct") for q in ids}
+        if len(ids) > 1:
+            diff = paired_counts(adamw_scores, iam_scores)
+            row.update(
+                adamw_only=diff["repairs"],
+                iam_only=diff["regressions"],
+                adamw_minus_iam_pp=diff["difference_pp"],
+                lo=diff["paired_95_lo"],
+                hi=diff["paired_95_hi"],
+            )
+        yield row
+
+
+def training_stage(folder, receipt, prompts):
+    spec = read(folder / receipt["spec"])
+    start, end = spec["start"], spec["end"]
+    history = read(folder / f"state-{end}.json")["log_history"]
+    times = read_jsonl(folder / Path(spec["timing"]).name)
+    solves = mixed = 0
+    for step, h, t in zip(range(start + 1, end + 1), history[start:], times, strict=True):
+        wins = h["reward"] * 256
+        groups = (1 - h["frac_reward_zero_std"]) * 32
+        if not (
+            step == h["step"] == t["step"]
+            and t["tokens"] - t["generated"] == prompts[step]
+            and h["reward"] == t["reward"]
+            and 0 <= wins <= 256
+            and wins == int(wins)
+            and 0 <= groups <= min(32, wins, 256 - wins)
+            and groups == int(groups)
+        ):
+            raise ValueError(f"Inconsistent training count at {folder} step {step}")
+        solves += int(wins)
+        mixed += int(groups)
+    tokens = sum(t["generated"] for t in times)
+    return dict(
+        arm=folder.name,
+        first=start + 1,
+        last=end,
+        correct=solves,
+        samples=256 * len(times),
+        mixed=mixed,
+        groups=32 * len(times),
+        generated=tokens,
+        seconds=receipt["seconds"],
+        h100_hours=receipt["seconds"] * 4 / 3600,
+        generated_per_second=tokens / receipt["seconds"],
+        median_update_seconds=median(t["seconds"] for t in times),
+    )
 
 
 def audit(folder, puzzles, specs, clean):
@@ -71,14 +143,20 @@ def audit(folder, puzzles, specs, clean):
         counts["violated_statements"] += len(failed)
         counts["statements"] += len(bits)
     totals = Counter(states.values())
+    original = read(folder / "summary.json")["correct"]
+    if original != sum(score["correct"] for score in scores.values()):
+        raise ValueError(f"Inconsistent original solve count in {folder}")
+    lengths = [samples[q]["output_tokens"] for q in states if states[q] in {"correct", "wrong"}]
     return states, dict(
         correct=totals["correct"],
+        original_correct=original,
         base_repeat=totals["base_repeat"],
         other_invalid=totals["other_invalid"],
         **counts,
         no_prefix=prefixes[""],
         most_common_nonempty_prefix=max((v for k, v in prefixes.items() if k), default=0),
         median_tokens=median(r["output_tokens"] for r in samples.values()),
+        median_scorable_tokens=median(lengths) if lengths else None,
     )
 
 
@@ -140,6 +218,21 @@ def report(root, output, historical=None):
         write_table(output / "paired.tsv", pairs)
     if changes:
         write_table(output / "transitions.tsv", changes)
+    matched = []
+    for step in EVAL_STEPS:
+        keys = [("clean", "base", 0), ("clean", "iam", step), ("clean", "adamw", step)]
+        if all(key in states for key in keys):
+            matched.extend(dict(step=step, **row) for row in cohorts(*(states[key] for key in keys)))
+    if matched:
+        write_table(output / "cohorts.tsv", matched)
+    if (root / "prompts.tsv").exists():
+        with (root / "prompts.tsv").open() as f:
+            prompts = {int(r["step"]): int(r["prompt_tokens"]) for r in csv.DictReader(f, delimiter="\t")}
+        stages = [
+            training_stage(p.parent, read(p), prompts) for arm in ARMS for p in (root / arm).glob("trained-*.json")
+        ]
+        if stages:
+            write_table(output / "training.tsv", sorted(stages, key=lambda r: (r["first"], r["arm"])))
     return results
 
 

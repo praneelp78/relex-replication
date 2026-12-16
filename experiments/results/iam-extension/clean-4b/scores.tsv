@@ -1,8 +1,10 @@
-protocol	arm	step	correct	base_repeat	other_invalid	all_knights	all_knaves	wrong_all_knights	violated_statements	statements	placeholder	assistant_header	cap_hit	scorable	no_prefix	most_common_nonempty_prefix	median_tokens
-historical	iam	75	114	0	69	18	10	1	605	2132	498	271	40	429	0	100	665.5
-historical	iam	500	74	0	1	24	1	14	809	2488	498	0	1	497	0	465	54.0
-historical	adamw	75	65	0	24	9	1	4	799	2382	498	25	19	474	0	435	57.0
-historical	adamw	500	101	0	0	126	1	90	711	2494	498	0	0	498	0	384	53.0
-clean	base	0	34	249	69	4	2	2	306	930	0	0	24	180	63	1	19.0
-clean	iam	25	47	221	76	7	2	3	313	1041	0	0	30	201	71	1	21.0
-clean	iam	75	43	203	90	10	5	4	337	1067	0	0	28	205	64	1	28.5
+protocol	arm	step	correct	original_correct	base_repeat	other_invalid	all_knights	all_knaves	wrong_all_knights	violated_statements	statements	placeholder	assistant_header	cap_hit	scorable	no_prefix	most_common_nonempty_prefix	median_tokens	median_scorable_tokens
+historical	iam	75	114	23	0	69	18	10	1	605	2132	498	271	40	429	0	100	665.5	631
+historical	iam	500	74	74	0	1	24	1	14	809	2488	498	0	1	497	0	465	54.0	54
+historical	adamw	75	65	58	0	24	9	1	4	799	2382	498	25	19	474	0	435	57.0	56.0
+historical	adamw	500	101	101	0	0	126	1	90	711	2494	498	0	0	498	0	384	53.0	53.0
+clean	base	0	34	34	249	69	4	2	2	306	930	0	0	24	180	63	1	19.0	643.0
+clean	iam	25	47	47	221	76	7	2	3	313	1041	0	0	30	201	71	1	21.0	635
+clean	iam	75	43	43	203	90	10	5	4	337	1067	0	0	28	205	64	1	28.5	653
+clean	adamw	25	73	73	66	116	10	9	2	495	1601	0	0	41	316	50	1	738.5	723.5
+clean	adamw	75	100	100	1	128	18	15	3	521	1826	0	0	27	369	28	1	793.5	723

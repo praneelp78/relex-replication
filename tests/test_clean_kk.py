@@ -25,6 +25,40 @@ def test_whole_repeated_text_includes_unscorable_rows():
         transitions(states, {})
 
 
+def test_fixed_base_and_post_training_subsets_are_distinct():
+    from experiments.iam_extension.clean_readout import cohorts
+
+    base = dict(a="base_repeat", b="base_repeat", c="correct", d="wrong")
+    iam = dict(a="wrong", b="base_repeat", c="correct", d="correct")
+    adamw = dict(a="correct", b="correct", c="wrong", d="other_invalid")
+    rows = {r["subset"]: r for r in cohorts(base, iam, adamw)}
+    assert rows["all"]["adamw_minus_iam_pp"] == 0
+    assert rows["base_repeat"]["adamw_only"] == 2
+    assert rows["base_other"]["iam_only"] == 2
+    assert rows["both_scorable"]["puzzles"] == 2
+    assert rows["both_scorable"]["iam_only"] == rows["both_scorable"]["adamw_only"] == 1
+    with pytest.raises(ValueError, match="Mismatched"):
+        list(cohorts(base, iam, {}))
+
+
+def test_training_counts_only_the_resumed_interval(tmp_path):
+    from experiments.iam_extension.clean_readout import training_stage
+
+    def save(name, data):
+        (tmp_path / name).write_text(json.dumps(data))
+
+    save("segment.json", dict(start=1, end=2, timing="/remote/timing.jsonl"))
+    row = dict(step=2, reward=3 / 256, frac_reward_zero_std=30 / 32)
+    save("state-2.json", dict(log_history=[{}, row]))
+    save("timing.jsonl", dict(**row, tokens=900, generated=500, seconds=10))
+    receipt = dict(spec="segment.json", seconds=12)
+    stage = training_stage(tmp_path, receipt, {2: 400})
+    assert (stage["correct"], stage["samples"], stage["mixed"], stage["groups"]) == (3, 256, 2, 32)
+    assert stage["generated_per_second"] == 500 / 12
+    with pytest.raises(ValueError, match="Inconsistent"):
+        training_stage(tmp_path, receipt, {2: 399})
+
+
 def test_protocol_is_opt_in_and_keeps_the_user_puzzle(monkeypatch):
     assert type(get_env("kk", {})) is KnightsKnaves
     with pytest.raises(ValueError):
