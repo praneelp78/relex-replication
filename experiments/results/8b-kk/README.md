@@ -1,6 +1,6 @@
 # IAM and AdamW on 8B Knights and Knaves
 
-**Continued GRPO favored AdamW. At 500 updates it solved 478 of 498 held-out puzzles (95.98%), compared with 310 (62.25%) for Input-Aware Muon (IAM).** AdamW’s lead peaked at 251 puzzles at update 300 and narrowed to 168 at 500. From 400 to 500, IAM gained 47 and AdamW gained 12. That makes longer training worth measuring. Neither curve establishes IAM’s eventual ceiling.
+**AdamW reached a plateau near 96% on the 498 held-out puzzles.** It solved 478 at both 500 and 600 updates, 475 at 700 and 476 at 710. Input-Aware Muon (IAM) solved 310 at 500 (62.25%), up 47 from 400. Its later evaluations are still outstanding. AdamW’s lead peaked at 251 puzzles at update 300 and narrowed to 168 at 500.
 
 **Projecting directly from the first 55 updates to 500 reversed the ranking.** Ordinary RELEX produced 157 solves with IAM and 55 with AdamW. IAM gained just nine over stopping at 55. AdamW lost 160. The main difference was how much damage the long projection did to AdamW.
 
@@ -21,11 +21,26 @@ Each column counts exact assignments under the relaxed Logic-RL grader. We evalu
 
 ## Did either run level off?
 
-**AdamW showed diminishing returns. IAM was still improving substantially.** Over the last three 100-update intervals, AdamW gained 28, 15 and 12 solves. IAM gained 15, 63 and 47. From 400 to 500, AdamW fixed 26 puzzles and lost 14 (+2.41 percentage points, paired 95% interval −0.07 to +4.89). IAM fixed 106 and lost 59 (+9.44 points, +4.45 to +14.43). The last interval alone leaves open whether AdamW is still improving. Its final score leaves just 20 possible additional solves on this benchmark.
+Through step 500, AdamW showed diminishing returns. Across the three 100-update intervals from 200 to 500, AdamW gained 28, 15 and 12 solves. IAM gained 15, 63 and 47. From 400 to 500, AdamW fixed 26 puzzles and lost 14 (+2.41 percentage points, paired 95% interval −0.07 to +4.89). IAM fixed 106 and lost 59 (+9.44 points, +4.45 to +14.43).
 
 On the **same 396 puzzles** with scorable role assignments from both models at all three late checkpoints, AdamW solved 392, 387 and 389 at steps 300, 400 and 500. IAM solved 189, 243 and 273. This subset favors puzzles that both models could already answer in the required format. It helps explain AdamW’s smaller late gains and cannot establish an optimizer limit. [Matched outcomes and intervals](common-300-500.tsv)
 
 For the continuation, we use the full 498 puzzles. We flag a possible plateau when two consecutive 100-update checkpoints are each within five solves of the best score preceding those two checkpoints. We require another score at least ten optimizer updates later in the same band. A drop of more than five from the observed peak triggers a regression check. This is a practical stopping rule on one benchmark. Monitoring these scores to decide training duration makes subsequent results exploratory. [Stopping rule and regrading code](../../iam_extension/ceiling.py)
+
+**AdamW met the rule at 710, so we stopped that arm.** The next 210 updates after 500 used 53,760 additional sampled completions. The training clock recorded 22.52 H100-hours through the last update, excluding startup, the final save and evaluation. We verified that the first 500 history entries matched the parent, the exported policies matched their native checkpoints, and the entire 710 recovery copy matched the training files byte for byte.
+
+| AdamW step | Solved | Accuracy | Gained since 500 | Lost since 500 | Hit token cap |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 500 | 478 | 95.98% | — | — | 9 |
+| 600 | 478 | 95.98% | 13 | 13 | 14 |
+| 700 | 475 | 95.38% | 14 | 17 | 10 |
+| 710 | 476 | 95.58% | 13 | 15 | 10 |
+
+The 500-to-710 change was −0.40 percentage points (paired 95% interval −2.49 to +1.68). The flat total hides changes in which puzzles the policy solved. Of 498 puzzles, 443 were correct at all four checkpoints, 52 switched between correct and incorrect at least once, and only three were missed every time. Those three all involved seven people. Nine of their twelve responses reached the 2,048-token limit.
+
+At 710, ten errors were truncated and twelve were complete but logically wrong. Eleven of those twelve assignments violated exactly one speaker’s statement. Every credited answer matched the gold role lines after ignoring numbering and order. The original strict tag parser still accepted zero responses. The measured plateau applies to the relaxed benchmark with this decoding and length budget.
+
+[Paired comparisons with step 500](adamw/continuation-vs-500.tsv) · [Consecutive changes](adamw/continuation-changes.tsv) · [Statement checks](adamw/continuation-logic.tsv) · [Four-checkpoint patterns](adamw/continuation-patterns.tsv) (C correct, T truncated, W wrong assignment, I other invalid)
 
 ## What changes when we extrapolate?
 
