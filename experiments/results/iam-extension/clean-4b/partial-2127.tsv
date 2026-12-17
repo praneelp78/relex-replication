@@ -1,0 +1,2 @@
+arm	first	last	correct	samples	mixed	groups	generated	seconds	h100_hours	generated_per_second	median_update_seconds	clock	discarded_h100_hours
+iam	76	100	100	6400	86	800	4780826	2155.4849208609667	2.394983245401074	2217.9816493869935	67.59718984400388	timed updates only, lower bound	1.423544716797769

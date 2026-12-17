@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import re
 from collections import Counter
 from pathlib import Path
 from statistics import median
@@ -16,6 +17,23 @@ from relex_replication.envs import ExactKnightsKnaves
 
 # Most frequent complete response in the untrained exact-v1 evaluation.
 BASE_REPEAT = "You are a helpful assistant, who always provide explanation. You should use markdown for formatting."
+ABBREVIATION = re.compile(r"(?:(?:\(\d+\)|\d+[.)]|[-*])\s*)?([A-Za-z]+)\s*:\s*([KN])[.,;]?")
+
+
+def abbreviated_assignment(text):
+    """Diagnostic for rejected final lists. The exact-v1 grader never calls this."""
+    roles = {}
+    for raw in reversed(text.splitlines()):
+        if not raw.strip():
+            continue
+        match = ABBREVIATION.fullmatch(raw.strip().replace("**", ""))
+        if not match:
+            break
+        name, code = match.groups()
+        if name.lower() in roles:
+            return {}
+        roles[name.lower()] = "knight" if code == "K" else "knave"
+    return roles
 
 
 def prefix(text):
@@ -38,6 +56,33 @@ def transitions(before, after):
         raise ValueError("Mismatched puzzle IDs")
     counts = Counter((before[qid], after[qid]) for qid in before)
     return [dict(previous=a, current=b, puzzles=n) for (a, b), n in sorted(counts.items())]
+
+
+def paired_change(before, after):
+    """Split changes in solves by whether both responses gave a complete assignment."""
+    if before.keys() != after.keys():
+        raise ValueError("Mismatched puzzle IDs")
+    valid = {"correct", "wrong"}
+    common = [q for q in before if before[q] in valid and after[q] in valid]
+    gained = sum(before[q] == "wrong" and after[q] == "correct" for q in common)
+    lost = sum(before[q] == "correct" and after[q] == "wrong" for q in common)
+    delta = paired_counts(
+        {q: dict(correct=s == "correct") for q, s in after.items()},
+        {q: dict(correct=s == "correct") for q, s in before.items()},
+    )
+    return dict(
+        retained=sum(before[q] == after[q] == "correct" for q in common),
+        lost=delta["regressions"],
+        new=delta["repairs"],
+        both_scorable=len(common),
+        wrong_to_correct=gained,
+        correct_to_wrong=lost,
+        invalid_to_correct=delta["repairs"] - gained,
+        correct_to_invalid=delta["regressions"] - lost,
+        difference_pp=delta["difference_pp"],
+        paired_95_lo=delta["paired_95_lo"],
+        paired_95_hi=delta["paired_95_hi"],
+    )
 
 
 def cohorts(base, iam, adamw):
@@ -116,7 +161,10 @@ def audit(folder, puzzles, specs, clean):
     if samples.keys() != puzzles.keys() or scores.keys() != puzzles.keys():
         raise ValueError(f"Puzzle set mismatch in {folder}")
     states, prefixes = {}, Counter()
-    counts = Counter(all_knights=0, all_knaves=0, wrong_all_knights=0, violated_statements=0, statements=0)
+    counts = Counter(
+        all_knights=0, all_knaves=0, wrong_all_knights=0, violated_statements=0, statements=0,
+        rejected_kn_lists=0, kn_matches=0,
+    )
     for qid, row in puzzles.items():
         text = samples[qid]["response"]
         score = env.score(row, text)
@@ -129,6 +177,10 @@ def audit(folder, puzzles, specs, clean):
         counts["cap_hit"] += samples[qid]["finish_reason"] == "length"
         counts["scorable"] += score["format_valid"]
         if not score["format_valid"]:
+            abbreviated = abbreviated_assignment(text)
+            gold_roles = env.roles(row["ground_truth"]["solution_text_format"])
+            counts["rejected_kn_lists"] += abbreviated.keys() == gold_roles.keys()
+            counts["kn_matches"] += abbreviated == gold_roles
             continue
         prefixes[pre] += 1
         names, gold, statements = specs[qid]
@@ -164,7 +216,7 @@ def report(root, output, historical=None):
     env = ExactKnightsKnaves()
     puzzles = {r["question_id"]: r for r in env.test_rows(recipe("iam"))}
     specs = {qid: puzzle_spec(row) for qid, row in puzzles.items()}
-    results, solved, states = [], {}, {}
+    results, states = [], {}
     for label, directory in [("historical", historical), ("clean", root)]:
         if directory is None:
             continue
@@ -184,10 +236,9 @@ def report(root, output, historical=None):
                             raise ValueError(f"No verified export for {folder}")
                 key = (label, arm, step)
                 states[key], summary = audit(folder, puzzles, specs, label == "clean")
-                solved[key] = {qid for qid, state in states[key].items() if state == "correct"}
                 results.append(dict(protocol=label, arm=arm, step=step, **summary))
     pairs, changes = [], []
-    for key, wins in solved.items():
+    for key in states:
         label, arm, step = key
         comparisons = [(label, arm, 75), (label, "adamw", step)]
         if label == "clean":
@@ -195,9 +246,8 @@ def report(root, output, historical=None):
             if step == 75:
                 comparisons.append((label, arm, 25))
         for ref in comparisons:
-            if ref == key or ref not in solved or (ref[2] == 75 and step < 75):
+            if ref == key or ref not in states or (ref[2] == 75 and step < 75):
                 continue
-            prior = solved[ref]
             changes.extend(
                 dict(reference="-".join(map(str, ref)), policy="-".join(map(str, key)), **row)
                 for row in transitions(states[ref], states[key])
@@ -206,9 +256,7 @@ def report(root, output, historical=None):
                 dict(
                     reference="-".join(map(str, ref)),
                     current="-".join(map(str, key)),
-                    retained=len(prior & wins),
-                    lost=len(prior - wins),
-                    new=len(wins - prior),
+                    **paired_change(states[ref], states[key]),
                 )
             )
     output.mkdir(parents=True, exist_ok=True)

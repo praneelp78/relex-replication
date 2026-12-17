@@ -1,0 +1,7 @@
+arm	source	branch	first	last	samples	generated	logged_seconds	logged_h100_hours
+clean-iam	timing-0-75-2127.jsonl	current	1	75	19200	13886563	6264.018	6.96002
+clean-iam	timing-75-250-2127.jsonl	current	76	100	6400	4780826	2155.485	2.394983
+clean-iam	timing-75-250-2127.jsonl	discarded	101	117	4352	3171888	1281.19	1.423545
+clean-iam	timing-100-250-2233.jsonl	current	101	250	38400	29175309	12435.425	13.817139
+clean-adamw	timing-0-75-2127.jsonl	current	1	75	19200	15794089	4044.447	4.49383
+clean-adamw	timing-75-250-2233.jsonl	current	76	250	44800	43172815	10042.268	11.158075

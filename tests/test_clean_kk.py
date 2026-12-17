@@ -25,6 +25,33 @@ def test_whole_repeated_text_includes_unscorable_rows():
         transitions(states, {})
 
 
+def test_abbreviation_audit_leaves_grades_unchanged():
+    from experiments.iam_extension.clean_readout import abbreviated_assignment
+
+    text = "Analysis\n- **Leo**: N\n(2) Vera: K"
+    assert abbreviated_assignment(text) == ENV.roles(GOLD)
+    assert ENV.score(ROW, text)["reward"] == 0
+    assert not abbreviated_assignment(text + "\nLeo: K")
+    assert not abbreviated_assignment(text + "\nTherefore that is the answer.")
+    assert abbreviated_assignment("Leo: N").keys() != ENV.roles(GOLD).keys()
+
+
+def test_gains_from_complete_answers_and_newly_scorable_answers_are_separate():
+    from experiments.iam_extension.clean_readout import paired_change
+
+    before = dict(a="base_repeat", b="wrong", c="other_invalid", d="correct", e="correct", f="correct")
+    after = dict(a="correct", b="correct", c="correct", d="other_invalid", e="wrong", f="correct")
+    change = paired_change(before, after)
+    assert change["retained"] == 1
+    assert change["both_scorable"] == 3
+    assert change["wrong_to_correct"] == change["correct_to_wrong"] == 1
+    assert change["new"] == 3 and change["invalid_to_correct"] == 2
+    assert change["lost"] == 2 and change["correct_to_invalid"] == 1
+    assert change["difference_pp"] == pytest.approx(100 / 6)
+    with pytest.raises(ValueError, match="Mismatched"):
+        paired_change(before, {})
+
+
 def test_fixed_base_and_post_training_subsets_are_distinct():
     from experiments.iam_extension.clean_readout import cohorts
 
