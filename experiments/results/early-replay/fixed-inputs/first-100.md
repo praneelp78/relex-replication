@@ -45,7 +45,7 @@ We held each optimizer's first 100 query updates fixed and changed the inputs. B
 | IAM | 1.011× | 2.265× | 2.271× | 462/498 |
 | AdamW | 1.024× | 2.274× | 2.285× | 460/498 |
 
-The absolute responses differed sharply, yet the relative increase on later answers was almost identical. This agrees with the [first 32 updates](README.md). More response to those tokens alone cannot show that the updates helped solve puzzles. In the [single-layer removal test](../README.md#testing-whether-the-directions-helped-solve-puzzles), removing IAM's early bottom-half component at step 500 changed the count from 309 to 311 correct answers. AdamW's removal test remains open.
+The absolute responses differed sharply, yet the relative increase on later answers was almost identical. This agrees with the [first 32 updates](README.md). More response to those tokens alone cannot show that the updates helped solve puzzles. In the [single-layer removal test](../README.md#testing-whether-the-directions-helped-solve-puzzles), removing IAM's early bottom-half component at step 500 changed the count from 309 to 311 correct answers. The same test on AdamW changed the count from 478 to 476. The paired change over training was inconclusive for both optimizers.
 
 [Fixed inputs and exact training responses](fixed-100.tsv) · [Per-puzzle and token-frequency checks](mix-100.tsv)
 

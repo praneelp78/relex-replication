@@ -1,10 +1,10 @@
 # Do early updates become more useful on later inputs?
 
-**Some initially quiet directions have a larger response on later training batches. The size of that increase depends on how we pick directions, and the measured component remains small.** The [held-out intervention](#testing-whether-the-directions-helped-solve-puzzles) found no reliable loss of accuracy when we removed those directions in the first query projection at update 500. The other linear-map measurements alone cannot establish a change in reward or accuracy.
+**Early low-variance query updates respond more to later answers, but we found no clear evidence that IAM increasingly relies on them to solve puzzles.** At step 500, subtracting the lowest-variance half of that early change made IAM gain 48 solves and lose 46. AdamW gained eight and lost ten. The [matched test](#testing-whether-the-directions-helped-solve-puzzles) covers the first query projection of one 8B model on one task. It leaves open whether these updates helped shape learning in other layers.
 
 **[What changed on held-out answers?](fixed-inputs/README.md)** For the low-variance half of the first 100 IAM query updates, changing only the generated text raised the response by 126.5%. Changing only the embedding and normalization weights raised it by 1.1%. Early AdamW and IAM query changes showed similar sensitivity to the same token frequencies. The two optimizers differed sharply in how far their hidden layers moved over the first 32 updates.
 
-We froze the change in the actual BF16 policy between the base and update 100. We also isolated a single update made on a refresh batch, update 33 on Qwen3-8B-Base Knights and Knaves and update 1 on Qwen2.5-Math-1.5B. Both GRPO runs used seed 1. For 1.5B we applied IAM and AdamW changes to **the same IAM input distributions**. This holds the inputs constant across optimizers. It does not tell us what AdamW encountered on its own rollouts. The 8B AdamW training run is in progress.
+We froze the change in the actual BF16 policy between the base and update 100. We also isolated a single update made on a refresh batch, update 33 on Qwen3-8B-Base Knights and Knaves and update 1 on Qwen2.5-Math-1.5B. Both GRPO runs used seed 1. For 1.5B we applied IAM and AdamW changes to **the same IAM input distributions**. This holds the inputs constant across optimizers. It does not tell us what AdamW encountered on its own rollouts. The [8B AdamW run](../8b-kk/README.md) reached the plateau criterion at 710.
 
 ## All hidden matrices
 
@@ -53,28 +53,59 @@ We selected the first attention query on 8B and the first MLP gate and up projec
 
 ## Testing whether the directions helped solve puzzles
 
-For the 8B first query projection the intervention subtracts the bottom half or quarter of the **base-to-100** weight change from the update-100 and update-500 policies. The matched control subtracts zero. Recasting the edited weights to BF16 produced a 52% relative response error for the bottom half at update 500 on the 497 metric. Instead the [vLLM plugin](../../query_ablation/model.py) computes this one query with FP32 weights before rounding the query output in all arms. Keys, values and all other weights remain unchanged.
+If early low-variance updates become useful later, removing them should hurt more at step 500 than at step 100. We tested this with Qwen3-8B-Base on the same 498 held-out Knights and Knaves puzzles.
 
-**Removing the low-variance half at update 500 changed 94 puzzle outcomes, with 48 gains and 46 losses.** The model solved 311 instead of 309 puzzles. A large, consistent benefit from retaining these directions would predict fewer solutions after removal. We found no such drop. The response of the first query alone cannot establish whether other layers depend on their early updates.
+We ranked input directions for the first attention layer's query projection by mean squared activation on IAM's step-33 training batch. We use “low variance” as shorthand for a small uncentered second moment. We projected each optimizer's own base-to-100 weight change onto the same lowest half or quarter of those directions. For each optimizer we subtracted that fixed component from its step-100 and step-500 policies. The control used the same arithmetic and subtracted zero. The [vLLM plugin](../../query_ablation/model.py) computes this query in FP32 before rounding the output. Keys, values and all other weights stay fixed. Recasting edited weights to BF16 would introduce large response errors, especially for AdamW.
 
-| Early directions removed | GRPO step | Control | After removal | Fixed / lost | Removal effect, percentage points | Paired 95% interval |
-|---|---:|---:|---:|---:|---:|---:|
-| Lowest half | 100 | 144 | 157 | 54 / 41 | +2.61 | −1.22 to +6.44 |
-| Lowest half | 500 | 309 | 311 | 48 / 46 | +0.40 | −3.42 to +4.22 |
-| Lowest quarter | 100 | 144 | 149 | 46 / 41 | +1.00 | −2.67 to +4.68 |
-| Lowest quarter | 500 | 309 | 327 | 53 / 35 | +3.61 | −0.07 to +7.30 |
+### Effect on accuracy
 
-**Did the model depend more on these directions later?** The primary comparison subtracts the effect of removal at 100 from its effect at 500 within each puzzle. For the lowest half, the estimate was −2.21 points (95% interval −7.53 to +3.12). The lowest quarter gave +2.61 points (−2.38 to +7.60). Both intervals include zero. The results leave room for smaller effects of either sign.
+A positive effect means removal helped. Counts are out of 498. Each interval pairs the same puzzles across conditions.
 
-**The quarter result is exploratory.** At update 500 it improved the count by 18. All 18 net gains occurred among the 459 puzzles with scorable assignments under both conditions. The two-sided exact McNemar test gives p = 0.069 before adjusting for the additional comparisons. We would need independent confirmation before treating removal as an improvement.
+| Removed | Step | Optimizer | Control → removed | Gained / lost | Effect in points | Paired 95% interval |
+|---|---:|---|---:|---:|---:|---:|
+| Lowest half | 100 | IAM | 144 → 157 | 54 / 41 | +2.61 | −1.22 to +6.44 |
+| Lowest half | 100 | AdamW | 318 → 324 | 54 / 48 | +1.20 | −2.77 to +5.18 |
+| Lowest half | 500 | IAM | 309 → 311 | 48 / 46 | +0.40 | −3.42 to +4.22 |
+| Lowest half | 500 | AdamW | 478 → 476 | 8 / 10 | −0.40 | −2.07 to +1.27 |
+| Lowest quarter | 100 | IAM | 144 → 149 | 46 / 41 | +1.00 | −2.67 to +4.68 |
+| Lowest quarter | 100 | AdamW | 318 → 322 | 64 / 60 | +0.80 | −3.58 to +5.19 |
+| Lowest quarter | 500 | IAM | 309 → 327 | 53 / 35 | +3.61 | −0.07 to +7.30 |
+| Lowest quarter | 500 | AdamW | 478 → 472 | 8 / 14 | −1.20 | −3.05 to +0.64 |
 
-**Why the controls differ from the ordinary checkpoints.** Evaluating the unchanged weights with the same FP32 query computation used in the intervention produced 144 and 309 solves, versus 157 and 310 in the standard evaluation. Text changed for 443 and 416 puzzles respectively. Greedy decoding can amplify arithmetic differences. We compare removal with its matched control at each step. Neither control perfectly reproduces the original trajectory's generations.
+**Does removal become more costly with training?** For each puzzle we subtracted the removal effect at 100 from the effect at 500. A negative change would support growing dependence. The last column compares that change across optimizers. All six intervals in this table include zero. The data still allow effects of several percentage points in either direction.
 
-All six settings used the same 498 held-out puzzles and greedy decoding. We verified the policy and component fingerprints, checked both tensor-parallel ranks, and regraded all 2,988 answers. The scorer allows a missing closing think tag when inserting it makes the response valid. The original strict tag check accepted zero answers. Paired intervals use the sample standard error of per-puzzle changes. They do not capture training-seed variability. This is a test of dependence at evaluation time. It cannot rule out a training benefit from taking the early steps.
+| Component | IAM change in points (95% interval) | AdamW change | IAM minus AdamW |
+|---|---:|---:|---:|
+| Lowest half | −2.21 (−7.53 to +3.12) | −1.61 (−5.88 to +2.67) | −0.60 (−7.48 to +6.28) |
+| Lowest quarter | +2.61 (−2.38 to +7.60) | −2.01 (−6.77 to +2.75) | +4.62 (−2.67 to +11.90) |
 
-[Paired effects](iam-query-effects.tsv) · [Scores, controls and hashes](iam-query-audit.tsv) · [BF16 check](bf16-fidelity.jsonl) · [Component extraction](../../remove_early_component.py) · [Control and intervention preparation](../../query_ablation/prepare.py) · [Paired analysis](../../query_ablation/effects.py) · [Ordinary held-out runs](../8b-kk/README.md)
+**The quarter at 500 is worth checking again.** IAM gained 18 net solves, all on puzzles with scorable answers in both conditions. AdamW lost six. The difference in effects was +4.82 points (individual 95% interval +0.63 to +9.00). We examined six between-optimizer comparisons, covering two cuts at each checkpoint and their changes over time. The approximate simultaneous 95% interval using Bonferroni across those six comparisons is −0.81 to +10.45. This exploratory result gives too little evidence to recommend dropping those updates during training.
+
+### How steady were individual answers?
+
+**Similar scores can hide different answers.** At step 500 IAM switched between right and wrong on 94 puzzles after removing the bottom half. AdamW switched on 18. Even with no component removed, ordinary decoding and the FP32 query control disagreed on correctness on 105 puzzles for IAM and 12 for AdamW. The ordinary and zero-removal scores were 310 and 309 for IAM, and 478 and 478 for AdamW. We cannot separate the numerical precision change from other run-to-run differences in these comparisons.
+
+We also checked the 251 puzzles both optimizers solved under both ordinary decoding and the zero-removal control at 500. Removing the bottom half cost IAM 25 of those solves and AdamW zero. Removing the bottom quarter cost IAM 15 and AdamW three. This subset can only lose solves. It measures retention on previously correct answers and omits gains elsewhere.
+
+The interventions removed different amounts of weight. The bottom-half component's Frobenius norm was about 144 times as large for IAM as for AdamW (7.424 vs 0.0517). These comparisons cannot establish which optimizer is more sensitive to a perturbation of equal size.
+
+### Checks and data
+
+We verified the model and component hashes, both tensor-parallel ranks, and all 5,976 responses from the 12 control and removal settings. The relaxed Logic-RL scorer accepts a missing closing think tag when inserting it makes the response valid. Zero responses passed the strict tag check. Independent truth-table checks agreed with the credited assignments. Counting only exact sets of final role lines also reproduced all 12 solve totals. Intervals use the sample standard error of paired per-puzzle changes. They do not capture variation across training seeds. A removal at evaluation time tests what a frozen model relies on. The effect of withholding that component throughout training remains an open question.
+
+[Per-puzzle outcomes](query-solves.tsv) · [Paired comparisons](query-contrasts.tsv) · [Answer changes and component sizes](query-sensitivity.tsv) · [IAM effects](iam-query-effects.tsv) · [AdamW effects](adamw-query-effects.tsv)
+
+[IAM scores and hashes](iam-query-audit.tsv) · [AdamW scores and hashes](adamw-query-audit.tsv) · [IAM BF16 check](bf16-fidelity.jsonl) · [AdamW BF16 check](adamw-bf16-fidelity.jsonl) · [Component extraction](../../remove_early_component.py) · [Paired analysis](../../query_ablation/effects.py) · [Comparison code](../../query_ablation/contrast.py)
 
 ## Reproduction notes
+
+Run the paired comparison from the repository root after checking the policy and component hashes. Each ordinary directory must contain `raw-100` and `raw-500`. Each replay directory must contain the six `step-STEP-remove-PERCENT` folders and their rank logs. The comparison regrades all settings and checks that each replay used its original policy weights.
+
+```bash
+python -m experiments.query_ablation.contrast \
+    --iam "$IAM_ORDINARY" "$IAM_REPLAY" --adamw "$ADAMW_ORDINARY" "$ADAMW_REPLAY" \
+    --output "$OUTPUT"
+```
 
 Use the same evaluated BF16 weights and saved IAM optimizer states. Each native directory must end in its checkpoint number. For 8B use native 40, 490 and 500 for input batches 33, 481 and 497. For 1.5B use 10, 90, 200, 350, 410 and 500 for batches 1, 81, 193, 337, 401 and 497. The outputs contain summary statistics only.
 

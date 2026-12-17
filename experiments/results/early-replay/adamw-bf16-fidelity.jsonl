@@ -1,0 +1,4 @@
+{"recipient": 100, "fraction": 50, "metric": 497, "relative_error": 11.337525360580235, "cosine": 0.05511513795267786, "applied_over_target_rms": 11.34858754373787}
+{"recipient": 500, "fraction": 50, "metric": 497, "relative_error": 11.337712688872237, "cosine": 0.0551023352897779, "applied_over_target_rms": 11.348762737602614}
+{"recipient": 100, "fraction": 25, "metric": 497, "relative_error": 14.090178845575075, "cosine": 0.033566048293720396, "applied_over_target_rms": 14.088254468173025}
+{"recipient": 500, "fraction": 25, "metric": 497, "relative_error": 14.089815994009225, "cosine": 0.0335998975411373, "applied_over_target_rms": 14.087924630453529}
